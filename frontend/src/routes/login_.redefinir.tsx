@@ -5,7 +5,10 @@ export const Route = createFileRoute("/login_/redefinir")({
   validateSearch: (s: Record<string, unknown>) => ({
     token: typeof s.token === "string" ? s.token : "",
   }),
-  head: () => pageHead("Redefinir senha", "Redefinição demonstrativa de acesso PACK."),
+  head: () =>
+    pageHead("Redefinir senha", "Crie uma nova senha para a sua conta PACK.", {
+      robots: "noindex, nofollow",
+    }),
   component: Page,
 });
 function Page() {

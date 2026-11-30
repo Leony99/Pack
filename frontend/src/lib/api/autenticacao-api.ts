@@ -62,6 +62,20 @@ function validarTrocaDeSenha(entrada: unknown) {
   };
 }
 
+function validarRecuperacao(entrada: unknown) {
+  const e = (entrada ?? {}) as Record<string, unknown>;
+  return { email: texto(e["email"], "e-mail", LIMITE.email).trim() };
+}
+
+/** O token do link é base64 de URL (43 caracteres): qualquer outra coisa nem chega à API. */
+function validarRedefinicao(entrada: unknown) {
+  const e = (entrada ?? {}) as Record<string, unknown>;
+  const token = texto(e["token"], "link", 100);
+  if (!/^[A-Za-z0-9_-]+$/.test(token))
+    throw new ErroDaApi(422, "Este link de nova senha é inválido. Peça um novo.");
+  return { token, novaSenha: texto(e["novaSenha"], "nova senha", LIMITE.senha) };
+}
+
 /**
  * Guarda o token no cookie da sessão: httpOnly (o JavaScript da página não lê), SameSite=Lax (outro
  * site não consegue mandar o cookie num POST) e Secure fora do modo de desenvolvimento (só HTTPS).
@@ -152,6 +166,23 @@ export const sairDaApi = createServerFn({ method: "POST" })
   .validator(validarSessao)
   .handler(async ({ data: sessao }) => {
     apagarToken(sessao);
+  });
+
+/**
+ * "Esqueci minha senha": a API manda o link por e-mail se houver uma conta (POST /auth/recuperar-senha).
+ * A resposta é a mesma exista a conta ou não, para a tela não revelar quem tem cadastro.
+ */
+export const recuperarSenhaNaApi = createServerFn({ method: "POST" })
+  .validator(validarRecuperacao)
+  .handler(async ({ data }) => {
+    await chamarApi<void>("/api/v1/auth/recuperar-senha", { method: "POST", body: data });
+  });
+
+/** Nova senha com o token do link do e-mail (POST /auth/redefinir-senha; vale 30 min e uma vez só). */
+export const redefinirSenhaNaApi = createServerFn({ method: "POST" })
+  .validator(validarRedefinicao)
+  .handler(async ({ data }) => {
+    await chamarApi<void>("/api/v1/auth/redefinir-senha", { method: "POST", body: data });
   });
 
 /** O cliente logado troca a senha (PATCH /auth/senha, com a senha atual). */

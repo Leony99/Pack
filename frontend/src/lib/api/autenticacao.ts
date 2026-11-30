@@ -6,6 +6,8 @@ import { customers, staffMembers, type CustomerProfile, type StaffMember } from 
 import {
   cadastrarNaApi,
   entrarNaApi,
+  recuperarSenhaNaApi,
+  redefinirSenhaNaApi,
   sairDaApi,
   sessaoDaApi,
   trocarSenhaNaApi,
@@ -168,24 +170,21 @@ export async function logout(kind: "customer" | "staff"): Promise<void> {
   else sessao.colaborador = null;
 }
 
-/** A recuperação por e-mail ainda não existe na API: a tela mostra isto no lugar do formulário. */
-export const RECUPERACAO_INDISPONIVEL =
-  "A recuperação de senha ainda não está disponível. Fale com o suporte para recuperar o acesso.";
-
-/** Envia o link de nova senha. */
+/** Envia o link de nova senha (só se o e-mail tiver conta; a resposta é a mesma de qualquer jeito). */
 export async function recoverPassword(email: string) {
-  // PACK API: não tem recuperação de senha (precisa de um serviço de e-mail).
-  if (USA_API) throw new Error(RECUPERACAO_INDISPONIVEL);
+  // PACK API: POST /api/v1/auth/recuperar-senha { email } → 202 (o link vale 30 min e uma vez só).
   if (!emailValido(email)) throw new Error("Informe um e-mail válido.");
+  if (USA_API) return recuperarSenhaNaApi({ data: { email } });
   return { simulated: true };
 }
 
 /** Define a nova senha pelo link recebido. */
 export async function resetPassword(password: string, token: string) {
-  // PACK API: não tem recuperação de senha (precisa de um serviço de e-mail).
-  if (USA_API) throw new Error(RECUPERACAO_INDISPONIVEL);
-  if (!token || password.length < 6)
-    throw new Error("Link inválido ou senha com menos de 6 caracteres.");
+  // PACK API: POST /api/v1/auth/redefinir-senha { token, novaSenha } → 204 (link usado ou vencido → 422).
+  if (!token) throw new Error("Este link de nova senha é inválido. Peça um novo.");
+  if (password.length < SENHA_MINIMA || password.length > SENHA_MAXIMA)
+    throw new Error(`A senha precisa ter de ${SENHA_MINIMA} a ${SENHA_MAXIMA} caracteres.`);
+  if (USA_API) return redefinirSenhaNaApi({ data: { token, novaSenha: password } });
   return { simulated: true };
 }
 
