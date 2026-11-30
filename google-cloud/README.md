@@ -56,7 +56,7 @@ Os outros assuntos ficam em outros lugares:
 | **API Spring Boot** | Google **Cloud Run** | A aplicação, em container. O Cloud Run liga o container quando chega uma requisição e o desliga quando fica parado |
 | **Banco** | **Neon** | PostgreSQL 18 gerenciado (serverless): o processamento também desliga quando ninguém usa. Fica na mesma região da API |
 | **Imagens** | **Artifact Registry** | Guarda as imagens Docker publicadas pelo CD |
-| **Segredos** | **Secret Manager** | A senha do banco, a chave do JWT e a senha do admin, entregues à API como variáveis de ambiente |
+| **Segredos** | **Secret Manager** | A senha do banco, a chave do JWT, a senha do admin, a chave do BFF e a chave do Resend (e-mails), entregues à API como variáveis de ambiente |
 | **Disjuntor** | **Cloud Scheduler + orçamento + Pub/Sub + Cloud Run functions** | Tira a API do ar antes de a cota grátis acabar |
 
 ## Do git push até a API no ar
@@ -83,7 +83,7 @@ Quando uma requisição chega em `https://pack-api-….run.app`:
    - leitura dos cabeçalhos do proxy do Google, para gerar links `https://`. O "Try it out" do Swagger depende disso.
 
    A porta vem da variável `PORT`, que o Cloud Run informa (`server.port=${PORT:8080}`).
-4. **Os segredos chegam como variáveis de ambiente.** O Cloud Run busca no **Secret Manager** a senha do banco, a chave do JWT e a senha do admin. Eles não estão no código, na imagem nem no GitHub.
+4. **Os segredos chegam como variáveis de ambiente.** O Cloud Run busca no **Secret Manager** a senha do banco, a chave do JWT, a senha do admin, a chave do BFF e a chave do Resend. Eles não estão no código, na imagem nem no GitHub.
 5. **A API conecta no Neon** por SSL. O banco também desliga quando fica parado e religa no primeiro acesso, em menos de um segundo.
 6. **A resposta volta** ao usuário.
 7. **Uns 15 minutos sem requisições, o container desliga** e para de cobrar. A próxima requisição volta ao item 2.
@@ -247,6 +247,7 @@ O [`gcloud-cli-scripts/setup.sh`](gcloud-cli-scripts/setup.sh) é o registro de 
 | `despertador` | Tarefa do Cloud Scheduler que chama a API a cada 12 minutos, para ela não desligar (ver [Despertador](#despertador)) |
 | `orcamento` | Orçamento de R$ 1 ligado ao tópico (cria ou atualiza) |
 | `ipreal` | Segredo `pack-bff-chave` (aleatório), lido pela API como `BFF_CHAVE`: com ele, a API aceita o IP do visitante que o servidor do frontend informa. A hospedagem do site recebe a mesma chave em `PACK_BFF_CHAVE` (copie do console do Secret Manager) |
+| `emails` | Segredo `pack-resend-chave`, com a `RESEND_API_KEY` do `backend/.env.prod` (nunca aparece na tela), lido pela API como `RESEND_API_KEY`, e a variável `SITE_URL` (o endereço do site, para os links dos e-mails). Para trocar a chave, atualize o `.env.prod` e rode a etapa de novo. Sem a chave, a API de produção não envia e-mails e o log mostra só o assunto |
 | `fotos` | Bucket das fotos dos produtos (`us-central1`, leitura pública, gravação só da API) e a variável `IMAGENS_BUCKET` no Cloud Run (ver [Fotos dos produtos](#fotos-dos-produtos)). Depois dela, rode `disjuntor` de novo |
 
 ```bash

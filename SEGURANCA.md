@@ -46,6 +46,10 @@ Tudo o que o Pack faz para se proteger, camada por camada: o ataque, a defesa e 
 | **Escalada de privilégio** | Cliente agir como funcionário, ou funcionário manter acesso depois de perder o papel | O tipo do token (`CUSTOMER`/`STAFF`) é conferido; as permissões do funcionário são lidas **do banco a cada requisição** (remover vale na hora); ninguém tira de si o acesso à equipe | `TokenAuthenticationConverter`, `SecurityConfig` |
 | **IDOR** (acessar o recurso de outro) | Trocar o id na URL para ver o pedido ou o endereço de outro cliente | Regras de "dono": o cliente só acessa o próprio cadastro, endereços, carrinho e pedidos | `backend/.../auth/` |
 | **Força bruta de senha** | Testar milhares de senhas | 5 erros do mesmo e-mail e IP bloqueiam o par por 15 min; 20 falhas do mesmo IP bloqueiam o IP; BCrypt deixa cada tentativa cara | `LimiteDeTentativas` |
+| **Descobrir quem tem conta** (enumeração) | Usar o "esqueci minha senha" para saber se um e-mail tem cadastro | A resposta é sempre a mesma (202 e a mesma mensagem na tela), exista a conta ou não | `RecuperacaoDeSenhaService`, `PasswordForm` |
+| **Roubo ou adivinhação do link de nova senha** | Adivinhar o token, usar um link antigo ou ler o token no banco | Token de 256 bits aleatórios (`SecureRandom`); o banco guarda só o hash SHA-256; vale 30 minutos e uma vez só; um link novo ou a troca da senha invalida os outros; token inválido conta no limite do IP | `RecuperacaoDeSenhaService`, migração V2 |
+| **Bombardeio de e-mails** | Pedir links sem parar para encher a caixa de entrada de alguém (e gastar a cota do Resend) | No máximo 3 links por e-mail a cada 15 minutos; cada pedido conta no limite do IP | `LimiteDeTentativas` |
+| **HTML injetado no e-mail** | Cadastrar um nome com `<script>` ou um link falso para aparecer no e-mail | Todo texto do cliente e do banco passa pelo `HtmlUtils.htmlEscape` nos modelos | `ModelosDeEmail` |
 | **Força bruta de cupom** | Adivinhar códigos de desconto | 5 códigos errados deixam o cliente 15 min sem usar cupom (a compra sem cupom continua) | `LimiteDeTentativas`, checkout |
 | **Inundação de requisições** (DoS de um IP) | Derrubar a API ou gastar a cota grátis | 120 requisições por minuto por IP (IPv6 por bloco /64), antes da segurança e do banco; 429 com `Retry-After` | `LimitePorIp` |
 | **IP forjado** | Escrever um IP falso no `X-Forwarded-For` ou no cabeçalho do visitante para escapar do limite | Em produção, o Tomcat lê o `X-Forwarded-For` do Google (modo `native`) e ignora o que o próprio usuário escreve; o cabeçalho do visitante só vale com a chave do BFF, comparada em tempo constante | `application-prod.properties`, `IpDoVisitante` |
@@ -95,6 +99,12 @@ Detalhes em [README.md#segurança](README.md#segurança).
   - conferido pelo OAuth2 Resource Server do Spring em toda requisição.
 - **Sem sessão:** a API é *stateless* (`SessionCreationPolicy.STATELESS`), e o token vai no cabeçalho `Authorization`. Por isso o CSRF não se aplica a ela.
 - **Senhas em BCrypt,** nunca em texto. Todo cliente tem senha (`senha_hash` é obrigatória no banco): não existe conta que entre sem senha.
+- **Esqueci minha senha (só clientes):**
+  - o pedido responde sempre 202, exista a conta ou não;
+  - o link leva um token de 256 bits, e o banco guarda só o hash SHA-256 (quem ler o banco não consegue usar o link);
+  - vale 30 minutos e uma vez só; um link novo invalida os anteriores, e usar um apaga os outros;
+  - a nova senha segue as regras do cadastro (8 a 32 caracteres, até 72 bytes);
+  - as telas `/login/recuperar` e `/login/redefinir` ficam fora do Google (`noindex`), e a `Referrer-Policy` impede que o token na URL vá para outro site.
 - **Senha de cadastro com até 32 caracteres e 72 bytes:** o BCrypt ignora o que passa de 72 bytes. Antes, uma senha longa dava 500; agora dá 400 com a mensagem do campo. O login não tem esse limite.
 - **Fechado por padrão:** toda rota que não foi liberada exige login (`anyRequest().authenticated()`). Públicos são só:
   - o catálogo (leitura);
@@ -119,6 +129,7 @@ Detalhes em [README.md#segurança](README.md#segurança).
 
 ## API: força bruta e excesso de requisições
 
+- **Link de nova senha:** no máximo 3 por e-mail a cada 15 minutos, e cada pedido conta no limite do IP. Um token inválido também conta no limite do IP.
 - **Login e cadastro:**
   - 5 senhas erradas do mesmo e-mail e IP bloqueiam esse par por 15 min;
   - 20 falhas do mesmo IP bloqueiam o IP por 15 min.
@@ -160,6 +171,11 @@ Detalhes em [README.md#segurança](README.md#segurança).
 
 ## Dados guardados
 
+- **E-mails:**
+  - a chave do Resend fica no Secret Manager (`pack-resend-chave`);
+  - o e-mail só sai depois de o banco gravar, e uma falha no envio não desfaz o pedido;
+  - o log do envio tem só o assunto, sem o endereço do cliente;
+  - sem a chave, na produção, nada é enviado e o log mostra só o assunto: o link de nova senha nunca vai para os logs do Google Cloud. Só no desenvolvimento o e-mail inteiro aparece no log, para dar para testar.
 - **Segredos de produção** (senha do banco, chave do JWT, senha do admin, chave do BFF): no **Secret Manager** do Google Cloud, entregues à API como variáveis de ambiente.
   - Na Cloudflare, o segredo fica no Worker.
   - No computador, no `backend/.env.prod`, que está no `.gitignore`.
@@ -212,7 +228,10 @@ O que **não** está coberto hoje, de propósito ou por custo:
 
 - **Ataque de volume vindo de muitos IPs:** o Cloud Run conta a requisição antes de ela chegar ao limite por IP. Barrar na borda exige o **Cloud Armor** (cerca de US$ 18 por mês). O plano está em [README.md#por-que-usar-o-cloud-armor](README.md#por-que-usar-o-cloud-armor).
 - **Token não é revogado ao sair:** a API não guarda sessões, então o token vale até expirar (60 min). Para funcionários, as permissões são relidas do banco, o que corta o acesso na hora.
-- **Sem verificação em duas etapas** nem recuperação de senha por e-mail (planejada).
+- **Sem verificação em duas etapas.**
+- **Tempo de resposta do "esqueci minha senha":** quando o e-mail tem conta, a API espera o envio pelo Resend, então a resposta demora um pouco mais. Medindo o tempo, dá para suspeitar se um e-mail tem conta. É o mesmo que o cadastro já revela (e-mail repetido dá 409), e o limite de 3 pedidos por e-mail e o do IP freiam quem tentar em massa.
+- **E-mails sem domínio próprio:** o remetente de testes do Resend só entrega para o e-mail da conta do Resend. Antes de vender, é preciso um domínio verificado (com SPF e DKIM, que o Resend configura), senão os clientes não recebem.
+- **Token de nova senha na URL:** fica no histórico do navegador de quem abriu o link. Ele vale 30 minutos e uma vez só, o que limita o risco.
 - **Estilos com `'unsafe-inline'` na CSP:** necessário para o React e o GSAP. Estilo não executa código.
 - **Pagamento e frete simulados:** com um gateway real, o webhook de pagamento precisará conferir a assinatura do gateway.
 - **Fotos públicas:** qualquer pessoa com a URL vê a foto, o que é esperado para uma loja.

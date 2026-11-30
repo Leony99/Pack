@@ -308,7 +308,6 @@ No `npm run dev`, a chave é a do `.env.development`, a mesma do `backend/docker
 Continua simulado ou fixo no site até a API ganhar o equivalente:
 
 - pagamento real (com a API, a aprovação é simulada) e frete com o preço real (com a API, o frete é de uma tabela por região);
-- recuperação de senha e e-mails do pedido (precisam de um serviço de envio de e-mail);
 - coleções com nome e descrição próprios (hoje, cada coleção é uma tag);
 - conteúdo: FAQ, termos, tabela de medidas e as promoções do topo da home (em `src/data`).
 
@@ -370,13 +369,19 @@ O site está no ar e ligado à API de ponta a ponta. O que falta, em ordem de pr
 
 **3. Com serviço externo**
 
-- [ ] **E-mails:** recuperação de senha (a tela "esqueci a senha" fica escondida até lá), confirmação do pedido e mudança de status. Precisa de um serviço de envio (Resend ou Brevo, com plano grátis) na API.
+- [x] **E-mails:** recuperação de senha (telas `/login/recuperar` e `/login/redefinir`), pedido recebido e cada mudança de status, pelo Resend (ver o [README da API](../README.md#o-que-a-api-faz)). Sem domínio próprio, só chegam ao e-mail da conta do Resend.
 - [ ] **Pagamento de verdade:** Pix e cartão por um gateway (Mercado Pago, Stripe ou Pagar.me), no lugar da aprovação simulada.
 - [ ] **Frete real:** Melhor Envio ou Correios, no lugar da tabela por região. Cada produto passa a precisar de peso e medidas.
 
 **4. Melhorias técnicas**
 
 - [x] **CSP completa,** com _nonce_ (ver [Segurança](#segurança)).
+
+**Antes de abrir a loja para vender de verdade**
+
+- [ ] **Domínio próprio verificado no Resend:** sem ele, os e-mails (nova senha e pedidos) só chegam ao e-mail da conta do Resend. Com o domínio, basta trocar a variável `EMAIL_REMETENTE` da API (ex.: `PACK <loja@seudominio.com.br>`), sem mudar código.
+- [ ] **Repor o estoque,** que está zerado de propósito.
+- [ ] **Pagamento e frete reais** (itens do grupo 3).
 
 ## Documentação
 

@@ -54,6 +54,7 @@ Projeto de portfólio, desenvolvido para estudar como uma API de verdade é orga
 | Containers | Docker e Docker Compose |
 | CI/CD | GitHub Actions |
 | Produção | Google Cloud Run (API) e Neon (banco) |
+| E-mail | Resend (API REST), com os modelos em HTML na própria API |
 | Outros | Lombok, Maven Wrapper |
 
 ## O que a API faz
@@ -85,6 +86,17 @@ Projeto de portfólio, desenvolvido para estudar como uma API de verdade é orga
 - **Fotos dos produtos:** o painel envia a foto (`POST /products/{id}/images/upload`, até 5 MB). A API confere o tipo pelos primeiros bytes (JPEG, PNG, WebP ou AVIF; um HTML com nome .jpg é recusado), dá um nome novo e guarda no bucket do Cloud Storage (`IMAGENS_BUCKET`), pela API REST dele, com a identidade do Cloud Run (sem chave guardada). Sem o bucket (desenvolvimento e testes), guarda na pasta `IMAGENS_PASTA` e serve em `/imagens/...`. Apagar a foto ou o produto apaga o arquivo;
 - **Newsletter:** qualquer pessoa se inscreve (`POST /newsletter`, com o limite por IP do cadastro, e a mesma resposta para quem já estava na lista). O cliente entra e sai pela área dele, sempre com o e-mail da conta. A lista e as mudanças nela exigem `STAFF_MANAGE`; sair da lista não apaga a inscrição, só a desativa;
 - **Banco:** a estrutura muda só por migrações do Flyway (ver [Migrações do banco (Flyway)](#migrações-do-banco-flyway)). O Hibernate só confere (`ddl-auto=validate`), e as regras que limitam os valores de cada enum também vêm das migrações;
+- **Esqueci minha senha:** `POST /auth/recuperar-senha` manda por e-mail um link de nova senha, e `POST /auth/redefinir-senha` troca a senha com o token do link.
+  - A resposta do pedido é sempre 202, exista a conta ou não: a tela não serve para descobrir quem tem cadastro.
+  - O token tem 256 bits aleatórios, e o banco guarda só o hash SHA-256 dele (tabela `password_reset_tokens`, migração V2).
+  - O link vale 30 minutos e uma vez só; um link novo invalida os anteriores; cada e-mail recebe no máximo 3 links a cada 15 minutos.
+  - Só para clientes: a senha de um funcionário é trocada pelo admin.
+- **E-mails do pedido:** "pedido recebido" no checkout e um aviso a cada mudança de status (pago, em separação, enviado com o rastreio, entregue, cancelado, devolvido), com os itens, o total e o link do pedido.
+  - O e-mail sai depois que o banco grava (`@TransactionalEventListener(AFTER_COMMIT)`): um checkout desfeito não avisa ninguém, e um envio que falha não desfaz o pedido.
+  - O envio é síncrono, com 5 segundos de limite: no Cloud Run, a CPU só fica ligada durante a requisição, e um envio depois da resposta poderia não terminar.
+- **Envio de e-mail:** pelo [Resend](https://resend.com), com a chave em `RESEND_API_KEY`. Sem a chave (desenvolvimento e testes), o e-mail aparece inteiro no log da API, com o link de nova senha. Na produção sem a chave, o log mostra só o assunto.
+  - Sem domínio próprio verificado no Resend, o remetente é o de testes dele (`onboarding@resend.dev`), que só entrega para o e-mail da conta do Resend. Com um domínio, basta trocar `EMAIL_REMETENTE`, sem mudar código.
+  - Os modelos (`email/ModelosDeEmail`) seguem o visual da loja e escapam todo texto que vem do cliente.
 - **Conta do cliente:** sem pedidos, apagar a conta apaga o cadastro. Com pedidos, os dados pessoais são anonimizados e os pedidos ficam como histórico.
 - **Listagens paginadas:** produtos, clientes, funcionários, cupons, pedidos e movimentos de estoque vêm em páginas (`?pagina=0&tamanho=20`, no máximo 100 por página), com os totais para montar a navegação:
 
@@ -151,7 +163,8 @@ backend/src/main/java/com/leonycosta/packapi/
 Crie o arquivo de configuração local a partir do modelo, dentro de `backend/`, e preencha os valores:
 - as senhas do banco local;
 - a chave do JWT, com pelo menos 32 caracteres;
-- o admin inicial.
+- o admin inicial;
+- opcional: a chave do Resend (`RESEND_API_KEY`), para os e-mails saírem de verdade. Sem ela, cada e-mail aparece no log da API (`docker compose logs -f api`), com o link de nova senha.
 
 O `.env` não vai para o git, e as duas formas de rodar abaixo leem esse mesmo arquivo. O mesmo modelo tem, comentada, a parte do `.env.prod`, que só é usada para montar a produção (ver [`google-cloud/`](google-cloud/README.md)).
 
@@ -321,7 +334,9 @@ Diagramas do backend em [`backend/docs/`](backend/docs/), gerados a partir do pr
 - [x] Ligar o frontend à API: catálogo, login, área do cliente, carrinho, checkout, painel e o IP real do visitante (ver [Ligação com a Pack API](frontend/README.md#ligação-com-a-pack-api))
 - [x] Publicar o site na Cloudflare Workers, com deploy automático (ver [Publicação](frontend/README.md#publicação-cloudflare))
 - [x] Produtos da demonstração cadastrados na produção, todos esgotados (estoque 0) para a loja ficar completa sem receber pedidos
-- [ ] **Deixar o site pronto para mostrar:** textos revisados, favicon, SEO e compartilhamento, e-mails (lista completa em [Pendências do site](frontend/README.md#pendências))
+- [x] E-mails pelo Resend: recuperação de senha e avisos do pedido (ver [O que a API faz](#o-que-a-api-faz))
+- [ ] **Deixar o site pronto para mostrar:** textos revisados, favicon, SEO e compartilhamento (lista completa em [Pendências do site](frontend/README.md#pendências))
+- [ ] **Antes de vender de verdade:** domínio próprio verificado no Resend (sem ele, os e-mails só chegam ao dono da conta), estoque reposto, pagamento e frete reais (ver [Pendências do site](frontend/README.md#pendências))
 - [ ] **Frete real por um serviço externo** (Melhor Envio, que junta Correios e transportadoras, ou a API dos Correios): a tabela de hoje é por região do CEP e não olha peso nem medidas, então o preço sai aproximado. O serviço pede conta e chave, e cada produto passa a precisar de peso e dimensões
 - [ ] **Gateway de pagamento** (Mercado Pago, Stripe ou Pagar.me): no lugar da aprovação simulada, o cliente paga de verdade (Pix com QR Code, cartão) e o gateway avisa a API (webhook) quando o pagamento é aprovado
 - [x] Migrações do banco com Flyway, no lugar do `ddl-auto=update` (ver [Migrações do banco (Flyway)](#migrações-do-banco-flyway))
