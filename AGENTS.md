@@ -54,6 +54,10 @@ Tudo em produção, com deploy automático pelo GitHub Actions. Visão completa 
 - **wrangler:** a `compatibility_date` do `frontend/wrangler.jsonc` não pode passar da data que a versão fixada do wrangler suporta, senão o `wrangler dev` não sobe.
 - **Docker:** `docker compose stop`, nunca `down`.
 - **Ferramentas temporárias:** nada fica instalado. Ferramentas de uso único (ex.: `playwright-core` para fotografar telas) ficam fora do projeto e são removidas depois.
+- **CSP:** as páginas só rodam scripts com o _nonce_ da resposta (`src/start.ts`, `src/lib/csp.ts`).
+  - Um endereço de fora novo (fontes, imagens, um script de terceiros) precisa entrar na lista do `csp.ts`, senão o navegador bloqueia.
+  - `onclick="..."` e `<script>` escritos à mão no HTML também são bloqueados.
+  - O `@tanstack/start-client-core` fica na mesma versão que o `@tanstack/react-start` usa. Importar o `getGlobalStartContext` pelo `@tanstack/react-start` quebra o build (importação circular).
 - **Layout no celular:**
   - grids com conteúdo largo precisam de `minmax(0,1fr)`;
   - inputs em flex precisam de `min-w-0`;
@@ -78,10 +82,11 @@ Combinados com o dono, nesta ordem:
 2. **Frete real:** Melhor Envio ou Correios. Os produtos passam a precisar de peso e medidas.
 3. **Pagamento real:** Mercado Pago, Stripe ou Pagar.me, com webhook avisando a API.
 
-Depois: favicon, SEO e compartilhamento, CSP completa, revisão dos textos de demonstração. A lista completa está em [frontend/README.md#pendências](frontend/README.md#pendências).
+Depois: favicon, SEO e compartilhamento, revisão dos textos de demonstração. A lista completa está em [frontend/README.md#pendências](frontend/README.md#pendências).
 
 ## Mudanças importantes recentes
 
+- **2026-11-30:** CSP completa no site, com _nonce_ por resposta (branch `csp`).
 - **2026-11-30:** estoque de produção zerado (todas as peças esgotadas) e criado este `AGENTS.md`.
 - **2026-11-19:** cards alinhados pelo topo no drop em destaque. O nome longo quebra linha ao lado do preço, em vez de empurrar o preço para baixo.
 - **2026-11-19:** consertos do site no celular:

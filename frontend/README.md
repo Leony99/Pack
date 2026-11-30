@@ -326,7 +326,13 @@ O frontend não protege dados: quem confere token, dono do recurso, permissões,
 - **Erros sem detalhes internos:** um erro 5xx da API vira uma mensagem genérica; os 4xx mostram a mensagem da API, que é escrita para o usuário.
 - **Imagens:** só URLs `http(s)` vindas da API viram imagem.
 - **Cabeçalhos em todas as respostas** (`src/server.ts`): `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY` e `frame-ancestors 'none'` (a loja não abre dentro de um iframe de outro site), `Referrer-Policy` e `Permissions-Policy` (sem câmera, microfone e localização). Quando o site é aberto por HTTPS (na Cloudflare, sempre), também o **HSTS** (`Strict-Transport-Security`, por um ano): o navegador passa a entrar só por HTTPS, mesmo num link `http://`.
-- **Ainda a fazer:** uma CSP completa, que precisa de _nonce_ para os scripts que o TanStack Start põe na página.
+- **CSP (Content-Security-Policy) em todas as páginas:** a lista que diz ao navegador de onde a página pode carregar cada coisa. É a principal defesa contra XSS: se alguém conseguir pôr um `<script>` na página (num nome de produto, num campo de texto), o navegador não o roda.
+  - **Como os scripts certos passam:** a cada página, o `cspMiddleware` (`src/start.ts`) gera um _nonce_, um código aleatório novo que ninguém consegue adivinhar. O router (`src/router.tsx`) o entrega ao TanStack Start, que marca com ele os scripts que põe na página. O navegador só roda os marcados; com `'strict-dynamic'`, também os pedaços do site que eles carregam.
+  - **O resto da lista** (`src/lib/csp.ts`, com a explicação de cada linha): estilos do site e das fontes do Google, fotos do bucket do Google Cloud, conexões só com o próprio site (a API é chamada pelo servidor), nada de plugins, de iframe de outro site nem de formulário para outro endereço.
+  - **Estilos:** ficam com `'unsafe-inline'`, porque o React e o GSAP escrevem `style="..."` nos elementos. CSS não executa código.
+  - **Só no build:** no `npm run dev`, o Vite põe na página scripts sem _nonce_ (a recarga ao salvar), então a CSP fica de fora.
+  - **Por que o `@tanstack/start-client-core` está no `package.json`:** o router lê o _nonce_ com o `getGlobalStartContext` desse pacote. Importado pelo `@tanstack/react-start`, ele criava uma importação circular no build, e o servidor quebrava ao subir (`__exportAll is not a function`). A versão é a mesma que o `@tanstack/react-start` usa: ao atualizar um, atualizar o outro.
+  - **Conferido no navegador** (build de produção, no `wrangler dev`): home, catálogo, produto, contato, FAQ, carrinho e login sem nenhum bloqueio, e um `<img onerror="...">` injetado não rodou.
 
 ## Testes e qualidade
 
@@ -370,7 +376,7 @@ O site está no ar e ligado à API de ponta a ponta. O que falta, em ordem de pr
 
 **4. Melhorias técnicas**
 
-- [ ] **CSP completa:** a última peça de [Segurança](#segurança); precisa de _nonce_ para os scripts que o TanStack Start põe na página.
+- [x] **CSP completa,** com _nonce_ (ver [Segurança](#segurança)).
 
 ## Documentação
 
