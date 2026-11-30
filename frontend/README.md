@@ -353,7 +353,7 @@ O site está no ar e ligado à API de ponta a ponta. O que falta, em ordem de pr
 
 **1. Para a loja fazer sentido (essencial)**
 
-- [ ] **Cadastrar os produtos na produção** pelo painel (`/admin`), com o admin de produção: fotos, tamanhos, cores e estoque. Hoje o banco de produção só tem as tags, então a loja aparece sem roupas.
+- [x] **Produtos na produção:** as 10 peças da demonstração, com fotos, tamanhos, cores e as coleções `drop 02` e `essentials`. O estoque de todas está em **0, de propósito**: a loja fica completa para mostrar, mas tudo aparece esgotado e ninguém compra. Para vender, basta uma entrada de estoque pelo painel (`/admin`).
 - [ ] **Revisar os textos de demonstração:** FAQ, termos, política de privacidade e as promoções do topo da home (`src/data/content.ts`).
 
 **2. Acabamento profissional**
