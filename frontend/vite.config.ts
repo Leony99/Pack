@@ -47,6 +47,11 @@ export default defineConfig(({ command, mode }) => {
         "@tanstack/query-core",
       ],
     },
+    // No npm run dev, o Vite pré-empacota para o navegador os pacotes declarados no package.json. O
+    // start-client-core (declarado para o router ler o nonce da CSP) tem código de servidor que, pré-
+    // empacotado, quebrava a página ("AsyncLocalStorage is not a constructor"). Fora da lista, ele é
+    // servido como o TanStack Start espera. O build de produção não usa o pré-empacotamento.
+    optimizeDeps: { exclude: ["@tanstack/start-client-core"] },
     // o lightningcss processa o CSS (é o que gera as classes do Tailwind como o site espera)
     css: { transformer: "lightningcss" },
     // só o src/lib/api/server/http.ts usa: o navegador não recebe esse valor

@@ -1,6 +1,5 @@
 import { QueryClient } from "@tanstack/react-query";
 import { createRouter } from "@tanstack/react-router";
-import { getGlobalStartContext } from "@tanstack/start-client-core";
 import { setupRouterSsrQueryIntegration } from "@tanstack/react-router-ssr-query";
 import { NotFoundPage, RouteError } from "@/components/layout/RouteBoundary";
 import { posicaoDaPagina } from "@/components/layout/navegacao";
@@ -28,6 +27,19 @@ function tiposDeTransicao({
 }
 
 /**
+ * Quem lê o contexto da requisição (com o nonce do cspMiddleware), carregado SÓ no servidor.
+ * - Import dinâmico, e não no topo do arquivo: o módulo usa o AsyncLocalStorage do Node, que não
+ *   existe no navegador. Importado no topo, ele ia junto para a página, e no npm run dev o JavaScript
+ *   da página quebrava ("AsyncLocalStorage is not a constructor"). Com import.meta.env.SSR, o build
+ *   do navegador nem inclui a linha.
+ * - Do @tanstack/start-client-core, e não do @tanstack/react-start: por este, o build criava uma
+ *   importação circular e o servidor não subia ("__exportAll is not a function").
+ */
+const lerContexto = import.meta.env.SSR
+  ? (await import("@tanstack/start-client-core")).getGlobalStartContext
+  : undefined;
+
+/**
  * O nonce da CSP. No servidor, vem do cspMiddleware (start.ts); no navegador, de um script que o
  * servidor marcou (a propriedade .nonce; o atributo some do HTML depois de a página carregar).
  */
@@ -36,7 +48,7 @@ function nonceDaPagina(): string | undefined {
     return document.querySelector<HTMLScriptElement>("script[nonce]")?.nonce || undefined;
   }
   try {
-    return getGlobalStartContext()?.nonce;
+    return lerContexto?.()?.nonce;
   } catch {
     // fora de uma requisição (ex.: nos testes), não há nonce
     return undefined;
