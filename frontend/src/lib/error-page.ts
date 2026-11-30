@@ -25,7 +25,8 @@ export function renderErrorPage(): string {
       <h1>Esta página não carregou</h1>
       <p>Algo deu errado do nosso lado. Tente recarregar ou volte para a página inicial.</p>
       <div class="actions">
-        <button class="primary" onclick="location.reload()">Tentar de novo</button>
+        <!-- um link para a própria página recarrega sem JavaScript (a CSP bloqueia onclick="...") -->
+        <a class="primary" href="">Tentar de novo</a>
         <a class="secondary" href="/">Página inicial</a>
       </div>
     </div>
