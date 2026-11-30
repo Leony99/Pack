@@ -17,6 +17,7 @@ Tudo em produção, com deploy automático pelo GitHub Actions. Visão completa 
 | Para entender | Leia |
 |---|---|
 | A API: regras de negócio, segurança, como rodar, Flyway, Cloud Armor | [README.md](README.md) |
+| Segurança: cada ataque barrado, a defesa, onde está e os limites conhecidos | [SEGURANCA.md](SEGURANCA.md). Atualize-o quando mudar uma proteção |
 | O site: ligação com a API (BFF), publicação na Cloudflare, pendências | [frontend/README.md](frontend/README.md) |
 | Produção no Google Cloud: scripts, disjuntor de custos, Neon, despertador | [google-cloud/README.md](google-cloud/README.md), [google-cloud/FERRAMENTAS.md](google-cloud/FERRAMENTAS.md) |
 | CI/CD: ordem dos jobs, segredos, variáveis | [.github/workflows/README.md](.github/workflows/README.md) |
@@ -86,7 +87,7 @@ Depois: favicon, SEO e compartilhamento, revisão dos textos de demonstração. 
 
 ## Mudanças importantes recentes
 
-- **2026-11-30:** CSP completa no site, com _nonce_ por resposta (branch `csp`).
+- **2026-11-30:** CSP completa no site, com _nonce_ por resposta, e o `SEGURANCA.md` na raiz (branch `csp`).
 - **2026-11-30:** estoque de produção zerado (todas as peças esgotadas) e criado este `AGENTS.md`.
 - **2026-11-19:** cards alinhados pelo topo no drop em destaque. O nome longo quebra linha ao lado do preço, em vez de empurrar o preço para baixo.
 - **2026-11-19:** consertos do site no celular:

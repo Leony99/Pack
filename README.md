@@ -293,6 +293,8 @@ Como o pipeline funciona, passo a passo, está em **[`.github/workflows/README.m
 
 ## Documentação
 
+O [`SEGURANCA.md`](SEGURANCA.md) junta tudo o que protege a aplicação, do navegador à infraestrutura: cada ataque barrado, a defesa e onde ela está no código, além dos limites conhecidos.
+
 O [`AGENTS.md`](AGENTS.md) guarda o contexto para uma IA continuar o trabalho: decisões e o porquê de cada uma, armadilhas, estado atual e próximos passos.
 
 O frontend tem a própria documentação no [`frontend/README.md`](frontend/README.md), com os diagramas em [`frontend/docs/`](frontend/docs/), gerados a partir do próprio código:
