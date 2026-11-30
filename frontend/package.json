@@ -23,6 +23,7 @@
     "@tanstack/react-router": "1.170.41",
     "@tanstack/react-router-ssr-query": "^1.167.3",
     "@tanstack/react-start": "1.168.60",
+    "@tanstack/start-client-core": "1.170.34",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "gsap": "^3.15.0",

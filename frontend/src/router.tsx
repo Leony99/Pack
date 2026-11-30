@@ -1,5 +1,6 @@
 import { QueryClient } from "@tanstack/react-query";
 import { createRouter } from "@tanstack/react-router";
+import { getGlobalStartContext } from "@tanstack/start-client-core";
 import { setupRouterSsrQueryIntegration } from "@tanstack/react-router-ssr-query";
 import { NotFoundPage, RouteError } from "@/components/layout/RouteBoundary";
 import { posicaoDaPagina } from "@/components/layout/navegacao";
@@ -27,6 +28,22 @@ function tiposDeTransicao({
 }
 
 /**
+ * O nonce da CSP. No servidor, vem do cspMiddleware (start.ts); no navegador, de um script que o
+ * servidor marcou (a propriedade .nonce; o atributo some do HTML depois de a página carregar).
+ */
+function nonceDaPagina(): string | undefined {
+  if (typeof document !== "undefined") {
+    return document.querySelector<HTMLScriptElement>("script[nonce]")?.nonce || undefined;
+  }
+  try {
+    return getGlobalStartContext()?.nonce;
+  } catch {
+    // fora de uma requisição (ex.: nos testes), não há nonce
+    return undefined;
+  }
+}
+
+/**
  * Cria o router (um por requisição no servidor, um no navegador). O QueryClient vai no contexto
  * para os loaders das rotas carregarem os dados antes de a página aparecer.
  */
@@ -47,6 +64,9 @@ export const getRouter = () => {
     // Entre as páginas do menu, a página "arrasta" para o lado (View Transitions do navegador;
     // a animação está no styles.css). As outras navegações trocam a página sem animação.
     defaultViewTransition: { types: tiposDeTransicao },
+    // o nonce da CSP desta resposta (start.ts): o TanStack Start marca com ele os scripts que põe
+    // na página, e o navegador só roda os marcados. No navegador, é lido de um script já marcado.
+    ssr: { nonce: nonceDaPagina() },
   });
 
   // Manda junto com o HTML os dados que o servidor já carregou. Sem isso, o navegador começava com

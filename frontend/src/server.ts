@@ -49,7 +49,8 @@ async function normalizeCatastrophicSsrResponse(response: Response): Promise<Res
  * - Permissions-Policy: a página não pede câmera, microfone nem localização;
  * - HSTS, só quando o site é aberto por HTTPS (na Cloudflare, sempre): por um ano, o navegador entra só
  *   por HTTPS, mesmo que alguém digite ou mande um link http://. No npm run dev (http) ele não vai.
- * A CSP completa fica para depois: ver "Segurança" no README.
+ * As páginas já saem com a CSP completa (start.ts e lib/csp.ts), que este arquivo não sobrescreve;
+ * o "frame-ancestors 'none'" daqui fica para as outras respostas (funções de servidor, erro 500).
  */
 const CABECALHOS_DE_SEGURANCA: Record<string, string> = {
   "X-Content-Type-Options": "nosniff",
