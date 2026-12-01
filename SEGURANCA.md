@@ -176,6 +176,7 @@ Detalhes em [README.md#segurança](README.md#segurança).
   - o e-mail só sai depois de o banco gravar, e uma falha no envio não desfaz o pedido;
   - o log do envio tem só o assunto, sem o endereço do cliente;
   - sem a chave, na produção, nada é enviado e o log mostra só o assunto: o link de nova senha nunca vai para os logs do Google Cloud. Só no desenvolvimento o e-mail inteiro aparece no log, para dar para testar.
+    - O CodeQL aponta essa linha (`java/sensitive-log`, em `EnvioNoLog`). O alerta foi dispensado com justificativa: ela só roda fora do perfil `prod`, e o `EnvioNoLogTest` garante que, sem o conteúdo, nada vai para o log.
 - **Segredos de produção** (senha do banco, chave do JWT, senha do admin, chave do BFF): no **Secret Manager** do Google Cloud, entregues à API como variáveis de ambiente.
   - Na Cloudflare, o segredo fica no Worker.
   - No computador, no `backend/.env.prod`, que está no `.gitignore`.
