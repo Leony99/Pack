@@ -21,7 +21,7 @@ export const demoOrders: Order[] = [
       city: "São Paulo",
       state: "SP",
     },
-    shipping: { label: "PAC", days: "5–8 dias úteis", price: 24.9 },
+    shipping: { id: "1", label: "PAC", days: "5–8 dias úteis", price: 24.9 },
     payment: "pix",
     subtotal: 189,
     discount: 0,

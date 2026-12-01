@@ -147,7 +147,7 @@ export function ProductInfo({ product }: { product: Product }) {
             </Link>
           ))}
       </div>
-      <ShippingCalc price={product.price} />
+      <ShippingCalc productId={product.id} price={product.price} />
 
       <div className="mt-8 flex flex-col gap-3">
         <Button

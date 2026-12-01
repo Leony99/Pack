@@ -29,7 +29,7 @@ export const Route = createFileRoute("/checkout")({
 
 /**
  * Checkout em três etapas (endereço, entrega e pagamento) com o resumo do pedido ao lado.
- * O frete calculado vale para o CEP e o subtotal daquele momento: se um dos dois mudar, as opções
+ * O frete calculado vale para o CEP e as peças daquele momento: se um dos dois mudar, as opções
  * somem e é preciso calcular de novo. Concluir cria o pedido e leva à confirmação.
  * Com a API, o checkout pede login (o carrinho e o pedido são do cliente), usa o endereço salvo
  * escolhido (ou salva o digitado) e o pagamento é aprovado na hora, simulado pela própria API.
@@ -74,17 +74,23 @@ function Checkout() {
     }
   }, [savedAddresses.data]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  // o frete calculado só vale para este CEP e este subtotal
-  const currentKey = `${address.cep}:${cartTotal}`;
+  // o frete calculado só vale para este CEP e estas peças (o peso muda o preço)
+  const pecas = cart.map((i) => ({
+    productId: i.id,
+    variantId: i.variantId,
+    qty: i.qty,
+    price: i.price,
+  }));
+  const currentKey = `${address.cep}:${pecas.map((p) => `${p.productId}/${p.variantId ?? ""}x${p.qty}`).join(",")}:${cartTotal}`;
   const freshDelivery = quoteKey === currentKey ? delivery : [];
-  const shipping = freshDelivery.find((o) => o.label === selected);
+  const shipping = freshDelivery.find((o) => o.id === selected);
 
   async function quote() {
     setQuoting(true);
     setError("");
     const key = currentKey;
     try {
-      setDelivery(await quoteShipping(address.cep, cartTotal));
+      setDelivery(await quoteShipping(address.cep, pecas));
       setSelected("");
       setQuoteKey(key);
     } catch (err) {
@@ -108,7 +114,7 @@ function Checkout() {
         couponCode: coupon?.code,
         address,
         addressId,
-        shipping: shipping.label,
+        shipping: shipping.id,
         payment,
       });
       // com a API real, o pagamento acontece na página do provedor

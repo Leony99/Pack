@@ -102,21 +102,50 @@ export const esvaziarCarrinhoNaApi = createServerFn({ method: "POST" }).handler(
 
 /* ------------------------------------------------------------- frete e cupom */
 
-/** PAC e SEDEX para o CEP (público: a página do produto calcula antes do login). */
-export const freteDaApi = createServerFn({ method: "GET" })
+/**
+ * Opções de entrega para o CEP e as peças (público: a página do produto e o carrinho calculam antes do
+ * login). Vão só os ids e as quantidades: o preço e a embalagem de cada produto vêm do banco da API.
+ */
+export const freteDaApi = createServerFn({ method: "POST" })
   .validator((e: unknown) => {
-    const cep = String(campos(e)["cep"] ?? "").replace(/\D/g, "");
-    const subtotal = Number(campos(e)["subtotal"]);
+    const c = campos(e);
+    const cep = String(c["cep"] ?? "").replace(/\D/g, "");
     if (cep.length !== 8) throw new ErroDaApi(400, "CEP inválido.");
-    if (!Number.isFinite(subtotal) || subtotal < 0) throw new ErroDaApi(400, "Subtotal inválido.");
-    return { cep, subtotal };
+    const lista = c["pecas"];
+    if (!Array.isArray(lista) || lista.length === 0 || lista.length > 30)
+      throw new ErroDaApi(400, "Peças inválidas para o frete.");
+    const itens = lista.map((p) => {
+      const peca = campos(p);
+      const produtoId = peca["productId"];
+      const varianteId = peca["variantId"];
+      const quantidade = Number(peca["qty"]);
+      if (typeof produtoId !== "string" || !UUID.test(produtoId))
+        throw new ErroDaApi(400, "Peças inválidas para o frete.");
+      if (!Number.isInteger(quantidade) || quantidade < 1 || quantidade > 99)
+        throw new ErroDaApi(400, "Quantidade inválida.");
+      return {
+        produtoId,
+        varianteId:
+          typeof varianteId === "string" && UUID.test(varianteId) ? varianteId : undefined,
+        quantidade,
+      };
+    });
+    return { cep, itens };
   })
   .handler(async ({ data }): Promise<ShippingOption[]> => {
     const opcoes = await chamarApi<
-      { tipo: string; nome: string; preco: number | string; prazoDias: number }[]
-    >(`/api/v1/frete?cep=${data.cep}&subtotal=${data.subtotal.toFixed(2)}`);
+      {
+        id: string;
+        nome: string;
+        transportadora: string;
+        preco: number | string;
+        prazoDias: number;
+      }[]
+    >("/api/v1/frete", { method: "POST", body: data });
     return opcoes.map((o) => ({
+      id: o.id,
       label: o.nome,
+      carrier: o.transportadora || undefined,
       days: `até ${o.prazoDias} dias úteis`,
       price: Number(o.preco),
     }));
@@ -155,7 +184,8 @@ export const finalizarPedidoNaApi = createServerFn({ method: "POST" })
   .validator((e: unknown) => {
     const c = campos(e);
     const frete = c["frete"];
-    if (frete !== "PAC" && frete !== "SEDEX") throw new ErroDaApi(400, "Escolha o frete.");
+    if (typeof frete !== "string" || !/^[A-Za-z0-9_-]{1,20}$/.test(frete))
+      throw new ErroDaApi(400, "Escolha o frete.");
     const pagamento = c["pagamento"];
     if (pagamento !== "pix" && pagamento !== "card")
       throw new ErroDaApi(400, "Escolha o pagamento.");

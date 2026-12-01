@@ -49,7 +49,7 @@ const { address } = dados;
 vi.mock("@/data", () => ({
   products: [dados.product],
   coupons: [{ code: "PACK10", discount: 10, type: "percent", validUntil: null }],
-  shippingOptions: [{ label: "PAC", days: "5 dias", price: 24.9 }],
+  shippingOptions: [{ id: "1", label: "PAC", days: "5 dias", price: 24.9 }],
   paidOnlyOptions: [],
   freeShippingFrom: 350,
   sizeChart: [],
@@ -118,7 +118,7 @@ describe("coleções e operações simuladas", () => {
     const payload = {
       items: [{ productId: "p1", size: "G", qty: 1 }],
       address,
-      shipping: "PAC",
+      shipping: "1",
       payment: "pix" as const,
     };
     await expect(api.createOrder(payload)).rejects.toThrow("Estoque insuficiente");
@@ -131,7 +131,7 @@ describe("coleções e operações simuladas", () => {
     const { orderId } = await api.createOrder({
       items: [{ productId: "p1", size: "M", qty: 1 }],
       address,
-      shipping: "PAC",
+      shipping: "1",
       payment: "pix",
       couponCode: "PACK10",
     });
@@ -228,7 +228,7 @@ describe("produto desativado e exclusão (demonstração)", () => {
     const { orderId } = await api.createOrder({
       items: [{ productId: "p1", size: "M", qty: 1 }],
       address,
-      shipping: "PAC",
+      shipping: "1",
       payment: "pix",
     });
     await api.enterDemo("staff");
