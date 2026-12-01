@@ -196,6 +196,7 @@ Detalhes em [google-cloud/README.md](google-cloud/README.md).
   - `github-deploy` não mexe em permissões;
   - `budget-guard` só mexe no serviço da API.
 - **Container sem root:** a imagem roda com o usuário `pack` (`backend/Dockerfile`).
+- **Pacotes do sistema atualizados:** o `Dockerfile` roda `apk upgrade` ao montar a imagem. Assim, uma correção do Alpine que sai antes de a imagem base ser republicada já entra no deploy (foi o caso do OpenSSL, CVE-2026-124709, em 2026-12-01).
 - **Tetos do Cloud Run:**
   - 1 instância no máximo;
   - 1 vCPU e 1 GB;

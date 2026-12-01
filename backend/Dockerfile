@@ -22,6 +22,10 @@ RUN mvn -q package -DskipTests
 FROM eclipse-temurin:21-jre-alpine
 WORKDIR /app
 
+# Aplica as correções de segurança do Alpine que saíram depois da imagem base (ex.: OpenSSL). Sem isso, o Trivy do CI
+# barra o deploy até a imagem eclipse-temurin ser republicada.
+RUN apk upgrade --no-cache
+
 # Não roda como root: se alguém invadir a aplicação, não tem poder sobre o container.
 RUN addgroup -S pack && adduser -S -G pack pack
 # pasta das fotos do painel quando não há bucket (desenvolvimento): do usuário da aplicação, que não é root
