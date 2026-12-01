@@ -248,6 +248,7 @@ O [`gcloud-cli-scripts/setup.sh`](gcloud-cli-scripts/setup.sh) é o registro de 
 | `orcamento` | Orçamento de R$ 1 ligado ao tópico (cria ou atualiza) |
 | `ipreal` | Segredo `pack-bff-chave` (aleatório), lido pela API como `BFF_CHAVE`: com ele, a API aceita o IP do visitante que o servidor do frontend informa. A hospedagem do site recebe a mesma chave em `PACK_BFF_CHAVE` (copie do console do Secret Manager) |
 | `emails` | Segredo `pack-resend-chave`, com a `RESEND_API_KEY` do `backend/.env.prod` (nunca aparece na tela), lido pela API como `RESEND_API_KEY`, e a variável `SITE_URL` (o endereço do site, para os links dos e-mails). Para trocar a chave, atualize o `.env.prod` e rode a etapa de novo. Sem a chave, a API de produção não envia e-mails e o log mostra só o assunto |
+| `frete` | Segredo `pack-melhor-envio-token`, com o `MELHOR_ENVIO_TOKEN` do `backend/.env.prod` (nunca aparece na tela), e as variáveis `MELHOR_ENVIO_URL` (sandbox ou produção), `FRETE_CEP_ORIGEM` e `MELHOR_ENVIO_USER_AGENT` no Cloud Run. Sem o token, a API cota o frete por uma tabela por região |
 | `fotos` | Bucket das fotos dos produtos (`us-central1`, leitura pública, gravação só da API) e a variável `IMAGENS_BUCKET` no Cloud Run (ver [Fotos dos produtos](#fotos-dos-produtos)). Depois dela, rode `disjuntor` de novo |
 
 ```bash

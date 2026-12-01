@@ -65,6 +65,7 @@ Tudo o que o Pack faz para se proteger, camada por camada: o ataque, a defesa e 
 | **Estoque mexido sem registro** | Mudar o estoque editando a variante, só com a permissão de catálogo | O estoque só muda por movimento (com `INVENTORY_MANAGE`), que fica no histórico; o PUT da variante não mexe nele | `InventoryMovementService` |
 | **Bloquear a exclusão de uma peça** | Um cliente deixar a variante no carrinho para ninguém conseguir apagá-la | Apagar a variante a tira dos carrinhos; só uma já vendida dá 409 (aí o caminho é desativar) | variantes |
 | **Preço adulterado** | Mudar o preço ou o total no navegador | A API calcula preço, frete e total; o pagamento precisa ter o valor exato do pedido; o pedido guarda o preço do momento | checkout, pagamento |
+| **Frete adulterado ou cota do Melhor Envio gasta** | Mandar um frete mais barato no checkout, ou chamar a cotação pública em massa | O checkout manda só o id da opção, e a API refaz a cotação com o carrinho dela; preço e embalagem vêm do banco; até 30 peças por cotação; cotações iguais guardadas por 10 min; limite por IP | `order/frete/`, checkout |
 | **Pular etapas do pedido** | Marcar como pago ou enviado sem pagar, ou voltar um pagamento aprovado para pendente | O status só avança na ordem; o PATCH do pedido só aceita CANCELADO (pago vem do pagamento aprovado, enviado vem do envio); RECUSADO e ESTORNADO são finais; envio só depois do pagamento | `order/` |
 | **Vazamento de detalhes internos** | Ler a pilha do erro para mapear o sistema | Erros 4xx num formato fixo; 5xx viram mensagem genérica, no site e na API | `GlobalExceptionHandler`, `frontend/src/lib/api/` |
 | **Ataque à cadeia de suprimentos** | Trocar o código de uma ação do GitHub ou de uma biblioteca | Ações fixadas pelo SHA; Trivy reprova CVE crítica ou alta com correção; versões fixas | `.github/` |
@@ -177,6 +178,7 @@ Detalhes em [README.md#segurança](README.md#segurança).
   - o log do envio tem só o assunto, sem o endereço do cliente;
   - sem a chave, na produção, nada é enviado e o log mostra só o assunto: o link de nova senha nunca vai para os logs do Google Cloud. Só no desenvolvimento o e-mail inteiro aparece no log, para dar para testar.
     - O CodeQL aponta essa linha (`java/sensitive-log`, em `EnvioNoLog`). O alerta foi dispensado com justificativa: ela só roda fora do perfil `prod`, e o `EnvioNoLogTest` garante que, sem o conteúdo, nada vai para o log.
+- **Frete:** o token do Melhor Envio fica no Secret Manager (`pack-melhor-envio-token`, etapa `frete` do `setup.sh`) e só sai da API para o Melhor Envio. O log da cotação não guarda o CEP inteiro.
 - **Segredos de produção** (senha do banco, chave do JWT, senha do admin, chave do BFF): no **Secret Manager** do Google Cloud, entregues à API como variáveis de ambiente.
   - Na Cloudflare, o segredo fica no Worker.
   - No computador, no `backend/.env.prod`, que está no `.gitignore`.
@@ -235,7 +237,8 @@ O que **não** está coberto hoje, de propósito ou por custo:
 - **E-mails sem domínio próprio:** o remetente de testes do Resend só entrega para o e-mail da conta do Resend. Antes de vender, é preciso um domínio verificado (com SPF e DKIM, que o Resend configura), senão os clientes não recebem.
 - **Token de nova senha na URL:** fica no histórico do navegador de quem abriu o link. Ele vale 30 minutos e uma vez só, o que limita o risco.
 - **Estilos com `'unsafe-inline'` na CSP:** necessário para o React e o GSAP. Estilo não executa código.
-- **Pagamento e frete simulados:** com um gateway real, o webhook de pagamento precisará conferir a assinatura do gateway.
+- **Pagamento simulado:** com um gateway real, o webhook de pagamento precisará conferir a assinatura do gateway.
+- **Frete pela tabela de reserva:** se o Melhor Envio não responder (fora do ar ou token vencido), a cotação sai da tabela por região, que pode cobrar menos ou mais que o real. O motivo fica no log da API.
 - **Fotos públicas:** qualquer pessoa com a URL vê a foto, o que é esperado para uma loja.
 
 ## Como manter
