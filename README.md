@@ -79,6 +79,7 @@ Projeto de portfólio, desenvolvido para estudar como uma API de verdade é orga
   - o próprio cliente cancela o pedido (`POST /orders/{id}/cancelar`) enquanto ele está aguardando pagamento ou pago. Em separação, o pacote já está sendo montado, e o cancelamento é pelo atendimento;
 - **Frete:** cotado no [Melhor Envio](https://melhorenvio.com.br) pelo CEP, pelo peso e pelas medidas da embalagem de cada produto (`POST /frete { cep, itens: [{ produtoId, varianteId, quantidade }] }`, público). Volta uma opção por serviço (PAC, SEDEX, Jadlog...), com o preço, o prazo e a transportadora.
   - A opção mais barata sai grátis a partir de R$ 200 em produtos (antes do cupom); as outras são cobradas.
+  - O prazo é o do Melhor Envio (dias úteis a partir da postagem). Os dias de separação da loja entram como "dias adicionais" no painel do Melhor Envio, que já os soma ao prazo (`custom_delivery_time`); a API não soma nada.
   - O checkout recebe só o id da opção escolhida (`frete: "1"`). A API refaz a cotação com o carrinho guardado nela e soma o preço ao total, e o cupom desconta só os produtos.
   - Cotações iguais (mesmo CEP e mesmas peças) ficam guardadas por 10 minutos: o cliente paga o preço que viu, e a rota pública não gasta a cota do Melhor Envio.
   - Sem `MELHOR_ENVIO_TOKEN` (desenvolvimento e testes), o frete sai de uma tabela por região do CEP. Na produção, a tabela é a reserva se o Melhor Envio não responder.

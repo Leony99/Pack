@@ -41,6 +41,7 @@ Tudo em produção, com deploy automático pelo GitHub Actions. Visão completa 
   - O checkout manda só o id do serviço (1 = PAC, 2 = SEDEX...), e a API refaz a cotação.
   - Sem token, ou com o Melhor Envio fora do ar, o frete sai da tabela por região (`FretePorTabela`), para a loja não parar.
   - A opção mais barata é grátis a partir de R$ 200 em produtos.
+  - Prazo: o do Melhor Envio. Os dias de separação ficam nos "dias adicionais" do painel do Melhor Envio, por escolha do dono, e não numa variável da API. Trocando de plataforma, esses dias precisam ser configurados de novo (a tabela de reserva não os soma).
 - **Visual do site:**
   - preto e branco, com laranja só nos detalhes;
   - o dono prefere o original com melhorias pontuais a um redesign completo.
