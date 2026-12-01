@@ -10,6 +10,7 @@ import com.leonycosta.packapi.customer.customer.CustomerService;
 import com.leonycosta.packapi.exception.BusinessException;
 import com.leonycosta.packapi.exception.UnauthorizedException;
 import lombok.RequiredArgsConstructor;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -29,13 +30,16 @@ public class AuthService {
     private final PasswordEncoder passwordEncoder;
     private final TokenService tokenService;
     private final LimiteDeTentativas limite;
+    private final ApplicationEventPublisher eventos;
 
-    // Cadastro do cliente: cria a conta (e o carrinho) e já devolve o token, sem precisar logar de novo
+    // Cadastro do cliente: cria a conta (e o carrinho) e já devolve o token, sem precisar logar de novo.
+    // O e-mail de boas-vindas sai depois do commit (ContaCriada → EmailDeBoasVindas).
     @Transactional
     public TokenResponse register(RegisterRequest request, String ip) {
         limite.verificarECadastrar(ip);
         CustomerRequest dados = new CustomerRequest(request.getNome(), request.getEmail(), request.getTelefone());
         CustomerResponse c = customerService.create(dados, passwordEncoder.encode(request.getSenha()));
+        eventos.publishEvent(new ContaCriada(c.getNome(), c.getEmail()));
         return tokenService.gerar(c.getId(), c.getNome(), c.getEmail(), TipoUsuario.CUSTOMER, CUSTOMER_AUTHORITIES, null);
     }
 

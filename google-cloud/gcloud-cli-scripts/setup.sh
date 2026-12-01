@@ -199,7 +199,7 @@ etapa_ipreal() {
 }
 
 etapa_emails() {
-    # Os e-mails da API (recuperação de senha e avisos do pedido) saem pelo Resend. A chave fica no
+    # Os e-mails da API (boas-vindas, recuperação de senha e avisos do pedido) saem pelo Resend. A chave fica no
     # backend/.env.prod (RESEND_API_KEY=...), vai para o Secret Manager sem aparecer na tela, e a API a recebe como
     # variável. SITE_URL é o endereço do site, usado nos links dos e-mails (nova senha, ver o pedido).
     # Para trocar a chave: atualize o .env.prod e rode a etapa de novo (vira uma versão nova do segredo).

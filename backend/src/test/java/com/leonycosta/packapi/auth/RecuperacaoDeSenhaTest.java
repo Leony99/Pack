@@ -27,8 +27,10 @@ class RecuperacaoDeSenhaTest extends IntegrationTest {
     @Autowired
     private TokenDeRecuperacaoRepository tokens;
 
+    // Só os e-mails de nova senha (o cadastro também manda o de boas-vindas)
     private List<Email> emails(String para) {
-        return ((EnvioNoLog) envio).enviadosPara(para);
+        return ((EnvioNoLog) envio).enviadosPara(para).stream()
+                .filter(e -> e.assunto().contains("nova senha")).toList();
     }
 
     private String pedirLink(String email) {

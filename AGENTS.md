@@ -57,6 +57,9 @@ Tudo em produção, com deploy automático pelo GitHub Actions. Visão completa 
 - **Ferramentas temporárias:** nada fica instalado. Ferramentas de uso único (ex.: `playwright-core` para fotografar telas) ficam fora do projeto e são removidas depois.
 - **E-mails:** saem pelo `EnvioDeEmail` (Resend com `RESEND_API_KEY`; sem ela, no log).
   - Avisos do pedido: o `OrderService` publica `PedidoMudou` em toda mudança de status (`aplicarStatus`) e no checkout, e o `EmailsDoPedido` envia depois do commit. Um status novo não precisa de código no envio, só de texto no `ModelosDeEmail`.
+  - Boas-vindas: o `AuthService.register` publica `ContaCriada`, e o `EmailDeBoasVindas` envia depois do commit.
+  - Nos testes, quem conta e-mails de um cliente filtra pelo assunto, porque todo `novoCliente()` também recebe o de boas-vindas.
+  - Newsletter: a lista de inscritos existe (`newsletter_inscritos`), mas ainda não há envio. Só faz sentido com o domínio verificado no Resend.
   - Envio síncrono de propósito: no Cloud Run, a CPU só fica ligada durante a requisição.
   - Nunca logar o conteúdo do e-mail na produção (tem o link de nova senha).
 - **CSP:** as páginas só rodam scripts com o _nonce_ da resposta (`src/start.ts`, `src/lib/csp.ts`).
@@ -93,7 +96,8 @@ Depois: favicon, SEO e compartilhamento, revisão dos textos de demonstração. 
 
 ## Mudanças importantes recentes
 
-- **2026-11-30:** e-mails pelo Resend (branch `emails`): recuperação de senha (token com hash no banco, migração V2) e avisos do pedido por evento depois da gravação. Também consertado o `npm run dev`, que a CSP tinha quebrado.
+- **2026-12-01:** e-mail de boas-vindas no cadastro do cliente.
+- **2026-12-01:** e-mails pelo Resend no ar (PR #12): recuperação de senha (token com hash no banco, migração V2) e avisos do pedido por evento depois da gravação. Chave no segredo `pack-resend-chave` (etapa `emails` do `setup.sh`). O alerta `java/sensitive-log` do CodeQL no `EnvioNoLog` foi dispensado com justificativa (ver `SEGURANCA.md`). Também consertado o `npm run dev`, que a CSP tinha quebrado.
 - **2026-11-30:** CSP completa no site, com _nonce_ por resposta, e o `SEGURANCA.md` na raiz (branch `csp`).
 - **2026-11-30:** estoque de produção zerado (todas as peças esgotadas) e criado este `AGENTS.md`.
 - **2026-11-19:** cards alinhados pelo topo no drop em destaque. O nome longo quebra linha ao lado do preço, em vez de empurrar o preço para baixo.

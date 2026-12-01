@@ -91,6 +91,7 @@ Projeto de portfólio, desenvolvido para estudar como uma API de verdade é orga
   - O token tem 256 bits aleatórios, e o banco guarda só o hash SHA-256 dele (tabela `password_reset_tokens`, migração V2).
   - O link vale 30 minutos e uma vez só; um link novo invalida os anteriores; cada e-mail recebe no máximo 3 links a cada 15 minutos.
   - Só para clientes: a senha de um funcionário é trocada pelo admin.
+- **Boas-vindas:** quem cria a conta pelo site (`POST /auth/register`) recebe um e-mail de boas-vindas, que também sai depois da gravação (`ContaCriada` → `EmailDeBoasVindas`). Um cadastro recusado (e-mail repetido) não manda nada.
 - **E-mails do pedido:** "pedido recebido" no checkout e um aviso a cada mudança de status (pago, em separação, enviado com o rastreio, entregue, cancelado, devolvido), com os itens, o total e o link do pedido.
   - O e-mail sai depois que o banco grava (`@TransactionalEventListener(AFTER_COMMIT)`): um checkout desfeito não avisa ninguém, e um envio que falha não desfaz o pedido.
   - O envio é síncrono, com 5 segundos de limite: no Cloud Run, a CPU só fica ligada durante a requisição, e um envio depois da resposta poderia não terminar.
@@ -334,7 +335,7 @@ Diagramas do backend em [`backend/docs/`](backend/docs/), gerados a partir do pr
 - [x] Ligar o frontend à API: catálogo, login, área do cliente, carrinho, checkout, painel e o IP real do visitante (ver [Ligação com a Pack API](frontend/README.md#ligação-com-a-pack-api))
 - [x] Publicar o site na Cloudflare Workers, com deploy automático (ver [Publicação](frontend/README.md#publicação-cloudflare))
 - [x] Produtos da demonstração cadastrados na produção, todos esgotados (estoque 0) para a loja ficar completa sem receber pedidos
-- [x] E-mails pelo Resend: recuperação de senha e avisos do pedido (ver [O que a API faz](#o-que-a-api-faz))
+- [x] E-mails pelo Resend: boas-vindas, recuperação de senha e avisos do pedido (ver [O que a API faz](#o-que-a-api-faz))
 - [ ] **Deixar o site pronto para mostrar:** textos revisados, favicon, SEO e compartilhamento (lista completa em [Pendências do site](frontend/README.md#pendências))
 - [ ] **Antes de vender de verdade:** domínio próprio verificado no Resend (sem ele, os e-mails só chegam ao dono da conta), estoque reposto, pagamento e frete reais (ver [Pendências do site](frontend/README.md#pendências))
 - [ ] **Frete real por um serviço externo** (Melhor Envio, que junta Correios e transportadoras, ou a API dos Correios): a tabela de hoje é por região do CEP e não olha peso nem medidas, então o preço sai aproximado. O serviço pede conta e chave, e cada produto passa a precisar de peso e dimensões

@@ -27,6 +27,25 @@ public class ModelosDeEmail {
         this.site = site.replaceAll("/+$", "");
     }
 
+    // ------------------------------------------------------------------ boas-vindas
+
+    public Email boasVindas(String para, String nome) {
+        String html = moldura("Boas-vindas",
+                paragrafo("Olá, " + esc(primeiroNome(nome)) + ". Sua conta PACK está pronta.")
+                        + paragrafo("Na sua conta você acompanha os pedidos, guarda os endereços de entrega e "
+                        + "escolhe se quer receber a newsletter com os drops novos.")
+                        + botao(site, "VER A LOJA")
+                        + pequeno("Não foi você que criou esta conta? Fale com a gente em " + esc(site)
+                        + "/suporte/contato."));
+        String texto = "Olá, " + primeiroNome(nome) + ". Sua conta PACK está pronta.\n\n"
+                + "Na sua conta você acompanha os pedidos, guarda os endereços de entrega e escolhe se quer receber "
+                + "a newsletter com os drops novos.\n\n"
+                + "Ver a loja: " + site + "\n"
+                + "Sua conta: " + site + "/conta\n\n"
+                + "Não foi você que criou esta conta? Fale com a gente em " + site + "/suporte/contato.";
+        return new Email(para, "PACK — boas-vindas", html, texto);
+    }
+
     // ------------------------------------------------------------------ recuperação de senha
 
     public Email recuperacaoDeSenha(String para, String nome, String token, long validadeMinutos) {

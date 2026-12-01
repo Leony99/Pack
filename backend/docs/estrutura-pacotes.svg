@@ -68,8 +68,8 @@
   <text x="18" y="156" font-family="JetBrains Mono, Fira Code, monospace" font-size="9" fill="#f47067">GlobalExceptionHandler</text>
 </g>
 <g transform="translate(28,428)">
-  <rect x="2" y="2" width="210" height="353" rx="5" fill="rgba(0,0,0,0.25)"/>
-  <rect width="210" height="353" rx="5" fill="#0d1117" stroke="#2a1a3a" stroke-width="1.2"/>
+  <rect x="2" y="2" width="210" height="370" rx="5" fill="rgba(0,0,0,0.25)"/>
+  <rect width="210" height="370" rx="5" fill="#0d1117" stroke="#2a1a3a" stroke-width="1.2"/>
   <rect width="210" height="24" rx="5" fill="#2a1a3a"/>
   <rect y="19" width="210" height="5" fill="#2a1a3a"/>
   <text x="8" y="18" font-family="JetBrains Mono, Fira Code, monospace" font-size="10" font-weight="700" fill="#d2a8ff">auth/</text>
@@ -109,12 +109,14 @@
   <text x="18" y="309" font-family="JetBrains Mono, Fira Code, monospace" font-size="9" fill="#8b949e">RecuperarSenha ·req</text>
   <circle cx="10" cy="322" r="2.5" fill="#8b949e" opacity="0.9"/>
   <text x="18" y="326" font-family="JetBrains Mono, Fira Code, monospace" font-size="9" fill="#8b949e">RedefinirSenha ·req</text>
-  <circle cx="10" cy="339" r="2.5" fill="#56d4dd" opacity="0.9"/>
-  <text x="18" y="343" font-family="JetBrains Mono, Fira Code, monospace" font-size="9" fill="#56d4dd">Auth ·ctrl</text>
+  <circle cx="10" cy="339" r="2.5" fill="#ffa657" opacity="0.9"/>
+  <text x="18" y="343" font-family="JetBrains Mono, Fira Code, monospace" font-size="9" fill="#ffa657">ContaCriada</text>
+  <circle cx="10" cy="356" r="2.5" fill="#56d4dd" opacity="0.9"/>
+  <text x="18" y="360" font-family="JetBrains Mono, Fira Code, monospace" font-size="9" fill="#56d4dd">Auth ·ctrl</text>
 </g>
-<g transform="translate(28,793)">
-  <rect x="2" y="2" width="210" height="149" rx="5" fill="rgba(0,0,0,0.25)"/>
-  <rect width="210" height="149" rx="5" fill="#0d1117" stroke="#2a1a3a" stroke-width="1.2"/>
+<g transform="translate(28,810)">
+  <rect x="2" y="2" width="210" height="166" rx="5" fill="rgba(0,0,0,0.25)"/>
+  <rect width="210" height="166" rx="5" fill="#0d1117" stroke="#2a1a3a" stroke-width="1.2"/>
   <rect width="210" height="24" rx="5" fill="#2a1a3a"/>
   <rect y="19" width="210" height="5" fill="#2a1a3a"/>
   <text x="8" y="18" font-family="JetBrains Mono, Fira Code, monospace" font-size="10" font-weight="700" fill="#d2a8ff">email/</text>
@@ -131,9 +133,11 @@
   <circle cx="10" cy="118" r="2.5" fill="#ffa657" opacity="0.9"/>
   <text x="18" y="122" font-family="JetBrains Mono, Fira Code, monospace" font-size="9" fill="#ffa657">EmailsDoPedido</text>
   <circle cx="10" cy="135" r="2.5" fill="#ffa657" opacity="0.9"/>
-  <text x="18" y="139" font-family="JetBrains Mono, Fira Code, monospace" font-size="9" fill="#ffa657">Email</text>
+  <text x="18" y="139" font-family="JetBrains Mono, Fira Code, monospace" font-size="9" fill="#ffa657">EmailDeBoasVindas</text>
+  <circle cx="10" cy="152" r="2.5" fill="#ffa657" opacity="0.9"/>
+  <text x="18" y="156" font-family="JetBrains Mono, Fira Code, monospace" font-size="9" fill="#ffa657">Email</text>
 </g>
-<g transform="translate(28,954)">
+<g transform="translate(28,988)">
   <rect x="2" y="2" width="210" height="132" rx="5" fill="rgba(0,0,0,0.25)"/>
   <rect width="210" height="132" rx="5" fill="#0d1117" stroke="#2a1a3a" stroke-width="1.2"/>
   <rect width="210" height="24" rx="5" fill="#2a1a3a"/>

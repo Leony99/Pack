@@ -14,8 +14,10 @@ class EmailsDoPedidoTest extends IntegrationTest {
     @Autowired
     private EnvioDeEmail envio;
 
+    // Só os e-mails do pedido (o cadastro também manda o de boas-vindas)
     private List<Email> emails(Cliente c) {
-        return ((EnvioNoLog) envio).enviadosPara(c.email());
+        return ((EnvioNoLog) envio).enviadosPara(c.email()).stream()
+                .filter(e -> e.assunto().contains("pedido")).toList();
     }
 
     @Test
