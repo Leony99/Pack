@@ -50,6 +50,8 @@ public class OrderService {
     private final InventoryMovementService inventoryService;
     private final LimiteDeTentativas limite;
     private final com.leonycosta.packapi.order.frete.FreteService freteService;
+    // avisa o EmailsDoPedido (pedido novo e cada mudança de status), que manda o e-mail depois da gravação
+    private final org.springframework.context.ApplicationEventPublisher eventos;
 
     public Pagina<OrderResponse> findByCustomer(UUID customerId, int pagina, int tamanho) {
         Pageable pedido = Pagina.pedido(pagina, tamanho, Sort.by(Sort.Order.desc("criadoEm"), Sort.Order.asc("id")));
@@ -186,6 +188,9 @@ public class OrderService {
         // 9. Limpa o carrinho
         cartService.clear(customerId);
 
+        // 10. O e-mail de "pedido recebido" (sai só depois da gravação: ver EmailsDoPedido)
+        eventos.publishEvent(PedidoMudou.de(order, true));
+
         return toResponse(order);
     }
 
@@ -249,6 +254,8 @@ public class OrderService {
             }
         }
         order.setStatus(status);
+        // toda mudança de status passa por aqui: o e-mail ao cliente sai depois da gravação (EmailsDoPedido)
+        eventos.publishEvent(PedidoMudou.de(order, false));
         return order;
     }
 

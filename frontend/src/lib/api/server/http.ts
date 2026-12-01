@@ -90,7 +90,8 @@ export async function chamarApi<T>(caminho: string, opcoes: Opcoes = {}): Promis
     );
   }
 
-  if (res.status === 204) return undefined as T;
+  // 204 e 202 (ex.: o pedido de nova senha) vêm sem corpo
+  if (res.status === 204 || res.status === 202) return undefined as T;
   if (res.ok) return (await res.json()) as T;
 
   const corpo = (await res.json().catch(() => null)) as ErroDaApiJson | null;

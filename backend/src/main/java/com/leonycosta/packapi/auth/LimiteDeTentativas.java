@@ -22,6 +22,9 @@ import java.util.concurrent.ConcurrentHashMap;
 // Bloqueado, a resposta é 429 com o cabeçalho Retry-After (segundos que faltam), antes de rodar o BCrypt.
 // Um login certo zera só o contador do par: quem tem uma conta válida não "limpa" o contador do IP.
 //
+// Na recuperação de senha: cada pedido de link conta no contador do IP, e cada e-mail recebe no máximo 3 links
+// por janela (contra quem enche a caixa de entrada de outra pessoa). Link inválido conta no contador do IP.
+//
 // No checkout: 5 cupons errados (inexistentes ou vencidos) do mesmo cliente → esse cliente fica 15 min sem
 // poder usar cupom (429). O contador é por cliente, porque o checkout exige login. Acertar um cupom não zera:
 // senão bastaria intercalar um código válido conhecido entre os chutes.
@@ -45,19 +48,29 @@ public class LimiteDeTentativas {
     private record Contador(int falhas, Instant inicio, Instant bloqueadoAte) {
     }
 
+    private final int maxRecuperacoesPorEmail;
+
     @Autowired
     public LimiteDeTentativas(@Value("${app.login.max-falhas-email-ip}") int maxPorEmailEIp,
                               @Value("${app.login.max-falhas-ip}") int maxPorIp,
                               @Value("${app.cupom.max-erros}") int maxCuponsErrados,
+                              @Value("${app.recuperacao.max-por-email}") int maxRecuperacoesPorEmail,
                               @Value("${app.login.bloqueio-minutos}") long minutos) {
-        this(maxPorEmailEIp, maxPorIp, maxCuponsErrados, Duration.ofMinutes(minutos), Clock.systemUTC());
+        this(maxPorEmailEIp, maxPorIp, maxCuponsErrados, maxRecuperacoesPorEmail, Duration.ofMinutes(minutos),
+                Clock.systemUTC());
     }
 
     // usado nos testes, com um relógio que dá para avançar
     LimiteDeTentativas(int maxPorEmailEIp, int maxPorIp, int maxCuponsErrados, Duration janela, Clock relogio) {
+        this(maxPorEmailEIp, maxPorIp, maxCuponsErrados, 3, janela, relogio);
+    }
+
+    LimiteDeTentativas(int maxPorEmailEIp, int maxPorIp, int maxCuponsErrados, int maxRecuperacoesPorEmail,
+                       Duration janela, Clock relogio) {
         this.maxPorEmailEIp = maxPorEmailEIp;
         this.maxPorIp = maxPorIp;
         this.maxCuponsErrados = maxCuponsErrados;
+        this.maxRecuperacoesPorEmail = maxRecuperacoesPorEmail;
         this.janela = janela;
         this.relogio = relogio;
     }
@@ -82,6 +95,26 @@ public class LimiteDeTentativas {
     // Cadastro: cada tentativa conta no contador do IP (cada uma roda o BCrypt e cria dados no banco)
     public void verificarECadastrar(String ip) {
         verificar(chaveIp(ip));
+        contar(chaveIp(ip), maxPorIp);
+    }
+
+    // ------------------------------------------------------------------ chamado pelo RecuperacaoDeSenhaService
+
+    // Pedido de link de nova senha: cada um conta no contador do IP (como o cadastro) e no do e-mail.
+    // O do e-mail (3 por janela) impede que alguém encha a caixa de entrada de outra pessoa com links.
+    public void verificarERecuperar(String ip, String email) {
+        verificar(chaveIp(ip));
+        verificar(chaveRecuperacao(email));
+        contar(chaveIp(ip), maxPorIp);
+        contar(chaveRecuperacao(email), maxRecuperacoesPorEmail);
+    }
+
+    // Link de nova senha usado: bloqueado → 429. Um link inválido conta como falha do IP
+    public void verificarIp(String ip) {
+        verificar(chaveIp(ip));
+    }
+
+    public void linkInvalido(String ip) {
         contar(chaveIp(ip), maxPorIp);
     }
 
@@ -135,6 +168,10 @@ public class LimiteDeTentativas {
 
     private static String chaveCupom(UUID clienteId) {
         return "cupom:" + clienteId;
+    }
+
+    private static String chaveRecuperacao(String email) {
+        return "recuperacao:" + (email == null ? "" : email.toLowerCase());
     }
 
     private static String chavePar(String ip, String email) {

@@ -21,6 +21,7 @@ import java.util.UUID;
 public class AuthController {
 
     private final AuthService authService;
+    private final RecuperacaoDeSenhaService recuperacao;
 
     @Operation(summary = "Cadastra um cliente e já devolve o token")
     @PostMapping("/register")
@@ -39,6 +40,22 @@ public class AuthController {
     @PostMapping("/staff/login")
     public TokenResponse loginStaff(@Valid @RequestBody LoginRequest request, HttpServletRequest http) {
         return authService.loginStaff(request, http.getRemoteAddr());
+    }
+
+    // "Esqueci minha senha": manda o link de nova senha, se o e-mail for de um cliente. A resposta é sempre 202,
+    // exista a conta ou não, para a tela não revelar quem tem cadastro
+    @Operation(summary = "Envia o link de nova senha para o e-mail do cliente (resposta igual, exista a conta ou não)")
+    @PostMapping("/recuperar-senha")
+    @ResponseStatus(HttpStatus.ACCEPTED)
+    public void recuperarSenha(@Valid @RequestBody RecuperarSenhaRequest request, HttpServletRequest http) {
+        recuperacao.solicitar(request.getEmail(), http.getRemoteAddr());
+    }
+
+    @Operation(summary = "Define a nova senha com o token do link (vale 30 min e uma vez só)")
+    @PostMapping("/redefinir-senha")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void redefinirSenha(@Valid @RequestBody RedefinirSenhaRequest request, HttpServletRequest http) {
+        recuperacao.redefinir(request.getToken(), request.getNovaSenha(), http.getRemoteAddr());
     }
 
     // Troca a senha de quem está logado (cliente ou funcionário), conferindo a senha atual

@@ -44,6 +44,9 @@ public class SecurityConfig {
                         // ── público ──
                         .requestMatchers(HttpMethod.POST, "/api/v1/auth/register", "/api/v1/auth/login",
                                 "/api/v1/auth/staff/login").permitAll()
+                        // "esqueci minha senha": quem pede ainda não consegue entrar (limites no LimiteDeTentativas)
+                        .requestMatchers(HttpMethod.POST, "/api/v1/auth/recuperar-senha",
+                                "/api/v1/auth/redefinir-senha").permitAll()
                         .requestMatchers("/error", "/actuator/health", "/actuator/health/liveness").permitAll()
                         // documentação: a página do Swagger e o JSON que ela lê
                         .requestMatchers("/swagger-ui.html", "/swagger-ui/**", "/v3/api-docs/**").permitAll()

@@ -64,12 +64,12 @@
 <rect x="40" y="566" width="1340" height="24" fill="#0d1117" opacity="0.5"/>
 <text x="60" y="582" font-size="12" font-weight="400" fill="#79c0ff">/login/recuperar</text>
 <text x="440" y="582" font-size="11" font-weight="400" fill="#ffa657">login_.recuperar.tsx</text>
-<text x="700" y="582" font-size="11" font-weight="400" fill="#c9d1d9">PasswordForm: pedir o link de nova senha</text>
-<text x="1140" y="582" font-size="11" font-weight="400" fill="#3bca6d">recoverPassword</text>
+<text x="700" y="582" font-size="11" font-weight="400" fill="#c9d1d9">PasswordForm: pedir o link de nova senha por e-mail</text>
+<text x="1140" y="582" font-size="11" font-weight="400" fill="#3bca6d">recoverPassword → POST /auth/recuperar-senha</text>
 <text x="60" y="606" font-size="12" font-weight="400" fill="#79c0ff">/login/redefinir?token=</text>
 <text x="440" y="606" font-size="11" font-weight="400" fill="#ffa657">login_.redefinir.tsx</text>
-<text x="700" y="606" font-size="11" font-weight="400" fill="#c9d1d9">PasswordForm: definir a nova senha</text>
-<text x="1140" y="606" font-size="11" font-weight="400" fill="#3bca6d">resetPassword</text>
+<text x="700" y="606" font-size="11" font-weight="400" fill="#c9d1d9">PasswordForm: nova senha com o link do e-mail</text>
+<text x="1140" y="606" font-size="11" font-weight="400" fill="#3bca6d">resetPassword → POST /auth/redefinir-senha</text>
 <rect x="40" y="614" width="1340" height="24" fill="#0d1117" opacity="0.5"/>
 <text x="60" y="630" font-size="12" font-weight="400" fill="#79c0ff">/conta</text>
 <text x="440" y="630" font-size="11" font-weight="400" fill="#ffa657">conta.tsx</text>

@@ -3,10 +3,10 @@
 # É o registro de tudo o que foi criado no projeto, e serve para refazer do zero num projeto novo.
 #
 # Uso (da raiz do repositório, com o gcloud logado):  bash google-cloud/gcloud-cli-scripts/setup.sh <etapa>
-# Etapas, nesta ordem: apis imagens segredos contas github api disjuntor agendador despertador orcamento fotos ipreal
+# Etapas, nesta ordem: apis imagens segredos contas github api disjuntor agendador despertador orcamento fotos ipreal emails
 # (a etapa "fotos" cria o bucket das fotos do painel; depois dela, rode "disjuntor" de novo)
 #
-# Precisa do backend/.env.prod (fora do git) com NEON_URL, ADMIN_EMAIL e ADMIN_PASSWORD.
+# Precisa do backend/.env.prod (fora do git) com NEON_URL, ADMIN_EMAIL e ADMIN_PASSWORD (e RESEND_API_KEY para a etapa emails).
 
 set -euo pipefail
 
@@ -23,6 +23,7 @@ CONTA_DEPLOY=github-deploy         # identidade do GitHub Actions
 CONTA_DISJUNTOR=budget-guard       # identidade da função disjuntor
 BUCKET_FOTOS="$PROJETO-fotos"      # fotos dos produtos enviadas pelo painel (nome único no mundo todo)
 REGIAO_FOTOS=us-central1           # a cota grátis do Cloud Storage só vale nos EUA
+SITE_URL=https://pack-loja.pack-frontend.workers.dev   # o site, para os links dos e-mails
 
 sa() { echo "$1@$PROJETO.iam.gserviceaccount.com"; }
 IMAGEM_BASE="$REGIAO-docker.pkg.dev/$PROJETO/$REPO_IMAGENS/$SERVICO"
@@ -197,6 +198,22 @@ etapa_ipreal() {
     gc run services update "$SERVICO" --region="$REGIAO" --update-secrets="BFF_CHAVE=pack-bff-chave:latest"
 }
 
+etapa_emails() {
+    # Os e-mails da API (recuperação de senha e avisos do pedido) saem pelo Resend. A chave fica no
+    # backend/.env.prod (RESEND_API_KEY=...), vai para o Secret Manager sem aparecer na tela, e a API a recebe como
+    # variável. SITE_URL é o endereço do site, usado nos links dos e-mails (nova senha, ver o pedido).
+    # Para trocar a chave: atualize o .env.prod e rode a etapa de novo (vira uma versão nova do segredo).
+    local chave
+    chave=$(prod RESEND_API_KEY)
+    if [ -z "$chave" ]; then echo "Falta RESEND_API_KEY no backend/.env.prod"; exit 1; fi
+    guardar_segredo pack-resend-chave "$chave"
+    gc secrets add-iam-policy-binding pack-resend-chave --member="serviceAccount:$(sa $CONTA_API)" \
+        --role=roles/secretmanager.secretAccessor >/dev/null
+    gc run services update "$SERVICO" --region="$REGIAO" \
+        --update-secrets="RESEND_API_KEY=pack-resend-chave:latest" \
+        --update-env-vars="SITE_URL=$SITE_URL"
+}
+
 etapa_fotos() {
     # O bucket das fotos dos produtos enviadas pelo painel. Fica nos EUA (us-central1), onde vale a cota grátis
     # do Cloud Storage: 5 GB guardados e 5.000 envios e 50.000 leituras por mês. Fora dos EUA, cobra desde o 1º GB.
@@ -259,6 +276,6 @@ etapa_orcamento() {
 
 etapa=${1:-}
 case "$etapa" in
-    apis|imagens|segredos|contas|github|api|disjuntor|agendador|despertador|orcamento|fotos|ipreal) "etapa_$etapa" ;;
-    *) echo "Uso: bash google-cloud/gcloud-cli-scripts/setup.sh <apis|imagens|segredos|contas|github|api|disjuntor|agendador|despertador|orcamento|fotos|ipreal>"; exit 1 ;;
+    apis|imagens|segredos|contas|github|api|disjuntor|agendador|despertador|orcamento|fotos|ipreal|emails) "etapa_$etapa" ;;
+    *) echo "Uso: bash google-cloud/gcloud-cli-scripts/setup.sh <apis|imagens|segredos|contas|github|api|disjuntor|agendador|despertador|orcamento|fotos|ipreal|emails>"; exit 1 ;;
 esac

@@ -157,12 +157,9 @@ export function AuthForm({
               >
                 {mode === "login" ? "Criar conta" : "Já tenho conta"}
               </Button>
-              {/* com a API, a recuperação por e-mail ainda não existe */}
-              {!USA_API && (
-                <Button variant="link" asChild className="px-0">
-                  <Link to="/login/recuperar">Esqueci minha senha</Link>
-                </Button>
-              )}
+              <Button variant="link" asChild className="px-0">
+                <Link to="/login/recuperar">Esqueci minha senha</Link>
+              </Button>
             </div>
           )}
         </div>

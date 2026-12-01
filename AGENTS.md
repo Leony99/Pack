@@ -55,10 +55,15 @@ Tudo em produção, com deploy automático pelo GitHub Actions. Visão completa 
 - **wrangler:** a `compatibility_date` do `frontend/wrangler.jsonc` não pode passar da data que a versão fixada do wrangler suporta, senão o `wrangler dev` não sobe.
 - **Docker:** `docker compose stop`, nunca `down`.
 - **Ferramentas temporárias:** nada fica instalado. Ferramentas de uso único (ex.: `playwright-core` para fotografar telas) ficam fora do projeto e são removidas depois.
+- **E-mails:** saem pelo `EnvioDeEmail` (Resend com `RESEND_API_KEY`; sem ela, no log).
+  - Avisos do pedido: o `OrderService` publica `PedidoMudou` em toda mudança de status (`aplicarStatus`) e no checkout, e o `EmailsDoPedido` envia depois do commit. Um status novo não precisa de código no envio, só de texto no `ModelosDeEmail`.
+  - Envio síncrono de propósito: no Cloud Run, a CPU só fica ligada durante a requisição.
+  - Nunca logar o conteúdo do e-mail na produção (tem o link de nova senha).
 - **CSP:** as páginas só rodam scripts com o _nonce_ da resposta (`src/start.ts`, `src/lib/csp.ts`).
   - Um endereço de fora novo (fontes, imagens, um script de terceiros) precisa entrar na lista do `csp.ts`, senão o navegador bloqueia.
   - `onclick="..."` e `<script>` escritos à mão no HTML também são bloqueados.
   - O `@tanstack/start-client-core` fica na mesma versão que o `@tanstack/react-start` usa. Importar o `getGlobalStartContext` pelo `@tanstack/react-start` quebra o build (importação circular).
+  - O `router.tsx` só carrega esse pacote no servidor (import dinâmico com `import.meta.env.SSR`), e o `vite.config.ts` o tira do `optimizeDeps`. Sem isso, o `npm run dev` quebra no navegador (`AsyncLocalStorage is not a constructor`). O build de produção não usa esse pré-empacotamento.
 - **Layout no celular:**
   - grids com conteúdo largo precisam de `minmax(0,1fr)`;
   - inputs em flex precisam de `min-w-0`;
@@ -79,14 +84,16 @@ Tudo em produção, com deploy automático pelo GitHub Actions. Visão completa 
 
 Combinados com o dono, nesta ordem:
 
-1. **Recuperação de senha por e-mail:** serviço de envio na API (Resend ou Brevo). A tela "esqueci a senha" do site está escondida até lá.
-2. **Frete real:** Melhor Envio ou Correios. Os produtos passam a precisar de peso e medidas.
-3. **Pagamento real:** Mercado Pago, Stripe ou Pagar.me, com webhook avisando a API.
+1. **Frete real:** Melhor Envio ou Correios. Os produtos passam a precisar de peso e medidas.
+2. **Pagamento real:** Mercado Pago, Stripe ou Pagar.me, com webhook avisando a API.
 
 Depois: favicon, SEO e compartilhamento, revisão dos textos de demonstração. A lista completa está em [frontend/README.md#pendências](frontend/README.md#pendências).
 
+**Antes de abrir a loja para vender:** domínio próprio verificado no Resend (sem ele, os e-mails só chegam ao dono da conta do Resend; depois, trocar `EMAIL_REMETENTE`), repor o estoque, pagamento e frete reais.
+
 ## Mudanças importantes recentes
 
+- **2026-11-30:** e-mails pelo Resend (branch `emails`): recuperação de senha (token com hash no banco, migração V2) e avisos do pedido por evento depois da gravação. Também consertado o `npm run dev`, que a CSP tinha quebrado.
 - **2026-11-30:** CSP completa no site, com _nonce_ por resposta, e o `SEGURANCA.md` na raiz (branch `csp`).
 - **2026-11-30:** estoque de produção zerado (todas as peças esgotadas) e criado este `AGENTS.md`.
 - **2026-11-19:** cards alinhados pelo topo no drop em destaque. O nome longo quebra linha ao lado do preço, em vez de empurrar o preço para baixo.
