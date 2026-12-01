@@ -20,6 +20,7 @@ public class OrderResponse {
     private BigDecimal total;
     // o frete já está somado no total
     private String freteTipo;
+    private String freteTransportadora;
     private BigDecimal fretePreco;
     private Integer fretePrazoDias;
     private LocalDateTime criadoEm;

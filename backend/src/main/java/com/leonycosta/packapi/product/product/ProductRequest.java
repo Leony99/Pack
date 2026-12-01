@@ -26,6 +26,24 @@ public class ProductRequest {
     @Size(max = 120, message = "Slug deve ter no máximo 120 caracteres")
     private String slug;
 
+    // A embalagem de envio, para o cálculo do frete. Ao criar, os quatro são obrigatórios; ao editar, null mantém
+    // o valor atual. Limites dos Correios e das transportadoras do Melhor Envio: até 30 kg e 100 cm por lado
+    @Min(value = 1, message = "Peso deve ser de pelo menos 1 g")
+    @Max(value = 30000, message = "Peso deve ser de no máximo 30.000 g (30 kg)")
+    private Integer pesoGramas;
+
+    @Min(value = 1, message = "Altura deve ser de pelo menos 1 cm")
+    @Max(value = 100, message = "Altura deve ser de no máximo 100 cm")
+    private Integer alturaCm;
+
+    @Min(value = 1, message = "Largura deve ser de pelo menos 1 cm")
+    @Max(value = 100, message = "Largura deve ser de no máximo 100 cm")
+    private Integer larguraCm;
+
+    @Min(value = 1, message = "Comprimento deve ser de pelo menos 1 cm")
+    @Max(value = 100, message = "Comprimento deve ser de no máximo 100 cm")
+    private Integer comprimentoCm;
+
     // As tags do produto. Ao criar, é obrigatório: pelo menos uma tag de ESTILO e exatamente uma de
     // CATEGORIA (COLECAO e as sem filtro são opcionais). Ao editar, null mantém as tags como estão
     @Size(max = 30, message = "No máximo 30 tags por produto")

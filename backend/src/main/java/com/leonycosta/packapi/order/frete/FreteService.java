@@ -1,53 +1,143 @@
 package com.leonycosta.packapi.order.frete;
 
+import com.leonycosta.packapi.exception.BusinessException;
 import com.leonycosta.packapi.exception.ParametroInvalidoException;
+import com.leonycosta.packapi.product.product.Product;
+import com.leonycosta.packapi.product.product.ProductRepository;
+import com.leonycosta.packapi.product.product_variant.ProductVariant;
+import com.leonycosta.packapi.product.product_variant.ProductVariantRepository;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
+import java.time.Duration;
+import java.time.Instant;
+import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.stream.Collectors;
 
-// Frete por tabela, a partir de São Paulo (de onde a loja envia), pela região do CEP de destino (o primeiro
-// dígito do CEP diz a região do país). É uma tabela provisória, com preços aproximados dos Correios: o preço
-// real depende do peso, das medidas e da distância, e virá de um serviço de frete (ver o README).
-// PAC sai grátis quando os produtos somam pelo menos FRETE_GRATIS_A_PARTIR; o SEDEX é sempre cobrado.
+// O frete da loja: monta o pacote com a embalagem de cada produto, pede a cotação à CalculadoraDeFrete (Melhor
+// Envio ou tabela) e aplica a regra da loja: a opção mais barata sai grátis quando os produtos somam pelo menos
+// FRETE_GRATIS_A_PARTIR (antes do cupom). As outras são sempre cobradas.
+//
+// A mesma conta vale para a página do produto, o carrinho e o checkout. No checkout, o preço é refeito aqui, com o
+// carrinho guardado na API: o navegador só diz qual opção escolheu (o id), nunca o preço.
+//
+// Cotações recentes ficam guardadas por 10 minutos (mesmo CEP e mesmas peças): o cliente que calcula no carrinho e
+// fecha o pedido em seguida paga o preço que viu, e a rota pública não vira um jeito de gastar a cota do Melhor Envio.
 @Service
+@RequiredArgsConstructor
 public class FreteService {
 
     public static final BigDecimal FRETE_GRATIS_A_PARTIR = new BigDecimal("200");
+    public static final int MAXIMO_DE_ITENS = 30;
+    private static final Duration GUARDAR_POR = Duration.ofMinutes(10);
+    private static final int GUARDAR_NO_MAXIMO = 2000;
 
-    // preço do PAC, prazo do PAC, preço do SEDEX, prazo do SEDEX
-    private record Faixa(String pac, int diasPac, String sedex, int diasSedex) {
+    private final CalculadoraDeFrete calculadora;
+    private final ProductRepository produtos;
+    private final ProductVariantRepository variantes;
+
+    private record Guardada(List<OpcaoDeFrete> opcoes, Instant vence) {
     }
 
-    private static final Faixa ESTADO_DE_SP = new Faixa("18.90", 5, "29.90", 2);           // CEP 0 e 1
-    private static final Faixa SUDESTE_E_SUL = new Faixa("22.90", 7, "39.90", 3);          // 2 (RJ, ES), 3 (MG), 8 (PR, SC)
-    private static final Faixa CENTRO_OESTE_E_RS = new Faixa("27.90", 9, "49.90", 4);      // 7 (DF, GO, TO, MT, MS, RO, AC), 9 (RS)
-    private static final Faixa NORTE_E_NORDESTE = new Faixa("32.90", 12, "59.90", 5);      // 4 (BA, SE), 5 (PE, AL, PB, RN), 6 (CE, PI, MA, PA, AP, AM, RR)
+    private final Map<String, Guardada> guardadas = new ConcurrentHashMap<>();
 
-    // cep: só os 8 números (com ou sem traço); subtotal: a soma dos produtos, antes do cupom
-    public List<OpcaoDeFrete> calcular(String cep, BigDecimal subtotal) {
-        Faixa faixa = faixa(cep);
-        boolean gratis = subtotal != null && subtotal.compareTo(FRETE_GRATIS_A_PARTIR) >= 0;
-        return List.of(
-                new OpcaoDeFrete(TipoFrete.PAC, "PAC", gratis ? BigDecimal.ZERO.setScale(2) : new BigDecimal(faixa.pac()),
-                        faixa.diasPac()),
-                new OpcaoDeFrete(TipoFrete.SEDEX, "SEDEX", new BigDecimal(faixa.sedex()), faixa.diasSedex()));
+    // Cotação pública (página do produto, carrinho): as peças pelo id do produto e, quando houver, da variante
+    // (que pode ter preço próprio)
+    @Transactional(readOnly = true)
+    public List<OpcaoDeFrete> cotar(String cep, List<CotacaoRequest.Item> pedidos) {
+        if (pedidos == null || pedidos.isEmpty()) {
+            throw new ParametroInvalidoException("Informe as peças para calcular o frete");
+        }
+        if (pedidos.size() > MAXIMO_DE_ITENS) {
+            throw new ParametroInvalidoException("No máximo " + MAXIMO_DE_ITENS + " peças por cotação");
+        }
+        Map<UUID, Product> porId = produtos.findAllById(pedidos.stream().map(CotacaoRequest.Item::produtoId).toList())
+                .stream().collect(Collectors.toMap(Product::getId, p -> p));
+        List<ItemDoFrete> itens = new ArrayList<>();
+        for (CotacaoRequest.Item pedido : pedidos) {
+            Product produto = porId.get(pedido.produtoId());
+            if (produto == null) {
+                throw new ParametroInvalidoException("Produto não encontrado: " + pedido.produtoId());
+            }
+            BigDecimal preco = produto.getPreco();
+            if (pedido.varianteId() != null) {
+                ProductVariant variante = variantes.findById(pedido.varianteId())
+                        .filter(v -> v.getProduct().getId().equals(produto.getId()))
+                        .orElseThrow(() -> new ParametroInvalidoException("Variante não encontrada: " + pedido.varianteId()));
+                if (variante.getPreco() != null) preco = variante.getPreco();
+            }
+            itens.add(item(produto, preco, pedido.quantidade()));
+        }
+        return cotarItens(cep, itens);
     }
 
-    public OpcaoDeFrete opcao(String cep, BigDecimal subtotal, TipoFrete tipo) {
-        return calcular(cep, subtotal).stream().filter(o -> o.tipo() == tipo).findFirst().orElseThrow();
+    // As peças já montadas (o checkout monta a partir do carrinho)
+    public List<OpcaoDeFrete> cotarItens(String cep, List<ItemDoFrete> itens) {
+        String numeros = cepValido(cep);
+        List<OpcaoDeFrete> opcoes = guardadaOuNova(numeros, itens);
+        if (opcoes.isEmpty()) {
+            throw new BusinessException("Nenhuma transportadora entrega neste CEP. Confira o CEP digitado");
+        }
+        BigDecimal subtotal = itens.stream()
+                .map(i -> i.valorUnitario().multiply(BigDecimal.valueOf(i.quantidade())))
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
+        if (subtotal.compareTo(FRETE_GRATIS_A_PARTIR) < 0) {
+            return opcoes;
+        }
+        OpcaoDeFrete maisBarata = opcoes.stream().min(Comparator.comparing(OpcaoDeFrete::preco)).orElseThrow();
+        return opcoes.stream()
+                .map(o -> o == maisBarata ? o.comPreco(BigDecimal.ZERO.setScale(2)) : o)
+                .toList();
     }
 
-    private static Faixa faixa(String cep) {
+    // A opção escolhida no checkout, pelo id, com o preço refeito
+    public OpcaoDeFrete opcao(String cep, List<ItemDoFrete> itens, String id) {
+        return cotarItens(cep, itens).stream()
+                .filter(o -> o.id().equals(id))
+                .findFirst()
+                .orElseThrow(() -> new BusinessException(
+                        "Essa opção de entrega não está disponível para este endereço. Calcule o frete de novo"));
+    }
+
+    public static ItemDoFrete item(Product produto, BigDecimal preco, int quantidade) {
+        return new ItemDoFrete(produto.getId(), produto.getPesoGramas(), produto.getAlturaCm(), produto.getLarguraCm(),
+                produto.getComprimentoCm(), preco, quantidade);
+    }
+
+    private List<OpcaoDeFrete> guardadaOuNova(String cep, List<ItemDoFrete> itens) {
+        String chave = cep + "|" + itens.stream()
+                .map(i -> i.produtoId() + ":" + i.quantidade() + ":" + i.valorUnitario().stripTrailingZeros().toPlainString()
+                        + ":" + i.pesoGramas() + "x" + i.alturaCm() + "x" + i.larguraCm() + "x" + i.comprimentoCm())
+                .sorted()
+                .collect(Collectors.joining(","));
+        Instant agora = Instant.now();
+        Guardada guardada = guardadas.get(chave);
+        if (guardada != null && guardada.vence().isAfter(agora)) {
+            return guardada.opcoes();
+        }
+        List<OpcaoDeFrete> opcoes = calculadora.calcular(cep, itens);
+        if (guardadas.size() >= GUARDAR_NO_MAXIMO) {
+            guardadas.values().removeIf(g -> !g.vence().isAfter(agora));
+            if (guardadas.size() >= GUARDAR_NO_MAXIMO) guardadas.clear();
+        }
+        if (!opcoes.isEmpty()) {
+            guardadas.put(chave, new Guardada(opcoes, agora.plus(GUARDAR_POR)));
+        }
+        return opcoes;
+    }
+
+    private static String cepValido(String cep) {
         String numeros = cep == null ? "" : cep.replaceAll("[^0-9]", "");
         if (numeros.length() != 8) {
             throw new ParametroInvalidoException("CEP inválido: informe os 8 números");
         }
-        return switch (numeros.charAt(0)) {
-            case '0', '1' -> ESTADO_DE_SP;
-            case '2', '3', '8' -> SUDESTE_E_SUL;
-            case '7', '9' -> CENTRO_OESTE_E_RS;
-            default -> NORTE_E_NORDESTE;
-        };
+        return numeros;
     }
 }

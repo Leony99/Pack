@@ -21,7 +21,7 @@ class ProdutoAtivoTest extends IntegrationTest {
     @Test
     void produtoNasceInativoEForaDaLoja() {
         String nome = "Novo " + unico();
-        String id = post("/products", corpo("nome", nome, "preco", 10, "tagIds", tagsObrigatorias()), admin())
+        String id = post("/products", corpo("nome", nome, "preco", 10, "tagIds", tagsObrigatorias(), "pesoGramas", 300, "alturaCm", 4, "larguraCm", 25, "comprimentoCm", 30), admin())
                 .esperar(201).str("$.id");
 
         assertThat(get("/products/" + id, null).esperar(200).<Boolean>ler("$.ativo")).isFalse();
@@ -49,7 +49,7 @@ class ProdutoAtivoTest extends IntegrationTest {
 
     @Test
     void inativosSoParaQuemCuidaDoCatalogo() {
-        String id = post("/products", corpo("nome", "Inativo " + unico(), "preco", 10, "tagIds", tagsObrigatorias()),
+        String id = post("/products", corpo("nome", "Inativo " + unico(), "preco", 10, "tagIds", tagsObrigatorias(), "pesoGramas", 300, "alturaCm", 4, "larguraCm", 25, "comprimentoCm", 30),
                 admin()).esperar(201).str("$.id");
 
         get("/products/inativos", null).esperar(401);

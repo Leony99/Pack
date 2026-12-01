@@ -10,33 +10,73 @@ import java.time.LocalDateTime;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-// A compra pela loja: o frete da tabela (na página do produto e no pedido), a quantidade no carrinho e o cupom
+// A compra pela loja: o frete (na página do produto, no carrinho e no pedido), a quantidade no carrinho e o cupom
 // conferido antes de fechar o pedido.
 class CompraTest extends IntegrationTest {
 
     // ------------------------------------------------------------------ frete
 
+    // Nos testes não há MELHOR_ENVIO_TOKEN: o frete sai da tabela por região (FretePorTabela), com os ids do
+    // Melhor Envio (1 = PAC, 2 = SEDEX). O Melhor Envio em si é testado no FretePeloMelhorEnvioTest.
+    private Resposta cotar(String cep, String produtoId, int quantidade) {
+        return post("/frete", corpo("cep", cep, "itens",
+                java.util.List.of(corpo("produtoId", produtoId, "quantidade", quantidade))), null);
+    }
+
     @Test
     void freteEhPublicoEMaisBaratoPertoDeSaoPaulo() {
-        Resposta sp = get("/frete?cep=01310-100&subtotal=50", null).esperar(200);
-        Resposta norte = get("/frete?cep=69005000&subtotal=50", null).esperar(200);
+        String produto = novoProduto(50);
+        Resposta sp = cotar("01310-100", produto, 1).esperar(200);
+        Resposta norte = cotar("69005000", produto, 1).esperar(200);
 
-        assertThat(sp.lista("$[*].tipo")).containsExactly("PAC", "SEDEX");
+        assertThat(sp.lista("$[*].id")).containsExactly("1", "2");
+        assertThat(sp.lista("$[*].nome")).containsExactly("PAC", "SEDEX");
+        assertThat(sp.str("$[0].transportadora")).isEqualTo("Correios");
         assertThat(sp.decimal("$[0].preco")).isLessThan(norte.decimal("$[0].preco"));
         assertThat(sp.<Integer>ler("$[0].prazoDias")).isLessThan(norte.<Integer>ler("$[0].prazoDias"));
     }
 
     @Test
-    void pacGratisAPartirDe200EmProdutosESedexSempreCobrado() {
-        Resposta r = get("/frete?cep=20040020&subtotal=200", null).esperar(200);
+    void maisBarataGratisAPartirDe200EmProdutosEAsOutrasCobradas() {
+        String produto = novoProduto(100);
+        assertThat(cotar("20040020", produto, 1).esperar(200).decimal("$[0].preco")).isPositive();
 
+        Resposta r = cotar("20040020", produto, 2).esperar(200);
         assertThat(r.decimal("$[0].preco")).isEqualByComparingTo("0");
         assertThat(r.decimal("$[1].preco")).isPositive();
     }
 
     @Test
+    void precoDaVarianteContaParaOFreteGratis() {
+        String produto = novoProduto(150);
+        String variante = post("/products/" + produto + "/variants", corpo("sizeId", novoTamanho(), "colorId", novaCor(),
+                "sku", "sku-" + unico(), "quant", 5, "preco", 250), admin()).esperar(201).str("$.id");
+
+        Resposta r = post("/frete", corpo("cep", "20040020", "itens", java.util.List.of(
+                corpo("produtoId", produto, "varianteId", variante, "quantidade", 1))), null).esperar(200);
+        assertThat(r.decimal("$[0].preco")).isEqualByComparingTo("0");
+    }
+
+    @Test
     void freteComCepInvalido() {
-        get("/frete?cep=123&subtotal=50", null).esperar(400);
+        cotar("123", novoProduto(50), 1).esperar(400);
+    }
+
+    @Test
+    void freteSemPecasOuComProdutoInexistente() {
+        post("/frete", corpo("cep", "20040020", "itens", java.util.List.of()), null).esperar(400);
+        cotar("20040020", java.util.UUID.randomUUID().toString(), 1).esperar(400);
+        cotar("20040020", novoProduto(50), 0).esperar(400);
+    }
+
+    @Test
+    void pedidoComOpcaoDeEntregaQueNaoExisteERecusado() {
+        Cliente ana = novoCliente();
+        colocarNoCarrinho(ana, novaVariante(50, 10), 1);
+
+        Resposta r = post("/customers/" + ana.id() + "/orders", corpo("frete", "99", "addressId", novoEndereco(ana)),
+                ana.token()).esperar(422);
+        assertThat(r.str("$.message")).contains("opção de entrega");
     }
 
     @Test
@@ -44,10 +84,11 @@ class CompraTest extends IntegrationTest {
         Cliente ana = novoCliente();
         colocarNoCarrinho(ana, novaVariante(50, 10), 1);
         // endereço do teste: CEP 20040-020 (RJ), SEDEX R$ 39,90
-        Resposta r = post("/customers/" + ana.id() + "/orders", corpo("frete", "SEDEX", "addressId", novoEndereco(ana)),
+        Resposta r = post("/customers/" + ana.id() + "/orders", corpo("frete", "2", "addressId", novoEndereco(ana)),
                 ana.token()).esperar(201);
 
         assertThat(r.str("$.freteTipo")).isEqualTo("SEDEX");
+        assertThat(r.str("$.freteTransportadora")).isEqualTo("Correios");
         assertThat(r.decimal("$.fretePreco")).isEqualByComparingTo("39.90");
         assertThat(r.decimal("$.total")).isEqualByComparingTo("89.90");
     }

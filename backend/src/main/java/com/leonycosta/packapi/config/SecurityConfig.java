@@ -73,7 +73,7 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.GET, "/imagens/**").permitAll()
                         // resumo do painel: só funcionários (cada um vê as partes das suas permissões)
                         .requestMatchers("/api/v1/painel/**").access(funcionario())
-                        .requestMatchers(HttpMethod.GET, "/api/v1/frete").permitAll()
+                        .requestMatchers(HttpMethod.POST, "/api/v1/frete").permitAll()
                         .requestMatchers("/api/v1/newsletter/**").hasAuthority(STAFF_MANAGE.name())
 
                         // ── cupons, funcionários e papéis ──

@@ -10,9 +10,11 @@ public class OrderRequest {
     @NotNull(message = "Endereço é obrigatório")
     private UUID addressId;
 
-    // A entrega escolhida: o preço sai da tabela de frete da API (nunca do navegador)
-    @NotNull(message = "Escolha o frete (PAC ou SEDEX)")
-    private com.leonycosta.packapi.order.frete.TipoFrete frete;
+    // A entrega escolhida: o id da opção que POST /frete devolveu (ex.: "1" = PAC). O preço é refeito pela API, com o
+    // carrinho guardado nela (nunca vem do navegador)
+    @NotBlank(message = "Escolha uma opção de entrega")
+    @Size(max = 20, message = "Opção de entrega inválida")
+    private String frete;
 
     // Opcional — cliente pode finalizar sem cupom
     @Size(max = 30, message = "Código do cupom deve ter no máximo 30 caracteres")

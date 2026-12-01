@@ -54,10 +54,13 @@ public class Order {
     @Column(name = "endereco_bairro")
     private String enderecoBairro;
 
-    // o frete escolhido no checkout, com o preço e o prazo da hora da compra (pedidos de antes: sem frete)
-    @Enumerated(EnumType.STRING)
-    @Column(name = "frete_tipo")
-    private com.leonycosta.packapi.order.frete.TipoFrete freteTipo;
+    // o frete escolhido no checkout, com o preço e o prazo da hora da compra (pedidos de antes: sem frete).
+    // freteTipo: o nome do serviço (PAC, SEDEX, .Package...); freteTransportadora: Correios, Jadlog...
+    @Column(name = "frete_tipo", length = 60)
+    private String freteTipo;
+
+    @Column(name = "frete_transportadora", length = 60)
+    private String freteTransportadora;
 
     @Column(name = "frete_preco", precision = 10, scale = 2)
     private BigDecimal fretePreco;

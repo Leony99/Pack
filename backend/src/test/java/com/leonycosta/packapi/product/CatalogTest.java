@@ -45,7 +45,7 @@ class CatalogTest extends IntegrationTest {
     void slugEhGeradoDoNomeSemAcento() {
         String sufixo = unico();
 
-        Resposta r = post("/products", corpo("nome", "Camiseta Básica " + sufixo, "preco", 100, "tagIds", tagsObrigatorias()), admin()).esperar(201);
+        Resposta r = post("/products", corpo("nome", "Camiseta Básica " + sufixo, "preco", 100, "tagIds", tagsObrigatorias(), "pesoGramas", 300, "alturaCm", 4, "larguraCm", 25, "comprimentoCm", 30), admin()).esperar(201);
 
         assertThat(r.str("$.slug")).isEqualTo("camiseta-basica-" + sufixo);
         assertThat(r.str("$.nome")).isEqualTo("Camiseta Básica " + sufixo);
@@ -54,9 +54,40 @@ class CatalogTest extends IntegrationTest {
     @Test
     void produtoComMesmoNomeGeraSlugRepetido() {
         String nome = "Calça " + unico();
-        post("/products", corpo("nome", nome, "preco", 100, "tagIds", tagsObrigatorias()), admin()).esperar(201);
+        post("/products", corpo("nome", nome, "preco", 100, "tagIds", tagsObrigatorias(), "pesoGramas", 300, "alturaCm", 4, "larguraCm", 25, "comprimentoCm", 30), admin()).esperar(201);
 
-        post("/products", corpo("nome", nome, "preco", 50, "tagIds", tagsObrigatorias()), admin()).esperar(409);
+        post("/products", corpo("nome", nome, "preco", 50, "tagIds", tagsObrigatorias(), "pesoGramas", 300, "alturaCm", 4, "larguraCm", 25, "comprimentoCm", 30), admin()).esperar(409);
+    }
+
+    // O frete é calculado pela embalagem do produto: sem ela, o produto não nasce
+    @Test
+    void produtoSemPesoOuMedidasEhRecusado() {
+        Resposta r = post("/products", corpo("nome", "Sem peso " + unico(), "preco", 10, "tagIds", tagsObrigatorias(),
+                "alturaCm", 4, "larguraCm", 25, "comprimentoCm", 30), admin()).esperar(400);
+        assertThat(r.str("$.message")).contains("peso");
+    }
+
+    @Test
+    void pesoOuMedidaForaDoLimiteEhRecusado() {
+        post("/products", corpo("nome", "Pesado " + unico(), "preco", 10, "tagIds", tagsObrigatorias(),
+                "pesoGramas", 30001, "alturaCm", 4, "larguraCm", 25, "comprimentoCm", 30), admin()).esperar(400);
+        post("/products", corpo("nome", "Grande " + unico(), "preco", 10, "tagIds", tagsObrigatorias(),
+                "pesoGramas", 300, "alturaCm", 0, "larguraCm", 25, "comprimentoCm", 101), admin()).esperar(400);
+    }
+
+    @Test
+    void embalagemVoltaNoProdutoEEdicaoSemElaMantemOsValores() {
+        String nome = "Moletom " + unico();
+        String id = post("/products", corpo("nome", nome, "preco", 150, "tagIds", tagsObrigatorias(),
+                "pesoGramas", 650, "alturaCm", 8, "larguraCm", 30, "comprimentoCm", 35), admin()).esperar(201).str("$.id");
+
+        put("/products/" + id, corpo("nome", nome, "preco", 160), admin()).esperar(200);
+        Resposta r = get("/products/" + id, null).esperar(200);
+        assertThat(r.<Integer>ler("$.pesoGramas")).isEqualTo(650);
+        assertThat(r.<Integer>ler("$.comprimentoCm")).isEqualTo(35);
+
+        put("/products/" + id, corpo("nome", nome, "preco", 160, "pesoGramas", 700), admin()).esperar(200);
+        assertThat(get("/products/" + id, null).<Integer>ler("$.pesoGramas")).isEqualTo(700);
     }
 
     @Test
@@ -68,7 +99,7 @@ class CatalogTest extends IntegrationTest {
     @ValueSource(strings = {"básica", "basica", "BÁSICA"})
     void buscaPorNomeIgnoraAcentoEMaiusculas(String termo) {
         String sufixo = unico();
-        ativar(post("/products", corpo("nome", "Camiseta Básica " + sufixo, "preco", 100, "tagIds", tagsObrigatorias()), admin())
+        ativar(post("/products", corpo("nome", "Camiseta Básica " + sufixo, "preco", 100, "tagIds", tagsObrigatorias(), "pesoGramas", 300, "alturaCm", 4, "larguraCm", 25, "comprimentoCm", 30), admin())
                 .esperar(201).str("$.id"));
 
         // .param() monta o ?nome=... já codificado, com o acento certo
@@ -94,7 +125,7 @@ class CatalogTest extends IntegrationTest {
     @Test
     void buscarProdutoPeloSlug() {
         String sufixo = unico();
-        post("/products", corpo("nome", "Moletom " + sufixo, "preco", 150, "tagIds", tagsObrigatorias()), admin()).esperar(201);
+        post("/products", corpo("nome", "Moletom " + sufixo, "preco", 150, "tagIds", tagsObrigatorias(), "pesoGramas", 300, "alturaCm", 4, "larguraCm", 25, "comprimentoCm", 30), admin()).esperar(201);
 
         get("/products/slug/moletom-" + sufixo, null).esperar(200);
     }
@@ -250,7 +281,7 @@ class CatalogTest extends IntegrationTest {
 
     @Test
     void produtoNasceComAsTagsDeEstiloECategoria() {
-        Resposta r = post("/products", corpo("nome", "P " + unico(), "preco", 10, "tagIds", tagsObrigatorias()), admin())
+        Resposta r = post("/products", corpo("nome", "P " + unico(), "preco", 10, "tagIds", tagsObrigatorias(), "pesoGramas", 300, "alturaCm", 4, "larguraCm", 25, "comprimentoCm", 30), admin())
                 .esperar(201);
 
         assertThat(r.lista("$.tags[*].filtro")).containsExactlyInAnyOrder("ESTILO", "CATEGORIA");
@@ -258,8 +289,8 @@ class CatalogTest extends IntegrationTest {
 
     @Test
     void produtoSemTagsEhRecusado() {
-        post("/products", corpo("nome", "P " + unico(), "preco", 10), admin()).esperar(400);
-        post("/products", corpo("nome", "P " + unico(), "preco", 10, "tagIds", List.of()), admin()).esperar(400);
+        post("/products", corpo("nome", "P " + unico(), "preco", 10, "pesoGramas", 300, "alturaCm", 4, "larguraCm", 25, "comprimentoCm", 30), admin()).esperar(400);
+        post("/products", corpo("nome", "P " + unico(), "preco", 10, "pesoGramas", 300, "alturaCm", 4, "larguraCm", 25, "comprimentoCm", 30, "tagIds", List.of()), admin()).esperar(400);
     }
 
     @Test
@@ -267,22 +298,22 @@ class CatalogTest extends IntegrationTest {
         String estilo = novaTag("ESTILO");
         String categoria = novaTag("CATEGORIA");
 
-        post("/products", corpo("nome", "P " + unico(), "preco", 10, "tagIds", List.of(estilo)), admin()).esperar(400);
-        post("/products", corpo("nome", "P " + unico(), "preco", 10, "tagIds", List.of(categoria)), admin()).esperar(400);
+        post("/products", corpo("nome", "P " + unico(), "preco", 10, "pesoGramas", 300, "alturaCm", 4, "larguraCm", 25, "comprimentoCm", 30, "tagIds", List.of(estilo)), admin()).esperar(400);
+        post("/products", corpo("nome", "P " + unico(), "preco", 10, "pesoGramas", 300, "alturaCm", 4, "larguraCm", 25, "comprimentoCm", 30, "tagIds", List.of(categoria)), admin()).esperar(400);
     }
 
     @Test
     void produtoComDuasCategoriasEhRecusado() {
         List<String> tags = List.of(novaTag("ESTILO"), novaTag("CATEGORIA"), novaTag("CATEGORIA"));
 
-        post("/products", corpo("nome", "P " + unico(), "preco", 10, "tagIds", tags), admin()).esperar(400);
+        post("/products", corpo("nome", "P " + unico(), "preco", 10, "pesoGramas", 300, "alturaCm", 4, "larguraCm", 25, "comprimentoCm", 30, "tagIds", tags), admin()).esperar(400);
     }
 
     @Test
     void produtoComDoisEstilosEUmaColecaoPassa() {
         List<String> tags = List.of(novaTag("ESTILO"), novaTag("ESTILO"), novaTag("CATEGORIA"), novaTag("COLECAO"));
 
-        post("/products", corpo("nome", "P " + unico(), "preco", 10, "tagIds", tags), admin()).esperar(201);
+        post("/products", corpo("nome", "P " + unico(), "preco", 10, "pesoGramas", 300, "alturaCm", 4, "larguraCm", 25, "comprimentoCm", 30, "tagIds", tags), admin()).esperar(201);
     }
 
     @Test
@@ -394,7 +425,7 @@ class CatalogTest extends IntegrationTest {
         String treino = tags.lista("$[?(@.tag == 'treino')].id").get(0);
         String bermuda = tags.lista("$[?(@.tag == 'bermuda')].id").get(0);
 
-        post("/products", corpo("nome", "Bermuda " + unico(), "preco", 90, "tagIds", List.of(treino, bermuda)),
+        post("/products", corpo("nome", "Bermuda " + unico(), "preco", 90, "pesoGramas", 300, "alturaCm", 4, "larguraCm", 25, "comprimentoCm", 30, "tagIds", List.of(treino, bermuda)),
                 admin()).esperar(201);
     }
 
@@ -429,7 +460,7 @@ class CatalogTest extends IntegrationTest {
     void listagemVemEmPaginasNaOrdemDoNome() {
         String sufixo = unico();
         for (String letra : new String[]{"C", "A", "B"}) {
-            ativar(post("/products", corpo("nome", "Paginado " + sufixo + " " + letra, "preco", 10, "tagIds", tagsObrigatorias()), admin())
+            ativar(post("/products", corpo("nome", "Paginado " + sufixo + " " + letra, "preco", 10, "tagIds", tagsObrigatorias(), "pesoGramas", 300, "alturaCm", 4, "larguraCm", 25, "comprimentoCm", 30), admin())
                     .esperar(201).str("$.id"));
         }
 

@@ -45,6 +45,20 @@ public class Product {
     @ColumnDefault("true")
     private boolean ativo;
 
+    // A embalagem em que a peça é enviada: o frete (Melhor Envio) é calculado pelo peso e pelas medidas.
+    // Vale para todos os tamanhos e cores do produto: entre PP e GG, a diferença quase não muda o preço
+    @Column(name = "peso_gramas", nullable = false)
+    private int pesoGramas;
+
+    @Column(name = "altura_cm", nullable = false)
+    private int alturaCm;
+
+    @Column(name = "largura_cm", nullable = false)
+    private int larguraCm;
+
+    @Column(name = "comprimento_cm", nullable = false)
+    private int comprimentoCm;
+
     @OneToMany(mappedBy = "product", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<ProductVariant> variantes = new ArrayList<>();
 
