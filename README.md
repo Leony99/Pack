@@ -313,6 +313,8 @@ Como o pipeline funciona, passo a passo, está em **[`.github/workflows/README.m
 
 ## Documentação
 
+O [`arquitetura.svg`](arquitetura.svg) mostra o projeto inteiro numa imagem, separando o que é código da Pack (site, API e disjuntor) do que é serviço contratado: a nuvem onde cada parte roda (Cloudflare e Google Cloud), os serviços terceirizados (Neon, Melhor Envio, Resend) e as ferramentas de desenvolvimento e deploy, com as ligações entre eles.
+
 O [`SEGURANCA.md`](SEGURANCA.md) junta tudo o que protege a aplicação, do navegador à infraestrutura: cada ataque barrado, a defesa e onde ela está no código, além dos limites conhecidos.
 
 O [`AGENTS.md`](AGENTS.md) guarda o contexto para uma IA continuar o trabalho: decisões e o porquê de cada uma, armadilhas, estado atual e próximos passos.

@@ -21,7 +21,8 @@ Tudo em produção, com deploy automático pelo GitHub Actions. Visão completa 
 | O site: ligação com a API (BFF), publicação na Cloudflare, pendências | [frontend/README.md](frontend/README.md) |
 | Produção no Google Cloud: scripts, disjuntor de custos, Neon, despertador | [google-cloud/README.md](google-cloud/README.md), [google-cloud/FERRAMENTAS.md](google-cloud/FERRAMENTAS.md) |
 | CI/CD: ordem dos jobs, segredos, variáveis | [.github/workflows/README.md](.github/workflows/README.md) |
-| Código, tabelas, rotas, fluxo | `backend/docs/*.svg` e `frontend/docs/*.svg`. São gerados por scripts em `docs/geradores/`: mude o gerador e gere de novo, não edite o SVG à mão |
+| O projeto inteiro numa imagem: o que roda onde, os serviços e as integrações | [arquitetura.svg](arquitetura.svg) |
+| Código, tabelas, rotas, fluxo | `backend/docs/*.svg` e `frontend/docs/*.svg`. Esses SVGs são gerados por scripts na pasta `geradores/` ao lado deles, fora do git: mude o gerador e gere de novo, não edite o SVG à mão. O `arquitetura.svg` da raiz é a exceção: não tem gerador e se edita direto no arquivo. Mudou um serviço, uma integração ou um recurso da produção, atualize-o também |
 
 ## Decisões e o porquê
 
