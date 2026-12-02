@@ -38,10 +38,13 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
         "app.admin.email=" + IntegrationTest.ADMIN_EMAIL,
         "app.admin.senha=" + IntegrationTest.ADMIN_SENHA,
         "spring.datasource.password=definida-pelo-testcontainers",
-        // sem serviços de fora, mesmo que o .env do computador tenha as chaves: o frete sai da tabela por região
-        // e os e-mails ficam no log (os testes de e-mail têm o próprio envio de mentira)
+        // sem serviços de fora, mesmo que o .env do computador tenha as chaves: o frete sai da tabela por região,
+        // os e-mails ficam no log (os testes de e-mail têm o próprio envio de mentira) e o pagamento não passa pelo
+        // Mercado Pago (o PagamentoPeloMercadoPagoTest tem o próprio gateway de mentira)
         "app.frete.melhor-envio.token=",
         "app.email.resend-chave=",
+        "app.pagamento.mercado-pago.token=",
+        "app.pagamento.mercado-pago.webhook-segredo=",
         "app.frete.dias-separacao=2",
         "spring.jpa.show-sql=false",
         // conta as consultas ao banco (o CatalogoTest confere que uma página não faz uma consulta por produto)
@@ -69,7 +72,9 @@ public abstract class IntegrationTest {
     protected static final String UUID_INEXISTENTE = "00000000-0000-0000-0000-000000000000";
     protected static final String VALIDADE_FUTURA = "2099-12-31T23:59:00";
 
-    private static String tokenAdmin;
+    // o token do admin, um por aplicação montada (uma classe de teste com configuração própria, como a do Mercado
+    // Pago, sobe outra aplicação, com outro banco, onde o token da primeira não vale)
+    private static final Map<Object, String> tokensDoAdmin = new java.util.concurrent.ConcurrentHashMap<>();
 
     // MockMvc: faz requisições HTTP direto no Spring, sem abrir porta. Passa pelos mesmos filtros
     // de segurança, controllers e tratamento de erro que uma requisição de verdade.
@@ -139,10 +144,7 @@ public abstract class IntegrationTest {
 
     // admin criado pelo AuthDataSeeder quando a aplicação sobe
     protected String admin() {
-        if (tokenAdmin == null) {
-            tokenAdmin = login("/auth/staff/login", ADMIN_EMAIL, ADMIN_SENHA);
-        }
-        return tokenAdmin;
+        return tokensDoAdmin.computeIfAbsent(mvc, m -> login("/auth/staff/login", ADMIN_EMAIL, ADMIN_SENHA));
     }
 
     protected String login(String rota, String email, String senha) {

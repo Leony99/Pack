@@ -38,4 +38,8 @@ public class OrderResponse {
     private List<OrderItemResponse> itens;
     private PaymentResponse payment;
     private ShipmentResponse shipment;
+    // aguardando pagamento: até quando o cliente pode pagar (depois, o pedido é cancelado). Com o fuso, para o
+    // site mostrar a hora certa (o criadoEm é a hora do servidor, sem fuso)
+    @com.fasterxml.jackson.annotation.JsonInclude(com.fasterxml.jackson.annotation.JsonInclude.Include.NON_NULL)
+    private java.time.OffsetDateTime pagarAte;
 }
