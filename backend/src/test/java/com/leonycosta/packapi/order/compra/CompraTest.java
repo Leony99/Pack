@@ -91,6 +91,8 @@ class CompraTest extends IntegrationTest {
         assertThat(r.str("$.freteTransportadora")).isEqualTo("Correios");
         assertThat(r.decimal("$.fretePreco")).isEqualByComparingTo("39.90");
         assertThat(r.decimal("$.total")).isEqualByComparingTo("89.90");
+        // prazo: 3 dias do SEDEX da tabela + 2 de separação (FRETE_DIAS_SEPARACAO)
+        assertThat(r.<Integer>ler("$.fretePrazoDias")).isEqualTo(5);
     }
 
     @Test

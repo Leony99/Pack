@@ -38,6 +38,11 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
         "app.admin.email=" + IntegrationTest.ADMIN_EMAIL,
         "app.admin.senha=" + IntegrationTest.ADMIN_SENHA,
         "spring.datasource.password=definida-pelo-testcontainers",
+        // sem serviços de fora, mesmo que o .env do computador tenha as chaves: o frete sai da tabela por região
+        // e os e-mails ficam no log (os testes de e-mail têm o próprio envio de mentira)
+        "app.frete.melhor-envio.token=",
+        "app.email.resend-chave=",
+        "app.frete.dias-separacao=2",
         "spring.jpa.show-sql=false",
         // conta as consultas ao banco (o CatalogoTest confere que uma página não faz uma consulta por produto)
         "spring.jpa.properties.hibernate.generate_statistics=true",
