@@ -96,7 +96,7 @@ Tudo em produção, com deploy automático pelo GitHub Actions. Visão completa 
 
 Combinados com o dono, nesta ordem:
 
-1. **Frete na produção:** o dono cria a conta no sandbox do Melhor Envio e põe no `backend/.env.prod` o token, o CEP de origem e o User-Agent; depois, rodar a etapa `frete` do `setup.sh` (gcloud temporário). Ajustar o peso e as medidas reais das 10 peças pelo painel (hoje estão com 300 g e 4 × 25 × 30 cm, o padrão da migração V3).
+1. **Frete:** a produção cota no sandbox do Melhor Envio (etapa `frete` feita, revisão `pack-api-00036`). Falta ajustar o peso e as medidas reais das 10 peças pelo painel (hoje estão com 300 g e 4 × 25 × 30 cm, o padrão da migração V3).
 2. **Pagamento real:** Mercado Pago, Stripe ou Pagar.me, com webhook avisando a API.
 3. Mais tarde: etiqueta pelo Melhor Envio (botão no painel, rastreio automático).
 
