@@ -12,7 +12,8 @@ export function DeliverySection({
 }: {
   options: ShippingOption[];
   selected: string;
-  onSelect: (label: string) => void;
+  /** Recebe o id da opção escolhida. */
+  onSelect: (id: string) => void;
   onQuote: () => void;
   quoting: boolean;
 }) {
@@ -25,17 +26,18 @@ export function DeliverySection({
       <div className="mt-4 space-y-3">
         {options.map((option) => (
           <label
-            key={option.label}
+            key={option.id}
             className="flex cursor-pointer items-center gap-3 border border-input p-4"
           >
             <input
               type="radio"
               name="shipping"
-              checked={selected === option.label}
-              onChange={() => onSelect(option.label)}
+              checked={selected === option.id}
+              onChange={() => onSelect(option.id)}
               className="accent-foreground"
             />
             <span className="flex-1 text-sm">
+              {option.carrier && <span className="text-muted-foreground">{option.carrier} · </span>}
               {option.label}
               <span className="mt-1 block text-xs text-muted-foreground">{option.days}</span>
             </span>

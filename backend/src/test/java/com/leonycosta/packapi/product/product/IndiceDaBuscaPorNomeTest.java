@@ -47,8 +47,8 @@ class IndiceDaBuscaPorNomeTest extends IntegrationTest {
     void comMuitosProdutosOBancoEscolheOIndiceSozinho() {
         String plano = naTransacaoDesfeita(() -> {
             jdbc.update("""
-                    insert into products (id, nome, preco, slug, criado_em)
-                    select gen_random_uuid(), 'Produto de teste ' || n, 10, 'indice-teste-' || n, now()
+                    insert into products (id, nome, preco, slug, criado_em, peso_gramas, altura_cm, largura_cm, comprimento_cm)
+                    select gen_random_uuid(), 'Produto de teste ' || n, 10, 'indice-teste-' || n, now(), 300, 4, 25, 30
                     from generate_series(1, 10000) as n""");
             // As linhas novas entram primeiro na "lista pendente" do índice GIN, que o VACUUM automático integra
             // depois; enquanto ela está cheia, o planejador estima o índice caro e às vezes prefere ler a tabela,

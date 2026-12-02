@@ -159,7 +159,7 @@ class CatalogoTest extends IntegrationTest {
         boolean temCategoria = tags.stream().anyMatch(t -> nome(t).startsWith("categoria-"));
         if (!temEstilo) tags.add(tagsObrigatorias().get(0));
         if (!temCategoria) tags.add(tagsObrigatorias().get(1));
-        return ativar(post("/products", corpo("nome", "Produto " + unico(), "preco", preco, "tagIds", tags), admin())
+        return ativar(post("/products", corpo("nome", "Produto " + unico(), "preco", preco, "pesoGramas", 300, "alturaCm", 4, "larguraCm", 25, "comprimentoCm", 30, "tagIds", tags), admin())
                 .esperar(201).str("$.id"));
     }
 

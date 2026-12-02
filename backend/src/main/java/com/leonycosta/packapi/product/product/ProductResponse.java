@@ -22,4 +22,9 @@ public class ProductResponse {
     private List<ProductVariantResponse> variantes;
     // false: fora da loja (só a página do produto e o painel o mostram, como indisponível)
     private boolean ativo;
+    // a embalagem de envio (frete)
+    private int pesoGramas;
+    private int alturaCm;
+    private int larguraCm;
+    private int comprimentoCm;
 }

@@ -18,7 +18,8 @@ import type { PropsDaAba } from "./comum";
 const tituloDaSecao = "mb-3 mt-8 border-b border-border pb-2 text-xl";
 
 /**
- * O editor de um produto da API, em quatro partes: os dados (nome, preço, descrição e tags), as
+ * O editor de um produto da API, em quatro partes: os dados (nome, preço, descrição, tags e a
+ * embalagem de envio, que o frete usa), as
  * variantes (tamanho + cor + SKU, com o estoque inicial), as fotos (enviadas para o bucket, já
  * reduzidas pelo navegador) e, para um produto novo, só os dados: as outras partes aparecem depois de
  * criado. O estoque de uma variante que já existe muda pela aba Estoque (cada mudança é um movimento).
@@ -70,6 +71,13 @@ function Dados({
   const [preco, setPreco] = useState(String(produto?.preco ?? ""));
   const [descricao, setDescricao] = useState(produto?.descricao ?? "");
   const [escolhidas, setEscolhidas] = useState<string[]>((produto?.tags ?? []).map((t) => t.id));
+  // a embalagem de envio: o frete (Melhor Envio) é calculado pelo peso e pelas medidas
+  const [embalagem, setEmbalagem] = useState({
+    pesoGramas: String(produto?.pesoGramas ?? ""),
+    alturaCm: String(produto?.alturaCm ?? ""),
+    larguraCm: String(produto?.larguraCm ?? ""),
+    comprimentoCm: String(produto?.comprimentoCm ?? ""),
+  });
   const doFiltro = (filtro: string) => tags.filter((t) => t.filtro === filtro);
   const categoria = doFiltro("CATEGORIA").find((t) => escolhidas.includes(t.id))?.id ?? "";
 
@@ -78,7 +86,16 @@ function Dados({
 
   function salvar(e: FormEvent) {
     e.preventDefault();
-    const corpo = { nome, preco: Number(preco), descricao: descricao || null, tagIds: escolhidas };
+    const corpo = {
+      nome,
+      preco: Number(preco),
+      descricao: descricao || null,
+      tagIds: escolhidas,
+      pesoGramas: Number(embalagem.pesoGramas),
+      alturaCm: Number(embalagem.alturaCm),
+      larguraCm: Number(embalagem.larguraCm),
+      comprimentoCm: Number(embalagem.comprimentoCm),
+    };
     void run(
       async () => {
         if (produto) await painel("PUT", `/products/${produto.id}`, corpo);
@@ -160,6 +177,55 @@ function Dados({
           ))}
         </select>
       </label>
+      <fieldset>
+        <legend className="mb-1 text-xs">Embalagem de envio (para o frete)</legend>
+        <p className="mb-3 text-xs text-muted-foreground">
+          A peça dobrada, já no pacote. Referência: camiseta 250 g, 3 × 25 × 30 cm; moletom 700 g, 8
+          × 30 × 35 cm; calça 500 g, 5 × 30 × 35 cm.
+        </p>
+        <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
+          <FormField
+            label="Peso (g)"
+            type="number"
+            min="1"
+            max="30000"
+            step="1"
+            value={embalagem.pesoGramas}
+            required
+            onChange={(e) => setEmbalagem({ ...embalagem, pesoGramas: e.target.value })}
+          />
+          <FormField
+            label="Altura (cm)"
+            type="number"
+            min="1"
+            max="100"
+            step="1"
+            value={embalagem.alturaCm}
+            required
+            onChange={(e) => setEmbalagem({ ...embalagem, alturaCm: e.target.value })}
+          />
+          <FormField
+            label="Largura (cm)"
+            type="number"
+            min="1"
+            max="100"
+            step="1"
+            value={embalagem.larguraCm}
+            required
+            onChange={(e) => setEmbalagem({ ...embalagem, larguraCm: e.target.value })}
+          />
+          <FormField
+            label="Comprimento (cm)"
+            type="number"
+            min="1"
+            max="100"
+            step="1"
+            value={embalagem.comprimentoCm}
+            required
+            onChange={(e) => setEmbalagem({ ...embalagem, comprimentoCm: e.target.value })}
+          />
+        </div>
+      </fieldset>
       {doFiltro("COLECAO").length > 0 && (
         <fieldset>
           <legend className="mb-2 text-xs">Coleções</legend>

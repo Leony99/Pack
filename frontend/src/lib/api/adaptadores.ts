@@ -38,6 +38,11 @@ export type ProdutoDaApi = {
   imagens: { id: string; url: string; ordem: number }[] | null;
   tags: TagDaApi[] | null;
   variantes: VarianteDaApi[] | null;
+  /** A embalagem de envio, usada no cálculo do frete (gramas e centímetros) */
+  pesoGramas?: number;
+  alturaCm?: number;
+  larguraCm?: number;
+  comprimentoCm?: number;
 };
 
 /** Imagem do produto sem foto cadastrada: um quadro cinza com o nome da marca. */
@@ -191,7 +196,9 @@ export type PedidoDaApi = {
   customer: { nome: string; email: string };
   status: keyof typeof STATUS_DA_API;
   total: number | string;
+  /** o serviço de entrega (PAC, SEDEX, .Package...) e a transportadora (Correios, Jadlog...) */
   freteTipo: string | null;
+  freteTransportadora?: string | null;
   fretePreco: number | string | null;
   fretePrazoDias: number | null;
   criadoEm: string;
@@ -236,7 +243,7 @@ const STATUS_DO_PAGAMENTO: Record<string, string> = {
 };
 
 /**
- * Pedido da API → o das telas. O total da API já inclui o frete (PAC ou SEDEX, da tabela da API); o
+ * Pedido da API → o das telas. O total da API já inclui o frete (o serviço escolhido no checkout); o
  * desconto é a diferença entre itens + frete e o total.
  */
 export function pedidoDaApi(p: PedidoDaApi): Order {
@@ -274,9 +281,13 @@ export function pedidoDaApi(p: PedidoDaApi): Order {
       city: p.enderecoCidade,
       state: p.enderecoEstado,
     },
-    // o frete escolhido no checkout; a transportadora e o rastreio vêm depois, com o envio
+    // o frete escolhido no checkout ("Correios PAC"); o rastreio vem depois, com o envio
     shipping: {
-      label: [p.freteTipo, p.shipment ? `pela ${p.shipment.transportadora}` : "aguardando envio"]
+      id: "",
+      label: [
+        [p.freteTransportadora, p.freteTipo].filter(Boolean).join(" "),
+        p.shipment ? `pela ${p.shipment.transportadora}` : "aguardando envio",
+      ]
         .filter(Boolean)
         .join(" · "),
       days: p.fretePrazoDias ? `até ${p.fretePrazoDias} dias úteis` : "",

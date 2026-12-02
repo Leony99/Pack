@@ -235,6 +235,11 @@ public class ProductService {
         product.setDescricao(request.getDescricao());
         product.setPreco(request.getPreco());
         product.setSlug(slug);
+        if (request.getPesoGramas() == null || request.getAlturaCm() == null || request.getLarguraCm() == null
+                || request.getComprimentoCm() == null) {
+            throw new ParametroInvalidoException(REGRA_DA_EMBALAGEM);
+        }
+        aplicarEmbalagem(product, request);
         product.setCriadoEm(LocalDateTime.now());
         // nasce fora da loja: aparece só depois de ativado (PATCH /products/{id}/ativar)
         product.setAtivo(false);
@@ -255,10 +260,22 @@ public class ProductService {
         product.setDescricao(request.getDescricao());
         product.setPreco(request.getPreco());
         product.setSlug(slug);
+        aplicarEmbalagem(product, request);
         if (request.getTagIds() != null) {
             trocarTags(product, request.getTagIds());
         }
         return toResponse(productRepository.save(product));
+    }
+
+    static final String REGRA_DA_EMBALAGEM =
+            "Informe o peso (g) e as medidas da embalagem (altura, largura e comprimento, em cm): o frete depende deles";
+
+    // Peso e medidas da embalagem de envio: o que vier preenchido troca o valor; null mantém (ao editar)
+    private static void aplicarEmbalagem(Product product, ProductRequest request) {
+        if (request.getPesoGramas() != null) product.setPesoGramas(request.getPesoGramas());
+        if (request.getAlturaCm() != null) product.setAlturaCm(request.getAlturaCm());
+        if (request.getLarguraCm() != null) product.setLarguraCm(request.getLarguraCm());
+        if (request.getComprimentoCm() != null) product.setComprimentoCm(request.getComprimentoCm());
     }
 
     // ------------------------------------------------------------------ tags obrigatórias
@@ -409,7 +426,11 @@ public class ProductService {
                 imagens,
                 tags,
                 variantes,
-                product.isAtivo()
+                product.isAtivo(),
+                product.getPesoGramas(),
+                product.getAlturaCm(),
+                product.getLarguraCm(),
+                product.getComprimentoCm()
         );
     }
 }

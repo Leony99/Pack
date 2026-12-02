@@ -6,7 +6,7 @@
 # Etapas, nesta ordem: apis imagens segredos contas github api disjuntor agendador despertador orcamento fotos ipreal emails
 # (a etapa "fotos" cria o bucket das fotos do painel; depois dela, rode "disjuntor" de novo)
 #
-# Precisa do backend/.env.prod (fora do git) com NEON_URL, ADMIN_EMAIL e ADMIN_PASSWORD (e RESEND_API_KEY para a etapa emails).
+# Precisa do backend/.env.prod (fora do git) com NEON_URL, ADMIN_EMAIL e ADMIN_PASSWORD (e RESEND_API_KEY para a etapa emails; MELHOR_ENVIO_* e FRETE_CEP_ORIGEM para a etapa frete).
 
 set -euo pipefail
 
@@ -214,6 +214,32 @@ etapa_emails() {
         --update-env-vars="SITE_URL=$SITE_URL"
 }
 
+etapa_frete() {
+    # O frete real sai do Melhor Envio. Do backend/.env.prod:
+    #   MELHOR_ENVIO_TOKEN       o token (vai para o Secret Manager, sem aparecer na tela);
+    #   MELHOR_ENVIO_URL         https://sandbox.melhorenvio.com.br (testes) ou https://melhorenvio.com.br (de verdade);
+    #                            o token é de um dos dois e não vale no outro;
+    #   FRETE_CEP_ORIGEM         o CEP de onde a loja envia;
+    #   MELHOR_ENVIO_USER_AGENT  o nome da aplicação e um e-mail de contato técnico, ex.: PACK (voce@exemplo.com).
+    # Para trocar o token ou ir do sandbox para a produção: atualize o .env.prod e rode a etapa de novo.
+    local token url origem agente
+    token=$(prod MELHOR_ENVIO_TOKEN)
+    url=$(prod MELHOR_ENVIO_URL)
+    origem=$(prod FRETE_CEP_ORIGEM | tr -cd '0-9')
+    agente=$(prod MELHOR_ENVIO_USER_AGENT)
+    if [ -z "$token" ] || [ -z "$url" ] || [ ${#origem} -ne 8 ] || [ -z "$agente" ]; then
+        echo "Faltam no backend/.env.prod: MELHOR_ENVIO_TOKEN, MELHOR_ENVIO_URL, FRETE_CEP_ORIGEM (8 números) e MELHOR_ENVIO_USER_AGENT"
+        exit 1
+    fi
+    guardar_segredo pack-melhor-envio-token "$token"
+    gc secrets add-iam-policy-binding pack-melhor-envio-token --member="serviceAccount:$(sa $CONTA_API)" \
+        --role=roles/secretmanager.secretAccessor >/dev/null
+    # ^|^: separa as variáveis por "|", porque o User-Agent pode ter vírgula
+    gc run services update "$SERVICO" --region="$REGIAO" \
+        --update-secrets="MELHOR_ENVIO_TOKEN=pack-melhor-envio-token:latest" \
+        --update-env-vars="^|^MELHOR_ENVIO_URL=$url|FRETE_CEP_ORIGEM=$origem|MELHOR_ENVIO_USER_AGENT=$agente"
+}
+
 etapa_fotos() {
     # O bucket das fotos dos produtos enviadas pelo painel. Fica nos EUA (us-central1), onde vale a cota grátis
     # do Cloud Storage: 5 GB guardados e 5.000 envios e 50.000 leituras por mês. Fora dos EUA, cobra desde o 1º GB.
@@ -276,6 +302,6 @@ etapa_orcamento() {
 
 etapa=${1:-}
 case "$etapa" in
-    apis|imagens|segredos|contas|github|api|disjuntor|agendador|despertador|orcamento|fotos|ipreal|emails) "etapa_$etapa" ;;
-    *) echo "Uso: bash google-cloud/gcloud-cli-scripts/setup.sh <apis|imagens|segredos|contas|github|api|disjuntor|agendador|despertador|orcamento|fotos|ipreal|emails>"; exit 1 ;;
+    apis|imagens|segredos|contas|github|api|disjuntor|agendador|despertador|orcamento|fotos|ipreal|emails|frete) "etapa_$etapa" ;;
+    *) echo "Uso: bash google-cloud/gcloud-cli-scripts/setup.sh <apis|imagens|segredos|contas|github|api|disjuntor|agendador|despertador|orcamento|fotos|ipreal|emails|frete>"; exit 1 ;;
 esac

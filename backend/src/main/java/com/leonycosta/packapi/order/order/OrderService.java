@@ -12,6 +12,9 @@ import com.leonycosta.packapi.cart.cart_item.CartItem;
 import com.leonycosta.packapi.order.coupon.Coupon;
 import com.leonycosta.packapi.order.coupon.CouponResponse;
 import com.leonycosta.packapi.order.coupon.CouponService;
+import com.leonycosta.packapi.order.frete.FreteService;
+import com.leonycosta.packapi.order.frete.ItemDoFrete;
+import com.leonycosta.packapi.order.frete.OpcaoDeFrete;
 import com.leonycosta.packapi.customer.customer.CustomerResponse;
 import com.leonycosta.packapi.customer.customer.CustomerService;
 import com.leonycosta.packapi.enums.CouponTipo;
@@ -49,7 +52,7 @@ public class OrderService {
     private final CouponService couponService;
     private final InventoryMovementService inventoryService;
     private final LimiteDeTentativas limite;
-    private final com.leonycosta.packapi.order.frete.FreteService freteService;
+    private final FreteService freteService;
     // avisa o EmailsDoPedido (pedido novo e cada mudança de status), que manda o e-mail depois da gravação
     private final org.springframework.context.ApplicationEventPublisher eventos;
 
@@ -131,14 +134,21 @@ public class OrderService {
             total = aplicarDesconto(subtotalBruto, coupon);
         }
 
-        // 7. Frete pela tabela da API, para o CEP do endereço (PAC grátis pela soma dos produtos, antes do cupom).
-        // O cupom desconta só os produtos: o frete entra depois
-        var frete = freteService.opcao(address.getCep(), subtotalBruto, request.getFrete());
+        // 7. Frete refeito para o CEP do endereço, com a embalagem de cada produto do carrinho (a opção mais barata
+        // sai grátis pela soma dos produtos, antes do cupom). O cupom desconta só os produtos: o frete entra depois
+        List<ItemDoFrete> pacote = cart.getItens().stream()
+                .map(item -> FreteService.item(item.getVariant().getProduct(),
+                        item.getVariant().getPreco() != null ? item.getVariant().getPreco()
+                                : item.getVariant().getProduct().getPreco(),
+                        item.getQuantidade()))
+                .toList();
+        OpcaoDeFrete frete = freteService.opcao(address.getCep(), pacote, request.getFrete(), request.getFreteValor());
         total = total.add(frete.preco());
 
         // 8. Cria o pedido com snapshot do endereço
         Order order = new Order();
-        order.setFreteTipo(frete.tipo());
+        order.setFreteTipo(frete.nome());
+        order.setFreteTransportadora(frete.transportadora());
         order.setFretePreco(frete.preco());
         order.setFretePrazoDias(frete.prazoDias());
         order.setCustomer(customerService.findEntityById(customerId));
@@ -324,7 +334,7 @@ public class OrderService {
 
         return new OrderResponse(
                 o.getId(), customerResponse, o.getStatus(), o.getTotal(),
-                o.getFreteTipo() == null ? null : o.getFreteTipo().name(), o.getFretePreco(), o.getFretePrazoDias(),
+                o.getFreteTipo(), o.getFreteTransportadora(), o.getFretePreco(), o.getFretePrazoDias(),
                 o.getCriadoEm(),
                 o.getEnderecoCep(), o.getEnderecoRua(), o.getEnderecoNumero(),
                 o.getEnderecoComplemento(), o.getEnderecoBairro(),

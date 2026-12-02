@@ -35,7 +35,7 @@ class PainelTest extends IntegrationTest {
     void painelVeAtivosEInativosEBuscaPorTag() {
         String colecao = novaTag("COLECAO");
         String nomeDaColecao = get("/tags/" + colecao, null).str("$.tag");
-        String inativo = post("/products", corpo("nome", "Inativo " + unico(), "preco", 10,
+        String inativo = post("/products", corpo("nome", "Inativo " + unico(), "preco", 10, "pesoGramas", 300, "alturaCm", 4, "larguraCm", 25, "comprimentoCm", 30,
                 "tagIds", List.of(tagsObrigatorias().get(0), tagsObrigatorias().get(1), colecao)), admin())
                 .esperar(201).str("$.id");
         String ativo = novoProduto(10);

@@ -36,7 +36,13 @@ Tudo em produção, com deploy automático pelo GitHub Actions. Visão completa 
   - Produção entrou por `baseline-on-migrate`, na versão 1.
 - **Estoque só muda por movimento** (entrada, saída ou ajuste), que fica registrado no histórico. Editar a variante não mexe no estoque.
 - **Produto nasce inativo:** com pedido, ele é desativado, e não apagado.
-- **Pagamento e frete provisórios:** o pagamento é aprovado na hora (simulado) e o frete vem de uma tabela por região do CEP. Serão trocados por serviços reais.
+- **Pagamento provisório:** aprovado na hora (simulado). Será trocado por um gateway.
+- **Frete pelo Melhor Envio, só a cotação:** o preço vem do peso e das medidas da embalagem do produto (uma embalagem por produto, não por variante: entre PP e GG quase não muda). A etiqueta, por enquanto, o dono compra no site do Melhor Envio e cola o rastreio no painel.
+  - O checkout manda o id do serviço (1 = PAC, 2 = SEDEX...) e o preço que o cliente viu (`freteValor`). A API refaz a cotação e recusa o pedido se o preço mudou ("O frete mudou para..."), para ninguém pagar um frete que não viu; o site então recalcula. O `freteValor` só confere, nunca define o preço.
+  - Sem token, ou com o Melhor Envio fora do ar, o frete sai da tabela por região (`FretePorTabela`), para a loja não parar. A cotação da reserva volta marcada (`Cotacao.daReserva`) e não é guardada no cache de 10 min, para a loja voltar ao preço real logo.
+  - Sem disjuntor, por escolha do dono: um disjuntor mandaria vários clientes para o preço da tabela durante 1 min. O dono prefere que cada cálculo tente o Melhor Envio, mesmo esperando até 5 s.
+  - A opção mais barata é grátis a partir de R$ 200 em produtos.
+  - Prazo: o do Melhor Envio mais 2 dias de separação, somados pela API (`ComDiasDeSeparacao`, `FRETE_DIAS_SEPARACAO`), também na tabela de reserva. O dono não achou os "dias adicionais" no painel do Melhor Envio; na API, a regra não depende da plataforma.
 - **Visual do site:**
   - preto e branco, com laranja só nos detalhes;
   - o dono prefere o original com melhorias pontuais a um redesign completo.
@@ -67,6 +73,9 @@ Tudo em produção, com deploy automático pelo GitHub Actions. Visão completa 
   - `onclick="..."` e `<script>` escritos à mão no HTML também são bloqueados.
   - O `@tanstack/start-client-core` fica na mesma versão que o `@tanstack/react-start` usa. Importar o `getGlobalStartContext` pelo `@tanstack/react-start` quebra o build (importação circular).
   - O `router.tsx` só carrega esse pacote no servidor (import dinâmico com `import.meta.env.SSR`), e o `vite.config.ts` o tira do `optimizeDeps`. Sem isso, o `npm run dev` quebra no navegador (`AsyncLocalStorage is not a constructor`). O build de produção não usa esse pré-empacotamento.
+- **Checkout e endereço:** o endereço digitado é salvo na conta (`saveAddress`) antes do pedido, numa chamada própria, e a tela guarda o id. O `finalizarPedidoNaApi` só aceita `addressId`. Juntar os dois de novo faria o endereço duplicar quando o pedido é recusado.
+- **vitest no Windows:** rodar com o caminho em `C:\` maiúsculo. Com `c:\` (o terminal do VS Code às vezes abre assim), todos os testes falham com "Cannot read properties of undefined (reading 'config')"; não é preciso reinstalar nada.
+- **Frete nos testes:** sem token, a API usa a tabela por região (PAC id "1", SEDEX id "2"), com os 2 dias de separação no prazo. O `IntegrationTest` força o token do Melhor Envio e a chave do Resend vazios: o `spring.config.import` lê o `backend/.env`, e sem isso os testes cotariam no sandbox e mandariam e-mails de verdade. Produto criado em teste precisa de `pesoGramas`, `alturaCm`, `larguraCm` e `comprimentoCm`, e um `INSERT` direto em `products` também.
 - **Layout no celular:**
   - grids com conteúdo largo precisam de `minmax(0,1fr)`;
   - inputs em flex precisam de `min-w-0`;
@@ -87,15 +96,18 @@ Tudo em produção, com deploy automático pelo GitHub Actions. Visão completa 
 
 Combinados com o dono, nesta ordem:
 
-1. **Frete real:** Melhor Envio ou Correios. Os produtos passam a precisar de peso e medidas.
+1. **Frete:** a produção cota no sandbox do Melhor Envio (etapa `frete` feita, revisão `pack-api-00036`). Falta ajustar o peso e as medidas reais das 10 peças pelo painel (hoje estão com 300 g e 4 × 25 × 30 cm, o padrão da migração V3).
 2. **Pagamento real:** Mercado Pago, Stripe ou Pagar.me, com webhook avisando a API.
+3. Mais tarde: etiqueta pelo Melhor Envio (botão no painel, rastreio automático).
 
 Depois: favicon, SEO e compartilhamento, revisão dos textos de demonstração. A lista completa está em [frontend/README.md#pendências](frontend/README.md#pendências).
 
-**Antes de abrir a loja para vender:** domínio próprio verificado no Resend (sem ele, os e-mails só chegam ao dono da conta do Resend; depois, trocar `EMAIL_REMETENTE`), repor o estoque, pagamento e frete reais.
+**Antes de abrir a loja para vender:** domínio próprio verificado no Resend (sem ele, os e-mails só chegam ao dono da conta do Resend; depois, trocar `EMAIL_REMETENTE`), repor o estoque, pagamento real e o Melhor Envio de produção (token de lá, não o do sandbox, e `MELHOR_ENVIO_URL=https://melhorenvio.com.br`).
 
 ## Mudanças importantes recentes
 
+- **2026-12-02:** frete (branch `frete`): a cotação da reserva não é mais guardada, e o checkout manda o preço visto (`freteValor`) para a API recusar se mudou. O checkout salva o endereço digitado antes do pedido, para não duplicar na nova tentativa. Prazo com 2 dias de separação somados pela API. Testado contra o sandbox do Melhor Envio (token no `.env` e no `.env.prod`).
+- **2026-12-01:** frete pelo Melhor Envio (branch `frete`): produto com peso e medidas (migração V3, campos no painel), `POST /frete` com as peças, `frete_tipo` do pedido virou texto livre (serviço) com `frete_transportadora`. Também: `apk upgrade` no Dockerfile, porque o Trivy barrou o deploy por uma CVE do OpenSSL na imagem base.
 - **2026-12-01:** e-mail de boas-vindas no cadastro do cliente.
 - **2026-12-01:** e-mails pelo Resend no ar (PR #12): recuperação de senha (token com hash no banco, migração V2) e avisos do pedido por evento depois da gravação. Chave no segredo `pack-resend-chave` (etapa `emails` do `setup.sh`). O alerta `java/sensitive-log` do CodeQL no `EnvioNoLog` foi dispensado com justificativa (ver `SEGURANCA.md`). Também consertado o `npm run dev`, que a CSP tinha quebrado.
 - **2026-11-30:** CSP completa no site, com _nonce_ por resposta, e o `SEGURANCA.md` na raiz (branch `csp`).

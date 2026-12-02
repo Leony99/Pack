@@ -10,7 +10,7 @@ import {
   type Order,
   type ShippingOption,
 } from "@/data";
-import { calculateTotals } from "@/lib/checkout";
+import { calculateTotals, money } from "@/lib/checkout";
 import { cupomNaApi, finalizarPedidoNaApi, freteDaApi } from "./compra-api";
 import { pedidoDoClienteNaApi } from "./conta-api";
 import { USA_API } from "./modo";
@@ -28,13 +28,22 @@ export async function validateCoupon(code: string): Promise<Coupon | null> {
   return state.coupons.find((c) => c.code === codigo && vigente(c)) ?? null;
 }
 
-/** Opções de frete para o CEP; acima do valor de frete grátis, só as opções pagas cobram. */
-export async function quoteShipping(cep: string, subtotal: number): Promise<ShippingOption[]> {
-  // PACK API: GET /api/v1/frete?cep=&subtotal= (tabela da API: PAC e SEDEX, PAC grátis a partir de
-  // R$ 200). O pedido usa o mesmo cálculo, refeito pela API.
+/** Uma peça para a cotação: o produto, a variante (quando houver), a quantidade e o preço (só na simulação). */
+export type PecaDoFrete = { productId: string; variantId?: string; qty: number; price: number };
+
+/**
+ * Opções de frete para o CEP e as peças; a mais barata sai grátis quando os produtos somam pelo menos
+ * o valor de frete grátis.
+ */
+export async function quoteShipping(cep: string, pecas: PecaDoFrete[]): Promise<ShippingOption[]> {
+  // PACK API: POST /api/v1/frete { cep, itens: [{ produtoId, varianteId, quantidade }] }. O preço sai do
+  // Melhor Envio, pelo peso e pelas medidas de cada produto (sem token, da tabela por região). O pedido
+  // refaz a mesma conta com o carrinho guardado na API.
   if (!/^\d{8}$/.test(cep)) throw new Error("CEP inválido");
-  if (USA_API) return freteDaApi({ data: { cep, subtotal } });
+  if (!pecas.length) throw new Error("Adicione uma peça para calcular o frete.");
+  if (USA_API) return freteDaApi({ data: { cep, pecas } });
   await simularLatencia(400);
+  const subtotal = pecas.reduce((soma, p) => soma + p.price * p.qty, 0);
   const gratis = subtotal >= freeShippingFrom;
   return shippingOptions.map((o) =>
     gratis && !paidOnlyOptions.includes(o.label) ? { ...o, price: 0 } : o,
@@ -60,12 +69,21 @@ export {
 
 /* -------------------------------------------------------------------- pedido */
 
+/**
+ * Começo da mensagem de quando o frete refeito no pedido não é o que o cliente viu (a API manda
+ * "O frete mudou para R$ 39,90. Confira e conclua de novo"): o checkout calcula o frete de novo.
+ */
+export const FRETE_MUDOU = "O frete mudou para";
+
 export type OrderPayload = {
   items: CartLine[];
   couponCode?: string;
+  /** O id da opção de entrega escolhida (ShippingOption.id). */
   shipping: string;
+  /** O preço da entrega que o cliente viu: se o refeito for outro, o pedido é recusado com o preço novo. */
+  shippingPrice: number;
   address: CheckoutAddress;
-  /** Com a API: o endereço salvo escolhido (sem ele, o endereço digitado é salvo na conta). */
+  /** Com a API: o endereço salvo da conta (o checkout salva antes o endereço digitado). */
   addressId?: string;
   payment: "pix" | "card";
 };
@@ -80,15 +98,16 @@ export async function createOrder(
   // aprovação é simulada pela própria API).
   if (!payload.items.length) throw new Error("Seu carrinho está vazio.");
   if (USA_API) {
-    if (payload.shipping !== "PAC" && payload.shipping !== "SEDEX")
+    if (!/^[A-Za-z0-9_-]{1,20}$/.test(payload.shipping))
       throw new Error("Selecione uma opção de entrega.");
+    if (!payload.addressId) throw new Error("Escolha o endereço de entrega.");
     return finalizarPedidoNaApi({
       data: {
         frete: payload.shipping,
+        freteValor: payload.shippingPrice,
         pagamento: payload.payment,
         cupom: payload.couponCode,
         addressId: payload.addressId,
-        endereco: payload.address,
       },
     });
   }
@@ -111,10 +130,13 @@ export async function createOrder(
   }
 
   const subtotal = items.reduce((sum, item) => sum + item.price * item.qty, 0);
-  const shipping = (await quoteShipping(payload.address.cep, subtotal)).find(
-    (option) => option.label === payload.shipping,
+  const pecas = items.map((i) => ({ productId: i.id, qty: i.qty, price: i.price }));
+  const shipping = (await quoteShipping(payload.address.cep, pecas)).find(
+    (option) => option.id === payload.shipping,
   );
   if (!shipping) throw new Error("Selecione uma opção de entrega.");
+  if (shipping.price !== payload.shippingPrice)
+    throw new Error(`${FRETE_MUDOU} ${money(shipping.price)}. Confira e conclua de novo`);
   const coupon = payload.couponCode ? await validateCoupon(payload.couponCode) : null;
   if (payload.couponCode && !coupon) throw new Error("Cupom inválido.");
 

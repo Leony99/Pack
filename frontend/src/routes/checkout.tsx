@@ -1,6 +1,6 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { queryOptions, useQuery, useSuspenseQuery } from "@tanstack/react-query";
+import { queryOptions, useQuery, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { ArrowRight, LockKeyhole } from "lucide-react";
 import { CartLines } from "@/components/cart/CartLines";
 import { CouponField } from "@/components/cart/CouponField";
@@ -11,7 +11,15 @@ import { PaymentSection } from "@/components/checkout/PaymentSection";
 import { PageLayout } from "@/components/layout/PageLayout";
 import { NotFoundPage, RouteError } from "@/components/layout/RouteBoundary";
 import { Button } from "@/components/ui/button";
-import { createOrder, getAddresses, getPaymentMethods, quoteShipping, USA_API } from "@/lib/api";
+import {
+  createOrder,
+  FRETE_MUDOU,
+  getAddresses,
+  getPaymentMethods,
+  quoteShipping,
+  saveAddress,
+  USA_API,
+} from "@/lib/api";
 import { useCart } from "@/lib/cart";
 import { pageHead } from "@/lib/metadata";
 import { useSession } from "@/lib/session";
@@ -29,7 +37,7 @@ export const Route = createFileRoute("/checkout")({
 
 /**
  * Checkout em três etapas (endereço, entrega e pagamento) com o resumo do pedido ao lado.
- * O frete calculado vale para o CEP e o subtotal daquele momento: se um dos dois mudar, as opções
+ * O frete calculado vale para o CEP e as peças daquele momento: se um dos dois mudar, as opções
  * somem e é preciso calcular de novo. Concluir cria o pedido e leva à confirmação.
  * Com a API, o checkout pede login (o carrinho e o pedido são do cliente), usa o endereço salvo
  * escolhido (ou salva o digitado) e o pagamento é aprovado na hora, simulado pela própria API.
@@ -43,6 +51,7 @@ function Checkout() {
   });
   const { data: methods } = useSuspenseQuery(paymentQuery);
   const navigate = useNavigate();
+  const queryClient = useQueryClient();
   const { cart, cartCount, cartTotal, coupon, clearCart } = useCart();
   const [address, setAddress] = useState<CheckoutAddress>({
     name: customer?.name ?? "",
@@ -74,18 +83,25 @@ function Checkout() {
     }
   }, [savedAddresses.data]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  // o frete calculado só vale para este CEP e este subtotal
-  const currentKey = `${address.cep}:${cartTotal}`;
+  // o frete calculado só vale para este CEP e estas peças (o peso muda o preço)
+  const pecas = cart.map((i) => ({
+    productId: i.id,
+    variantId: i.variantId,
+    qty: i.qty,
+    price: i.price,
+  }));
+  const currentKey = `${address.cep}:${pecas.map((p) => `${p.productId}/${p.variantId ?? ""}x${p.qty}`).join(",")}:${cartTotal}`;
   const freshDelivery = quoteKey === currentKey ? delivery : [];
-  const shipping = freshDelivery.find((o) => o.label === selected);
+  const shipping = freshDelivery.find((o) => o.id === selected);
 
-  async function quote() {
+  // manterEscolha: depois de "O frete mudou", as opções vêm com o preço novo e a escolha continua
+  async function quote(manterEscolha = false) {
     setQuoting(true);
     setError("");
     const key = currentKey;
     try {
-      setDelivery(await quoteShipping(address.cep, cartTotal));
-      setSelected("");
+      setDelivery(await quoteShipping(address.cep, pecas));
+      if (!manterEscolha) setSelected("");
       setQuoteKey(key);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Não foi possível calcular.");
@@ -103,12 +119,23 @@ function Checkout() {
     setBusy(true);
     setError("");
     try {
+      // com a API, o endereço digitado é salvo na conta antes do pedido, numa chamada própria: se o
+      // pedido for recusado (frete que mudou, estoque), ele já aparece como salvo e escolhido, e a
+      // próxima tentativa usa o mesmo endereço, sem salvar de novo
+      let enderecoId = addressId;
+      if (USA_API && !enderecoId) {
+        const salvo = await saveAddress({ ...address, id: "", label: "", primary: false });
+        enderecoId = salvo.id;
+        setAddressId(salvo.id);
+        await queryClient.invalidateQueries({ queryKey: ["account", "addresses"] });
+      }
       const result = await createOrder({
         items: cart.map((i) => ({ productId: i.id, size: i.size, qty: i.qty })),
         couponCode: coupon?.code,
         address,
-        addressId,
-        shipping: shipping.label,
+        addressId: enderecoId,
+        shipping: shipping.id,
+        shippingPrice: shipping.price,
         payment,
       });
       // com a API real, o pagamento acontece na página do provedor
@@ -119,7 +146,10 @@ function Checkout() {
       await navigate({ to: "/pedido/$id", params: { id: result.orderId } });
       await clearCart();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Não foi possível concluir o pedido.");
+      const mensagem = err instanceof Error ? err.message : "Não foi possível concluir o pedido.";
+      // o frete mudou desde o cálculo: mostra as opções com o preço novo, para o cliente conferir
+      if (mensagem.startsWith(FRETE_MUDOU)) await quote(true);
+      setError(mensagem);
     } finally {
       setBusy(false);
     }
@@ -179,7 +209,7 @@ function Checkout() {
             options={freshDelivery}
             selected={selected}
             onSelect={setSelected}
-            onQuote={quote}
+            onQuote={() => quote()}
             quoting={quoting}
           />
           <PaymentSection methods={methods} value={payment} onChange={setPayment} />

@@ -38,6 +38,11 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
         "app.admin.email=" + IntegrationTest.ADMIN_EMAIL,
         "app.admin.senha=" + IntegrationTest.ADMIN_SENHA,
         "spring.datasource.password=definida-pelo-testcontainers",
+        // sem serviços de fora, mesmo que o .env do computador tenha as chaves: o frete sai da tabela por região
+        // e os e-mails ficam no log (os testes de e-mail têm o próprio envio de mentira)
+        "app.frete.melhor-envio.token=",
+        "app.email.resend-chave=",
+        "app.frete.dias-separacao=2",
         "spring.jpa.show-sql=false",
         // conta as consultas ao banco (o CatalogoTest confere que uma página não faz uma consulta por produto)
         "spring.jpa.properties.hibernate.generate_statistics=true",
@@ -204,7 +209,7 @@ public abstract class IntegrationTest {
 
     // Produto já ativo (na loja): todo produto nasce inativo, e quase todo teste precisa dele à venda
     protected String novoProduto(Number preco) {
-        return ativar(post("/products", corpo("nome", "Produto " + unico(), "preco", preco, "tagIds", tagsObrigatorias()),
+        return ativar(post("/products", corpo("nome", "Produto " + unico(), "preco", preco, "tagIds", tagsObrigatorias(), "pesoGramas", 300, "alturaCm", 4, "larguraCm", 25, "comprimentoCm", 30),
                 admin()).esperar(201).str("$.id"));
     }
 
@@ -245,7 +250,7 @@ public abstract class IntegrationTest {
     }
 
     protected Resposta checkout(Cliente c, String enderecoId) {
-        return post("/customers/" + c.id() + "/orders", corpo("frete", "PAC", "addressId", enderecoId), c.token());
+        return post("/customers/" + c.id() + "/orders", corpo("frete", "1", "addressId", enderecoId), c.token());
     }
 
     // Pedido pronto: cliente novo compra `quantidade` da variante

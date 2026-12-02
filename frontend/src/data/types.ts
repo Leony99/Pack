@@ -70,7 +70,12 @@ export type Coupon = {
 
 /** SHIPMENT / cotação de frete */
 export type ShippingOption = {
+  /** O id do serviço (no Melhor Envio: 1 = PAC, 2 = SEDEX...): o checkout manda só ele, nunca o preço. */
+  id: string;
+  /** O nome do serviço (PAC, SEDEX, .Package...). */
   label: string;
+  /** A transportadora (Correios, Jadlog...). */
+  carrier?: string;
   days: string;
   price: number;
 };

@@ -3,8 +3,11 @@ import { quoteShipping } from "@/lib/api";
 import { money } from "@/lib/checkout";
 import type { ShippingOption } from "@/data/types";
 
-/** Calculadora de frete da página do produto: o CEP é digitado com máscara e enviado só com os números. */
-export function ShippingCalc({ price }: { price: number }) {
+/**
+ * Calculadora de frete da página do produto: uma peça do produto para o CEP digitado (com máscara e
+ * enviado só com os números). O preço vem do peso e das medidas da embalagem do produto.
+ */
+export function ShippingCalc({ productId, price }: { productId: string; price: number }) {
   const [cep, setCep] = useState("");
   const [loading, setLoading] = useState(false);
   const [options, setOptions] = useState<ShippingOption[] | null>(null);
@@ -23,7 +26,7 @@ export function ShippingCalc({ price }: { price: number }) {
     }
     setLoading(true);
     try {
-      setOptions(await quoteShipping(cep, price));
+      setOptions(await quoteShipping(cep, [{ productId, qty: 1, price }]));
     } catch (err) {
       setOptions(null);
       setError(err instanceof Error ? err.message : "Não foi possível calcular o frete.");
@@ -67,9 +70,12 @@ export function ShippingCalc({ price }: { price: number }) {
       {options && (
         <ul className="mt-4 divide-y divide-border border border-border">
           {options.map((o) => (
-            <li key={o.label} className="flex items-center justify-between px-4 py-3 text-sm">
+            <li key={o.id} className="flex items-center justify-between px-4 py-3 text-sm">
               <div>
-                <p className="font-medium">{o.label}</p>
+                <p className="font-medium">
+                  {o.carrier && <span className="text-muted-foreground">{o.carrier} · </span>}
+                  {o.label}
+                </p>
                 <p className="text-xs text-muted-foreground">{o.days}</p>
               </div>
               <p className="font-medium">{o.price === 0 ? "GRÁTIS" : money(o.price)}</p>
