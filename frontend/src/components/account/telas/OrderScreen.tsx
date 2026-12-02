@@ -1,6 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { FormField } from "@/components/common/FormField";
 import { OrderDetail } from "@/components/order/OrderDetail";
+import { PagarPedido } from "@/components/order/PagarPedido";
 import { Button } from "@/components/ui/button";
 import { cancelMyOrder, requestReturn, USA_API } from "@/lib/api";
 import { CANCELAVEL } from "@/lib/dominio";
@@ -8,8 +9,9 @@ import type { Order } from "@/data/types";
 import type { AccountScreenProps } from "../tipos";
 
 /**
- * Acompanhar um pedido: detalhe, cancelamento (antes do envio) e pedido de troca. Com a API, a troca é
- * pelo atendimento (não há formulário) e o cancelamento vale até o pedido entrar em separação.
+ * Acompanhar um pedido: detalhe, pagamento (aguardando pagamento, com a API), cancelamento (antes do
+ * envio) e pedido de troca. Com a API, a troca é pelo atendimento (não há formulário) e o cancelamento vale
+ * até o pedido entrar em separação.
  */
 export function OrderScreen({
   data,
@@ -27,6 +29,14 @@ export function OrderScreen({
   return (
     <>
       <OrderDetail order={order} />
+      {USA_API && order.awaitingPayment && (
+        <div className="mt-8">
+          <PagarPedido
+            order={order}
+            onPago={() => void run(async () => {}, "Pagamento aprovado.")}
+          />
+        </div>
+      )}
       <div className="mt-8 flex flex-wrap gap-3">
         {CANCELAVEL.includes(order.status) && (
           <Button
