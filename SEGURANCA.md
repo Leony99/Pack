@@ -66,6 +66,12 @@ Tudo o que o Pack faz para se proteger, camada por camada: o ataque, a defesa e 
 | **Bloquear a exclusão de uma peça** | Um cliente deixar a variante no carrinho para ninguém conseguir apagá-la | Apagar a variante a tira dos carrinhos; só uma já vendida dá 409 (aí o caminho é desativar) | variantes |
 | **Preço adulterado** | Mudar o preço ou o total no navegador | A API calcula preço, frete e total; o pagamento precisa ter o valor exato do pedido; o pedido guarda o preço do momento | checkout, pagamento |
 | **Frete adulterado ou cota do Melhor Envio gasta** | Mandar um frete mais barato no checkout, ou chamar a cotação pública em massa | O checkout manda o id da opção (e o preço visto, só para conferir), e a API refaz a cotação com o carrinho dela; preço e embalagem vêm do banco; frete diferente do visto recusa o pedido; até 30 peças por cotação; cotações iguais guardadas por 10 min; limite por IP | `order/frete/`, checkout |
+| **Aviso de pagamento falso** | Chamar a rota do webhook dizendo "o pedido X foi pago" | A assinatura do aviso (HMAC-SHA256 com a chave secreta do webhook) é conferida em tempo constante; sem a chave configurada, todo aviso é recusado. E a API não confia no aviso: consulta o pagamento no Mercado Pago com o próprio token e só então muda o pedido | `AssinaturaDoMercadoPago`, `AvisoDoMercadoPagoController`, `PaymentService.sincronizar` |
+| **Pagar menos ou em outra moeda** | Pagar um valor menor no Mercado Pago e ter o pedido marcado como pago | O pagamento aprovado precisa ter o valor exato do pedido, em BRL; senão, o pedido não muda e o erro vai para o log | `PaymentService.sincronizar` |
+| **Aprovar sem pagar** | Um funcionário (ou um token roubado de funcionário) aprovar no painel um pagamento que não entrou | Com o Mercado Pago, o PATCH do pagamento só vale para os recebidos por fora (`OUTRO`); os outros mudam só pelo Mercado Pago | `PaymentService.updateStatus` |
+| **Redirecionamento para golpe** | Fazer o site mandar o cliente para uma página falsa de pagamento | O site só segue para endereços `https` do domínio do Mercado Pago | `frontend/src/lib/api/pagina-de-pagamento.ts` |
+| **Segurar o estoque sem pagar** | Fazer pedidos e não pagar, para esgotar as peças | O pedido não pago em 30 min (mais 10 de folga) é cancelado, e as peças voltam; antes, a API confere no Mercado Pago se foi pago | `PrazoDePagamento` |
+| **Estorno duplicado** | Cancelar duas vezes para receber o dinheiro duas vezes | O estorno vai com uma chave de idempotência por pagamento; o pedido cancelado não volta | `MercadoPago.estornar`, `OrderStatus` |
 | **Pular etapas do pedido** | Marcar como pago ou enviado sem pagar, ou voltar um pagamento aprovado para pendente | O status só avança na ordem; o PATCH do pedido só aceita CANCELADO (pago vem do pagamento aprovado, enviado vem do envio); RECUSADO e ESTORNADO são finais; envio só depois do pagamento | `order/` |
 | **Vazamento de detalhes internos** | Ler a pilha do erro para mapear o sistema | Erros 4xx num formato fixo; 5xx viram mensagem genérica, no site e na API | `GlobalExceptionHandler`, `frontend/src/lib/api/` |
 | **Ataque à cadeia de suprimentos** | Trocar o código de uma ação do GitHub ou de uma biblioteca | Ações fixadas pelo SHA; Trivy reprova CVE crítica ou alta com correção; versões fixas | `.github/` |
@@ -161,14 +167,14 @@ Detalhes em [README.md#segurança](README.md#segurança).
 ## API: regras de negócio que não podem ser burladas
 
 - **Preço e total:** calculados pela API. O pedido guarda o preço, o endereço e o SKU do momento da compra.
-- **Pagamento:** precisa ter o valor exato do pedido e segue PENDENTE → APROVADO → ESTORNADO (ou → RECUSADO), sem voltar atrás.
+- **Pagamento:** precisa ter o valor exato do pedido e segue PENDENTE → APROVADO → ESTORNADO (ou → RECUSADO), sem voltar atrás. Com o Mercado Pago, quem diz que foi aprovado é ele, consultado pela API; um pagamento que chega com o pedido já cancelado é devolvido.
 - **Status do pedido:** só avança na ordem. Pago só por pagamento aprovado; envio só depois do pagamento.
 - **Estoque:**
   - só muda por movimento registrado (entrada, saída ou ajuste);
   - travado no banco (`FOR UPDATE`) durante o checkout;
   - testado com compras simultâneas.
 - **Carrinho:** travado enquanto muda ou vira pedido. No máximo 99 unidades por item: sem o teto, uma soma enorme virava número negativo.
-- **Cancelamento:** devolve o estoque e estorna o pagamento.
+- **Cancelamento:** devolve o estoque e estorna o pagamento. Pago pelo Mercado Pago, o dinheiro é devolvido por ele antes de tudo: se o estorno falhar, o pedido não é cancelado.
 
 ## Dados guardados
 
@@ -178,6 +184,7 @@ Detalhes em [README.md#segurança](README.md#segurança).
   - o log do envio tem só o assunto, sem o endereço do cliente;
   - sem a chave, na produção, nada é enviado e o log mostra só o assunto: o link de nova senha nunca vai para os logs do Google Cloud. Só no desenvolvimento o e-mail inteiro aparece no log, para dar para testar.
     - O CodeQL aponta essa linha (`java/sensitive-log`, em `EnvioNoLog`). O alerta foi dispensado com justificativa: ela só roda fora do perfil `prod`, e o `EnvioNoLogTest` garante que, sem o conteúdo, nada vai para o log.
+- **Pagamento:** os dados do cartão nunca passam pela Pack: o cliente paga na página do Mercado Pago. O token e a chave do webhook ficam no Secret Manager (`pack-mercado-pago-token` e `pack-mercado-pago-webhook`, etapa `pagamento` do `setup.sh`); o token só sai da API para o Mercado Pago. A API manda ao Mercado Pago o e-mail do cliente e o total do pedido; guarda só o id do pagamento lá (`gateway_id`).
 - **Frete:** o token do Melhor Envio fica no Secret Manager (`pack-melhor-envio-token`, etapa `frete` do `setup.sh`) e só sai da API para o Melhor Envio. O log da cotação não guarda o CEP inteiro.
 - **Segredos de produção** (senha do banco, chave do JWT, senha do admin, chave do BFF): no **Secret Manager** do Google Cloud, entregues à API como variáveis de ambiente.
   - Na Cloudflare, o segredo fica no Worker.
@@ -237,13 +244,17 @@ O que **não** está coberto hoje, de propósito ou por custo:
 - **E-mails sem domínio próprio:** o remetente de testes do Resend só entrega para o e-mail da conta do Resend. Antes de vender, é preciso um domínio verificado (com SPF e DKIM, que o Resend configura), senão os clientes não recebem.
 - **Token de nova senha na URL:** fica no histórico do navegador de quem abriu o link. Ele vale 30 minutos e uma vez só, o que limita o risco.
 - **Estilos com `'unsafe-inline'` na CSP:** necessário para o React e o GSAP. Estilo não executa código.
-- **Pagamento simulado:** com um gateway real, o webhook de pagamento precisará conferir a assinatura do gateway.
+- **Pagamento sem o Mercado Pago:** enquanto a produção não tiver o token (ou tiver o de teste), nenhum dinheiro de verdade entra. Sem o token, o pagamento sai aprovado na hora (simulado).
+- **Aviso do Mercado Pago repetido de propósito:** a assinatura não tem prazo de validade, então um aviso capturado pode ser reenviado. Não muda nada: a API consulta a situação real no Mercado Pago, e o mesmo aviso de novo não altera o pedido.
+- **Estorno feito e banco que falha:** se o Mercado Pago devolver o dinheiro e o banco falhar logo depois, o pedido continua como estava (com o dinheiro devolvido). A chave de idempotência impede um segundo estorno quando alguém cancelar de novo.
+- **Pagamento que chega depois do prazo:** se o aviso e a conferência falharem, o pedido pode ser cancelado com um pagamento aprovado no Mercado Pago. Quando o aviso chegar, o dinheiro é devolvido; se nunca chegar, o dono vê o pagamento no painel do Mercado Pago.
 - **Frete pela tabela de reserva:** se o Melhor Envio não responder (fora do ar ou token vencido), a cotação sai da tabela por região, que pode cobrar menos ou mais que o real. O motivo fica no log da API. Essa cotação não é guardada, e o checkout recusa o pedido se o preço mudar entre o cálculo e a conclusão. Não há disjuntor: com o Melhor Envio lento, cada cálculo espera até 5 s antes de cair na tabela.
 - **Fotos públicas:** qualquer pessoa com a URL vê a foto, o que é esperado para uma loja.
 
 ## Como manter
 
 - **Rota nova:** declare a regra no `SecurityConfig`, porque o padrão é exigir login, e escreva o teste de acesso.
+- **Mudar o pagamento:** o pedido só muda pelo que a API consulta no Mercado Pago (`PaymentService.sincronizar`), nunca pelo corpo do aviso. Uma regra nova de pagamento entra no `PagamentoPeloMercadoPagoTest`.
 - **Endereço de fora novo no site** (fonte, imagem, script de terceiros): inclua-o na lista do `frontend/src/lib/csp.ts`, senão o navegador bloqueia.
 - **Nada de `onclick="..."` nem `<script>` escrito à mão no HTML:** a CSP bloqueia.
 - **Segredo novo:** vai para o Secret Manager (API) ou para `wrangler secret put` (site). Nunca para o código, o `wrangler.jsonc` ou o git.

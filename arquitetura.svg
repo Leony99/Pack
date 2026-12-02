@@ -3,7 +3,6 @@
 <rect width="1560" height="1370" fill="#0d1117"/>
 <text x="30.0" y="44.0" font-family="JetBrains Mono, Fira Code, Consolas, monospace" font-size="22" font-weight="700" fill="#e6edf3" text-anchor="start" xml:space="preserve">PACK · ARQUITETURA</text>
 <text x="30.0" y="68.0" font-family="JetBrains Mono, Fira Code, Consolas, monospace" font-size="12" font-weight="400" fill="#8b949e" text-anchor="start" xml:space="preserve">O que é da Pack, onde roda, os serviços que ela usa e como uma mudança chega à produção.</text>
-<text x="1530.0" y="44.0" font-family="JetBrains Mono, Fira Code, Consolas, monospace" font-size="10" font-weight="400" fill="#8b949e" text-anchor="end" xml:space="preserve">gerado por docs/geradores/gen_arquitetura.py</text>
 <path d="M30 98 L62 98" stroke="#58a6ff" stroke-width="1.8" marker-end="url(#m-uso)"/>
 <text x="72.0" y="102.0" font-family="JetBrains Mono, Fira Code, Consolas, monospace" font-size="11" font-weight="400" fill="#c9d1d9" text-anchor="start" xml:space="preserve">uso da loja</text>
 <path d="M176.6 98 L208.6 98" stroke="#3bca6d" stroke-width="1.8" marker-end="url(#m-dados)"/>
@@ -14,8 +13,6 @@
 <text x="551.4" y="102.0" font-family="JetBrains Mono, Fira Code, Consolas, monospace" font-size="11" font-weight="400" fill="#c9d1d9" text-anchor="start" xml:space="preserve">custo e manutenção</text>
 <path d="M702.2 98 L734.2 98" stroke="#d2a8ff" stroke-width="1.8" marker-end="url(#m-deploy)"/>
 <text x="744.2" y="102.0" font-family="JetBrains Mono, Fira Code, Consolas, monospace" font-size="11" font-weight="400" fill="#c9d1d9" text-anchor="start" xml:space="preserve">código e deploy</text>
-<path d="M875.2 98 L907.2 98" stroke="#f47067" stroke-width="1.8" stroke-dasharray="2 5" marker-end="url(#m-futuro)"/>
-<text x="917.2" y="102.0" font-family="JetBrains Mono, Fira Code, Consolas, monospace" font-size="11" font-weight="400" fill="#c9d1d9" text-anchor="start" xml:space="preserve">planejado</text>
 <rect x="30" y="380" width="220" height="950" rx="14" fill="#e6edf3" fill-opacity="0.035" stroke="#e6edf3" stroke-opacity="0.5" stroke-dasharray="7 5"/>
 <text x="46.0" y="403.0" font-family="JetBrains Mono, Fira Code, Consolas, monospace" font-size="13" font-weight="700" fill="#e6edf3" text-anchor="start" xml:space="preserve">PESSOAS</text>
 <rect x="300" y="130" width="1230" height="170" rx="14" fill="#3bca6d" fill-opacity="0.035" stroke="#3bca6d" stroke-opacity="0.5" stroke-dasharray="7 5"/>
@@ -49,7 +46,7 @@
 <path d="M735.0 432.0 C735.0 356.5 600.0 356.5 600.0 281.0" fill="none" stroke="#3bca6d" stroke-width="1.7" marker-end="url(#m-dados)"/>
 <path d="M785.0 432.0 L785.0 281.0" fill="none" stroke="#3bca6d" stroke-width="1.7" marker-end="url(#m-dados)"/>
 <path d="M835.0 432.0 C835.0 356.5 950.0 356.5 950.0 281.0" fill="none" stroke="#3bca6d" stroke-width="1.7" marker-end="url(#m-dados)"/>
-<path d="M1080 278 C1080 430 1000 495 883.0 495" fill="none" stroke="#f47067" stroke-width="1.7" stroke-dasharray="2 5" marker-end="url(#m-futuro)"/>
+<path d="M1080 278 C1080 430 1000 495 883.0 495" fill="none" stroke="#3bca6d" stroke-width="1.7" marker-start="url(#m-dados)" marker-end="url(#m-dados)"/>
 <path d="M805.0 847.0 C805.0 874.5 952.0 874.5 952.0 902.0" fill="none" stroke="#3bca6d" stroke-width="1.7" marker-end="url(#m-dados)"/>
 <path d="M642.0 905.0 C642.0 877.5 735.0 877.5 735.0 850.0" fill="none" stroke="#3bca6d" stroke-width="1.7" marker-end="url(#m-dados)"/>
 <path d="M425.0 558.0 L425.0 734.0" fill="none" stroke="#8b949e" stroke-width="1.4" stroke-dasharray="3 4" marker-end="url(#m-roda)"/>
@@ -110,11 +107,11 @@
 <g transform="translate(934.0,182.0) scale(1.3333)"><path d="M2.023 0v24h5.553v-8.434h2.998L15.326 24h6.65l-5.372-9.258a7.652 7.652 0 0 0 3.316-3.016c.709-1.21 1.062-2.57 1.062-4.08 0-1.462-.353-2.767-1.062-3.91-.709-1.165-1.692-2.079-2.95-2.742C15.737.331 14.355 0 12.823 0Zm5.553 4.87h4.219c.731 0 1.349.125 1.851.376.526.252.925.618 1.2 1.098.274.457.412.994.412 1.611S15.132 9.12 14.88 9.6c-.229.48-.572.856-1.03 1.13-.434.252-.948.38-1.542.38H7.576Z" fill="#e6edf3"/></g>
 <text x="950.0" y="236.0" font-family="JetBrains Mono, Fira Code, Consolas, monospace" font-size="12" font-weight="700" fill="#e6edf3" text-anchor="middle" xml:space="preserve">Resend</text>
 <text x="950.0" y="253.0" font-family="JetBrains Mono, Fira Code, Consolas, monospace" font-size="10.5" font-weight="400" fill="#8b949e" text-anchor="middle" xml:space="preserve">e-mails da loja</text>
-<rect x="1040.0" y="168" width="140" height="110" rx="10" fill="#161b22" stroke="#f47067" stroke-dasharray="5 4"/>
-<g transform="translate(1094.0,182.0) scale(1.3333)" fill="none" stroke="#f47067" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20M6 15h4"/></g>
-<text x="1110.0" y="236.0" font-family="JetBrains Mono, Fira Code, Consolas, monospace" font-size="12" font-weight="700" fill="#e6edf3" text-anchor="middle" xml:space="preserve">Pagamento</text>
-<text x="1110.0" y="253.0" font-family="JetBrains Mono, Fira Code, Consolas, monospace" font-size="10.5" font-weight="400" fill="#8b949e" text-anchor="middle" xml:space="preserve">gateway + webhook</text>
-<text x="1110.0" y="267.0" font-family="JetBrains Mono, Fira Code, Consolas, monospace" font-size="10.5" font-weight="400" fill="#8b949e" text-anchor="middle" xml:space="preserve">planejado</text>
+<rect x="1040.0" y="168" width="140" height="110" rx="10" fill="#161b22" stroke="#30363d"/>
+<g transform="translate(1094.0,182.0) scale(1.3333)" fill="none" stroke="#3bca6d" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20M6 15h4"/></g>
+<text x="1110.0" y="236.0" font-family="JetBrains Mono, Fira Code, Consolas, monospace" font-size="12" font-weight="700" fill="#e6edf3" text-anchor="middle" xml:space="preserve">Mercado Pago</text>
+<text x="1110.0" y="253.0" font-family="JetBrains Mono, Fira Code, Consolas, monospace" font-size="10.5" font-weight="400" fill="#8b949e" text-anchor="middle" xml:space="preserve">Pix e cartão</text>
+<text x="1110.0" y="267.0" font-family="JetBrains Mono, Fira Code, Consolas, monospace" font-size="10.5" font-weight="400" fill="#8b949e" text-anchor="middle" xml:space="preserve">teste, por ora</text>
 <rect x="350.0" y="737" width="150" height="110" rx="10" fill="#161b22" stroke="#30363d"/>
 <g transform="translate(409.0,751.0) scale(1.3333)"><path d="m8.213.063 8.879 12.136-8.67 11.739h2.476l8.665-11.735-8.89-12.14Zm4.728 0 9.02 11.992-9.018 11.883h2.496L24 12.656v-1.199L15.434.063ZM7.178 2.02.01 11.398l-.01 1.2 7.203 9.644 1.238-1.676-6.396-8.556 6.361-8.313Z" fill="#F38020"/></g>
 <text x="425.0" y="805.0" font-family="JetBrains Mono, Fira Code, Consolas, monospace" font-size="12" font-weight="700" fill="#e6edf3" text-anchor="middle" xml:space="preserve">Workers</text>
@@ -193,8 +190,8 @@
 <text x="785.0" y="333.5" font-family="JetBrains Mono, Fira Code, Consolas, monospace" font-size="10.5" font-weight="400" fill="#8b949e" text-anchor="middle" xml:space="preserve">cotação</text>
 <rect x="871.0" y="331.0" width="54.1" height="18.0" rx="4" fill="#0d1117"/>
 <text x="898.0" y="343.5" font-family="JetBrains Mono, Fira Code, Consolas, monospace" font-size="10.5" font-weight="400" fill="#8b949e" text-anchor="middle" xml:space="preserve">e-mails</text>
-<rect x="1092.0" y="321.0" width="54.1" height="18.0" rx="4" fill="#0d1117"/>
-<text x="1119.0" y="333.5" font-family="JetBrains Mono, Fira Code, Consolas, monospace" font-size="10.5" font-weight="400" fill="#8b949e" text-anchor="middle" xml:space="preserve">webhook</text>
+<rect x="1083.0" y="321.0" width="72.0" height="18.0" rx="4" fill="#0d1117"/>
+<text x="1119.0" y="333.5" font-family="JetBrains Mono, Fira Code, Consolas, monospace" font-size="10.5" font-weight="400" fill="#8b949e" text-anchor="middle" xml:space="preserve">pagamentos</text>
 <rect x="859.2" y="869.0" width="41.5" height="18.0" rx="4" fill="#0d1117"/>
 <text x="880.0" y="881.5" font-family="JetBrains Mono, Fira Code, Consolas, monospace" font-size="10.5" font-weight="400" fill="#8b949e" text-anchor="middle" xml:space="preserve">fotos</text>
 <rect x="397.9" y="621.0" width="54.1" height="18.0" rx="4" fill="#0d1117"/>

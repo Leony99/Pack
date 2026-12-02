@@ -37,7 +37,10 @@ Tudo em produção, com deploy automático pelo GitHub Actions. Visão completa 
   - Produção entrou por `baseline-on-migrate`, na versão 1.
 - **Estoque só muda por movimento** (entrada, saída ou ajuste), que fica registrado no histórico. Editar a variante não mexe no estoque.
 - **Produto nasce inativo:** com pedido, ele é desativado, e não apagado.
-- **Pagamento provisório:** aprovado na hora (simulado). Será trocado por um gateway.
+- **Pagamento pelo Mercado Pago, Checkout Pro** (o cliente paga na página dele): escolhido por ter Pix nativo, funcionar com CPF e ser o mais usado no Brasil. Checkout Pro, e não o formulário dentro do site, por ser menos código e não passar dado de cartão pelo site; a API é a mesma, dá para trocar depois.
+  - O aviso (webhook) só diz "mudou": a API consulta o pagamento no Mercado Pago e decide em `PaymentService.sincronizar` (valor, moeda, repetição, pedido já cancelado → estorno).
+  - Prazo de 30 min para pagar (+10 de folga) e cancelamento automático (`PrazoDePagamento`), rodando no começo das chamadas `/api/v1/**`, sem tarefa agendada: uma tarefa acordaria o Neon. O cliente escolhe Pix ou cartão no checkout, e a página do Mercado Pago mostra só aquele (boleto não, porque leva dias).
+  - Sem `MERCADO_PAGO_TOKEN`, continua a aprovação simulada (a loja de demonstração).
 - **Frete pelo Melhor Envio, só a cotação:** o preço vem do peso e das medidas da embalagem do produto (uma embalagem por produto, não por variante: entre PP e GG quase não muda). A etiqueta, por enquanto, o dono compra no site do Melhor Envio e cola o rastreio no painel.
   - O checkout manda o id do serviço (1 = PAC, 2 = SEDEX...) e o preço que o cliente viu (`freteValor`). A API refaz a cotação e recusa o pedido se o preço mudou ("O frete mudou para..."), para ninguém pagar um frete que não viu; o site então recalcula. O `freteValor` só confere, nunca define o preço.
   - Sem token, ou com o Melhor Envio fora do ar, o frete sai da tabela por região (`FretePorTabela`), para a loja não parar. A cotação da reserva volta marcada (`Cotacao.daReserva`) e não é guardada no cache de 10 min, para a loja voltar ao preço real logo.
@@ -76,6 +79,8 @@ Tudo em produção, com deploy automático pelo GitHub Actions. Visão completa 
   - O `router.tsx` só carrega esse pacote no servidor (import dinâmico com `import.meta.env.SSR`), e o `vite.config.ts` o tira do `optimizeDeps`. Sem isso, o `npm run dev` quebra no navegador (`AsyncLocalStorage is not a constructor`). O build de produção não usa esse pré-empacotamento.
 - **Checkout e endereço:** o endereço digitado é salvo na conta (`saveAddress`) antes do pedido, numa chamada própria, e a tela guarda o id. O `finalizarPedidoNaApi` só aceita `addressId`. Juntar os dois de novo faria o endereço duplicar quando o pedido é recusado.
 - **vitest no Windows:** rodar com o caminho em `C:\` maiúsculo. Com `c:\` (o terminal do VS Code às vezes abre assim), todos os testes falham com "Cannot read properties of undefined (reading 'config')"; não é preciso reinstalar nada.
+- **Pagamento nos testes:** o `IntegrationTest` força o token e a chave do webhook do Mercado Pago vazios (o `.env` pode ter os dois). O `PagamentoPeloMercadoPagoTest` usa um gateway de mentira e sobe outra aplicação, com outro banco: por isso o token do admin fica guardado por aplicação (`tokensDoAdmin`), e não numa variável só.
+- **Pagamento na prática:** localmente o aviso do Mercado Pago não chega (sem endereço público); a página do pedido confere o pagamento na volta (`/payment/conferir`). A equipe não aprova no painel pagamento do Mercado Pago, só os `OUTRO`.
 - **Frete nos testes:** sem token, a API usa a tabela por região (PAC id "1", SEDEX id "2"), com os 2 dias de separação no prazo. O `IntegrationTest` força o token do Melhor Envio e a chave do Resend vazios: o `spring.config.import` lê o `backend/.env`, e sem isso os testes cotariam no sandbox e mandariam e-mails de verdade. Produto criado em teste precisa de `pesoGramas`, `alturaCm`, `larguraCm` e `comprimentoCm`, e um `INSERT` direto em `products` também.
 - **Layout no celular:**
   - grids com conteúdo largo precisam de `minmax(0,1fr)`;
@@ -97,16 +102,17 @@ Tudo em produção, com deploy automático pelo GitHub Actions. Visão completa 
 
 Combinados com o dono, nesta ordem:
 
-1. **Frete:** a produção cota no sandbox do Melhor Envio (etapa `frete` feita, revisão `pack-api-00036`). Falta ajustar o peso e as medidas reais das 10 peças pelo painel (hoje estão com 300 g e 4 × 25 × 30 cm, o padrão da migração V3).
-2. **Pagamento real:** Mercado Pago, Stripe ou Pagar.me, com webhook avisando a API.
+1. **Pagamento (branch `pagamento`, sem push):** testar no sandbox do Mercado Pago com o token de teste no `backend/.env`, depois configurar a produção (token e webhook no `.env.prod`, etapa `pagamento` do `setup.sh`, webhook no painel do Mercado Pago apontando para `<API>/api/v1/pagamentos/mercado-pago`), PR e merge.
+2. **Frete:** ajustar o peso e as medidas reais das 10 peças pelo painel (hoje estão com 300 g e 4 × 25 × 30 cm, o padrão da migração V3).
 3. Mais tarde: etiqueta pelo Melhor Envio (botão no painel, rastreio automático).
 
 Depois: favicon, SEO e compartilhamento, revisão dos textos de demonstração. A lista completa está em [frontend/README.md#pendências](frontend/README.md#pendências).
 
-**Antes de abrir a loja para vender:** domínio próprio verificado no Resend (sem ele, os e-mails só chegam ao dono da conta do Resend; depois, trocar `EMAIL_REMETENTE`), repor o estoque, pagamento real e o Melhor Envio de produção (token de lá, não o do sandbox, e `MELHOR_ENVIO_URL=https://melhorenvio.com.br`).
+**Antes de abrir a loja para vender:** domínio próprio verificado no Resend (sem ele, os e-mails só chegam ao dono da conta do Resend; depois, trocar `EMAIL_REMETENTE`), repor o estoque, o token de produção do Mercado Pago (`APP_USR-...`) e o Melhor Envio de produção (token de lá, não o do sandbox, e `MELHOR_ENVIO_URL=https://melhorenvio.com.br`).
 
 ## Mudanças importantes recentes
 
+- **2026-12-02:** pagamento pelo Mercado Pago (branch `pagamento`): Checkout Pro, aviso assinado em `POST /api/v1/pagamentos/mercado-pago`, conferência na volta, estorno ao cancelar, cancelamento dos pedidos não pagos em 30 min, migração V4 (`payments.gateway_id`). Diagrama de arquitetura na raiz (`arquitetura.svg`, sem gerador).
 - **2026-12-02:** frete (branch `frete`): a cotação da reserva não é mais guardada, e o checkout manda o preço visto (`freteValor`) para a API recusar se mudou. O checkout salva o endereço digitado antes do pedido, para não duplicar na nova tentativa. Prazo com 2 dias de separação somados pela API. Testado contra o sandbox do Melhor Envio (token no `.env` e no `.env.prod`).
 - **2026-12-01:** frete pelo Melhor Envio (branch `frete`): produto com peso e medidas (migração V3, campos no painel), `POST /frete` com as peças, `frete_tipo` do pedido virou texto livre (serviço) com `frete_transportadora`. Também: `apk upgrade` no Dockerfile, porque o Trivy barrou o deploy por uma CVE do OpenSSL na imagem base.
 - **2026-12-01:** e-mail de boas-vindas no cadastro do cliente.
