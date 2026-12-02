@@ -83,7 +83,7 @@ export type OrderPayload = {
   /** O preço da entrega que o cliente viu: se o refeito for outro, o pedido é recusado com o preço novo. */
   shippingPrice: number;
   address: CheckoutAddress;
-  /** Com a API: o endereço salvo escolhido (sem ele, o endereço digitado é salvo na conta). */
+  /** Com a API: o endereço salvo da conta (o checkout salva antes o endereço digitado). */
   addressId?: string;
   payment: "pix" | "card";
 };
@@ -100,6 +100,7 @@ export async function createOrder(
   if (USA_API) {
     if (!/^[A-Za-z0-9_-]{1,20}$/.test(payload.shipping))
       throw new Error("Selecione uma opção de entrega.");
+    if (!payload.addressId) throw new Error("Escolha o endereço de entrega.");
     return finalizarPedidoNaApi({
       data: {
         frete: payload.shipping,
@@ -107,7 +108,6 @@ export async function createOrder(
         pagamento: payload.payment,
         cupom: payload.couponCode,
         addressId: payload.addressId,
-        endereco: payload.address,
       },
     });
   }

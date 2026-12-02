@@ -1,6 +1,6 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { queryOptions, useQuery, useSuspenseQuery } from "@tanstack/react-query";
+import { queryOptions, useQuery, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { ArrowRight, LockKeyhole } from "lucide-react";
 import { CartLines } from "@/components/cart/CartLines";
 import { CouponField } from "@/components/cart/CouponField";
@@ -17,6 +17,7 @@ import {
   getAddresses,
   getPaymentMethods,
   quoteShipping,
+  saveAddress,
   USA_API,
 } from "@/lib/api";
 import { useCart } from "@/lib/cart";
@@ -50,6 +51,7 @@ function Checkout() {
   });
   const { data: methods } = useSuspenseQuery(paymentQuery);
   const navigate = useNavigate();
+  const queryClient = useQueryClient();
   const { cart, cartCount, cartTotal, coupon, clearCart } = useCart();
   const [address, setAddress] = useState<CheckoutAddress>({
     name: customer?.name ?? "",
@@ -117,11 +119,21 @@ function Checkout() {
     setBusy(true);
     setError("");
     try {
+      // com a API, o endereço digitado é salvo na conta antes do pedido, numa chamada própria: se o
+      // pedido for recusado (frete que mudou, estoque), ele já aparece como salvo e escolhido, e a
+      // próxima tentativa usa o mesmo endereço, sem salvar de novo
+      let enderecoId = addressId;
+      if (USA_API && !enderecoId) {
+        const salvo = await saveAddress({ ...address, id: "", label: "", primary: false });
+        enderecoId = salvo.id;
+        setAddressId(salvo.id);
+        await queryClient.invalidateQueries({ queryKey: ["account", "addresses"] });
+      }
       const result = await createOrder({
         items: cart.map((i) => ({ productId: i.id, size: i.size, qty: i.qty })),
         couponCode: coupon?.code,
         address,
-        addressId,
+        addressId: enderecoId,
         shipping: shipping.id,
         shippingPrice: shipping.price,
         payment,

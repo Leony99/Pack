@@ -3,13 +3,7 @@
 // pela API: o que vem do navegador só diz o que o cliente escolheu.
 import { createServerFn } from "@tanstack/react-start";
 import type { ShippingOption } from "@/data/types";
-import {
-  cupomDaApi,
-  enderecoParaApi,
-  itemDoCarrinhoDaApi,
-  type EnderecoDaApi,
-  type ItemDoCarrinhoDaApi,
-} from "./adaptadores";
+import { cupomDaApi, itemDoCarrinhoDaApi, type ItemDoCarrinhoDaApi } from "./adaptadores";
 import { ErroDaApi } from "./erros";
 import { chamarApi, idDaSessao } from "./server/http";
 
@@ -176,8 +170,8 @@ export const cupomNaApi = createServerFn({ method: "GET" })
 /* -------------------------------------------------------------------- pedido */
 
 /**
- * Fecha o pedido com o carrinho da API: usa o endereço salvo (addressId) ou salva o novo, cria o
- * pedido (com o frete e o cupom) e registra o pagamento pelo total que a API calculou. Com a
+ * Fecha o pedido com o carrinho da API: usa o endereço salvo (addressId; o checkout salva antes o
+ * endereço digitado, para não duplicá-lo se o pedido for recusado), cria o pedido (com o frete e o cupom) e registra o pagamento pelo total que a API calculou. Com a
  * aprovação simulada da API, o pagamento já nasce aprovado.
  */
 export const finalizarPedidoNaApi = createServerFn({ method: "POST" })
@@ -197,53 +191,25 @@ export const finalizarPedidoNaApi = createServerFn({ method: "POST" })
     if (cupom !== undefined && (typeof cupom !== "string" || cupom.length > 30))
       throw new ErroDaApi(400, "Cupom inválido.");
     const addressId = c["addressId"];
-    const endereco = campos(c["endereco"]);
-    const texto = (v: unknown, max: number, obrigatorio = true) => {
-      if (typeof v !== "string" || v.length > max || (obrigatorio && !v.trim()))
-        throw new ErroDaApi(400, "Confira o endereço.");
-      return v;
-    };
+    if (typeof addressId !== "string" || !UUID.test(addressId))
+      throw new ErroDaApi(400, "Escolha o endereço de entrega.");
     return {
       frete,
       freteValor: Math.round(freteValor * 100) / 100,
       pagamento,
       cupom: cupom || undefined,
-      addressId: typeof addressId === "string" && UUID.test(addressId) ? addressId : undefined,
-      endereco: {
-        id: "",
-        label: "",
-        primary: false,
-        name: "",
-        email: "",
-        cep: texto(endereco["cep"], 9),
-        street: texto(endereco["street"], 150),
-        number: texto(endereco["number"], 10),
-        complement: texto(endereco["complement"] ?? "", 100, false),
-        neighborhood: texto(endereco["neighborhood"], 100),
-        city: texto(endereco["city"], 100),
-        state: texto(endereco["state"], 2),
-      },
+      addressId,
     };
   })
   .handler(async ({ data }) => {
     const id = clienteLogado();
-    // endereço digitado no checkout: vira um endereço salvo da conta (a API pede o id)
-    const addressId =
-      data.addressId ??
-      (
-        await chamarApi<EnderecoDaApi>(`/api/v1/customers/${id}/addresses`, {
-          method: "POST",
-          sessao: "cliente",
-          body: enderecoParaApi(data.endereco),
-        })
-      ).id;
     const pedido = await chamarApi<{ id: string; total: number | string; status: string }>(
       `/api/v1/customers/${id}/orders`,
       {
         method: "POST",
         sessao: "cliente",
         body: {
-          addressId,
+          addressId: data.addressId,
           frete: data.frete,
           freteValor: data.freteValor,
           codigoCupom: data.cupom,
