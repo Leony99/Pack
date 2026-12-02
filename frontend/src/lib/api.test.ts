@@ -119,6 +119,7 @@ describe("coleções e operações simuladas", () => {
       items: [{ productId: "p1", size: "G", qty: 1 }],
       address,
       shipping: "1",
+      shippingPrice: 24.9,
       payment: "pix" as const,
     };
     await expect(api.createOrder(payload)).rejects.toThrow("Estoque insuficiente");
@@ -126,12 +127,25 @@ describe("coleções e operações simuladas", () => {
       api.createOrder({ ...payload, items: [{ productId: "p1", size: "M", qty: 6 }] }),
     ).rejects.toThrow("Estoque insuficiente");
   });
+  test("checkout recusa o frete que mudou desde o cálculo, com o preço novo", async () => {
+    await api.enterDemo("customer");
+    await expect(
+      api.createOrder({
+        items: [{ productId: "p1", size: "M", qty: 1 }],
+        address,
+        shipping: "1",
+        shippingPrice: 19.9,
+        payment: "pix",
+      }),
+    ).rejects.toThrow(/^O frete mudou para R\$\s24,90/);
+  });
   test("pedido usa desconto e frete, baixa estoque e pertence ao cliente", async () => {
     await api.enterDemo("customer");
     const { orderId } = await api.createOrder({
       items: [{ productId: "p1", size: "M", qty: 1 }],
       address,
       shipping: "1",
+      shippingPrice: 24.9,
       payment: "pix",
       couponCode: "PACK10",
     });
@@ -229,6 +243,7 @@ describe("produto desativado e exclusão (demonstração)", () => {
       items: [{ productId: "p1", size: "M", qty: 1 }],
       address,
       shipping: "1",
+      shippingPrice: 24.9,
       payment: "pix",
     });
     await api.enterDemo("staff");

@@ -11,6 +11,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.ArrayList;
@@ -30,6 +31,10 @@ import java.util.stream.Collectors;
 //
 // Cotações recentes ficam guardadas por 10 minutos (mesmo CEP e mesmas peças): o cliente que calcula no carrinho e
 // fecha o pedido em seguida paga o preço que viu, e a rota pública não vira um jeito de gastar a cota do Melhor Envio.
+// As da tabela de reserva (Melhor Envio fora do ar) não ficam guardadas, para a loja voltar ao preço real logo.
+//
+// O checkout pode mandar também o preço que o cliente viu (freteValor): se o refeito for outro (a cotação venceu e o
+// preço mudou, ou o Melhor Envio voltou depois da reserva), o pedido é recusado com o preço novo, e o cliente confere.
 @Service
 @RequiredArgsConstructor
 public class FreteService {
@@ -97,13 +102,22 @@ public class FreteService {
                 .toList();
     }
 
-    // A opção escolhida no checkout, pelo id, com o preço refeito
-    public OpcaoDeFrete opcao(String cep, List<ItemDoFrete> itens, String id) {
-        return cotarItens(cep, itens).stream()
+    // A opção escolhida no checkout, pelo id, com o preço refeito. precoVisto (opcional): o preço que o cliente viu;
+    // se o refeito for outro, recusa com o preço novo, para ninguém pagar um frete que não viu
+    public OpcaoDeFrete opcao(String cep, List<ItemDoFrete> itens, String id, BigDecimal precoVisto) {
+        OpcaoDeFrete opcao = cotarItens(cep, itens).stream()
                 .filter(o -> o.id().equals(id))
                 .findFirst()
                 .orElseThrow(() -> new BusinessException(
                         "Essa opção de entrega não está disponível para este endereço. Calcule o frete de novo"));
+        if (precoVisto != null && opcao.preco().compareTo(precoVisto) != 0) {
+            throw new BusinessException("O frete mudou para " + reais(opcao.preco()) + ". Confira e conclua de novo");
+        }
+        return opcao;
+    }
+
+    private static String reais(BigDecimal valor) {
+        return "R$ " + valor.setScale(2, RoundingMode.HALF_UP).toPlainString().replace('.', ',');
     }
 
     public static ItemDoFrete item(Product produto, BigDecimal preco, int quantidade) {
@@ -122,12 +136,14 @@ public class FreteService {
         if (guardada != null && guardada.vence().isAfter(agora)) {
             return guardada.opcoes();
         }
-        List<OpcaoDeFrete> opcoes = calculadora.calcular(cep, itens);
+        Cotacao cotacao = calculadora.calcular(cep, itens);
+        List<OpcaoDeFrete> opcoes = cotacao.opcoes();
         if (guardadas.size() >= GUARDAR_NO_MAXIMO) {
             guardadas.values().removeIf(g -> !g.vence().isAfter(agora));
             if (guardadas.size() >= GUARDAR_NO_MAXIMO) guardadas.clear();
         }
-        if (!opcoes.isEmpty()) {
+        // a da reserva não é guardada: o próximo cálculo tenta o Melhor Envio de novo
+        if (!opcoes.isEmpty() && !cotacao.daReserva()) {
             guardadas.put(chave, new Guardada(opcoes, agora.plus(GUARDAR_POR)));
         }
         return opcoes;

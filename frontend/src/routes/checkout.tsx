@@ -11,7 +11,14 @@ import { PaymentSection } from "@/components/checkout/PaymentSection";
 import { PageLayout } from "@/components/layout/PageLayout";
 import { NotFoundPage, RouteError } from "@/components/layout/RouteBoundary";
 import { Button } from "@/components/ui/button";
-import { createOrder, getAddresses, getPaymentMethods, quoteShipping, USA_API } from "@/lib/api";
+import {
+  createOrder,
+  FRETE_MUDOU,
+  getAddresses,
+  getPaymentMethods,
+  quoteShipping,
+  USA_API,
+} from "@/lib/api";
 import { useCart } from "@/lib/cart";
 import { pageHead } from "@/lib/metadata";
 import { useSession } from "@/lib/session";
@@ -85,13 +92,14 @@ function Checkout() {
   const freshDelivery = quoteKey === currentKey ? delivery : [];
   const shipping = freshDelivery.find((o) => o.id === selected);
 
-  async function quote() {
+  // manterEscolha: depois de "O frete mudou", as opções vêm com o preço novo e a escolha continua
+  async function quote(manterEscolha = false) {
     setQuoting(true);
     setError("");
     const key = currentKey;
     try {
       setDelivery(await quoteShipping(address.cep, pecas));
-      setSelected("");
+      if (!manterEscolha) setSelected("");
       setQuoteKey(key);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Não foi possível calcular.");
@@ -115,6 +123,7 @@ function Checkout() {
         address,
         addressId,
         shipping: shipping.id,
+        shippingPrice: shipping.price,
         payment,
       });
       // com a API real, o pagamento acontece na página do provedor
@@ -125,7 +134,10 @@ function Checkout() {
       await navigate({ to: "/pedido/$id", params: { id: result.orderId } });
       await clearCart();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Não foi possível concluir o pedido.");
+      const mensagem = err instanceof Error ? err.message : "Não foi possível concluir o pedido.";
+      // o frete mudou desde o cálculo: mostra as opções com o preço novo, para o cliente conferir
+      if (mensagem.startsWith(FRETE_MUDOU)) await quote(true);
+      setError(mensagem);
     } finally {
       setBusy(false);
     }
@@ -185,7 +197,7 @@ function Checkout() {
             options={freshDelivery}
             selected={selected}
             onSelect={setSelected}
-            onQuote={quote}
+            onQuote={() => quote()}
             quoting={quoting}
           />
           <PaymentSection methods={methods} value={payment} onChange={setPayment} />

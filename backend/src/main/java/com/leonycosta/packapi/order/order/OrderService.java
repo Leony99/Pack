@@ -142,7 +142,7 @@ public class OrderService {
                                 : item.getVariant().getProduct().getPreco(),
                         item.getQuantidade()))
                 .toList();
-        OpcaoDeFrete frete = freteService.opcao(address.getCep(), pacote, request.getFrete());
+        OpcaoDeFrete frete = freteService.opcao(address.getCep(), pacote, request.getFrete(), request.getFreteValor());
         total = total.add(frete.preco());
 
         // 8. Cria o pedido com snapshot do endereço

@@ -38,8 +38,9 @@ Tudo em produção, com deploy automático pelo GitHub Actions. Visão completa 
 - **Produto nasce inativo:** com pedido, ele é desativado, e não apagado.
 - **Pagamento provisório:** aprovado na hora (simulado). Será trocado por um gateway.
 - **Frete pelo Melhor Envio, só a cotação:** o preço vem do peso e das medidas da embalagem do produto (uma embalagem por produto, não por variante: entre PP e GG quase não muda). A etiqueta, por enquanto, o dono compra no site do Melhor Envio e cola o rastreio no painel.
-  - O checkout manda só o id do serviço (1 = PAC, 2 = SEDEX...), e a API refaz a cotação.
-  - Sem token, ou com o Melhor Envio fora do ar, o frete sai da tabela por região (`FretePorTabela`), para a loja não parar.
+  - O checkout manda o id do serviço (1 = PAC, 2 = SEDEX...) e o preço que o cliente viu (`freteValor`). A API refaz a cotação e recusa o pedido se o preço mudou ("O frete mudou para..."), para ninguém pagar um frete que não viu; o site então recalcula. O `freteValor` só confere, nunca define o preço.
+  - Sem token, ou com o Melhor Envio fora do ar, o frete sai da tabela por região (`FretePorTabela`), para a loja não parar. A cotação da reserva volta marcada (`Cotacao.daReserva`) e não é guardada no cache de 10 min, para a loja voltar ao preço real logo.
+  - Sem disjuntor, por escolha do dono: com o Melhor Envio lento, cada cálculo espera até 5 s. Se isso incomodar, pular o Melhor Envio por 1 min depois de uma falha.
   - A opção mais barata é grátis a partir de R$ 200 em produtos.
   - Prazo: o do Melhor Envio. Os dias de separação ficam nos "dias adicionais" do painel do Melhor Envio, por escolha do dono, e não numa variável da API. Trocando de plataforma, esses dias precisam ser configurados de novo (a tabela de reserva não os soma).
 - **Visual do site:**
@@ -103,6 +104,7 @@ Depois: favicon, SEO e compartilhamento, revisão dos textos de demonstração. 
 
 ## Mudanças importantes recentes
 
+- **2026-12-02:** frete (branch `frete`): a cotação da reserva não é mais guardada, e o checkout manda o preço visto (`freteValor`) para a API recusar se mudou.
 - **2026-12-01:** frete pelo Melhor Envio (branch `frete`): produto com peso e medidas (migração V3, campos no painel), `POST /frete` com as peças, `frete_tipo` do pedido virou texto livre (serviço) com `frete_transportadora`. Também: `apk upgrade` no Dockerfile, porque o Trivy barrou o deploy por uma CVE do OpenSSL na imagem base.
 - **2026-12-01:** e-mail de boas-vindas no cadastro do cliente.
 - **2026-12-01:** e-mails pelo Resend no ar (PR #12): recuperação de senha (token com hash no banco, migração V2) e avisos do pedido por evento depois da gravação. Chave no segredo `pack-resend-chave` (etapa `emails` do `setup.sh`). O alerta `java/sensitive-log` do CodeQL no `EnvioNoLog` foi dispensado com justificativa (ver `SEGURANCA.md`). Também consertado o `npm run dev`, que a CSP tinha quebrado.

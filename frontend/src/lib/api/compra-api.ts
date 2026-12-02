@@ -186,6 +186,10 @@ export const finalizarPedidoNaApi = createServerFn({ method: "POST" })
     const frete = c["frete"];
     if (typeof frete !== "string" || !/^[A-Za-z0-9_-]{1,20}$/.test(frete))
       throw new ErroDaApi(400, "Escolha o frete.");
+    // o preço que o cliente viu: a API só confere (recusa se o refeito for outro)
+    const freteValor = c["freteValor"];
+    if (typeof freteValor !== "number" || !Number.isFinite(freteValor) || freteValor < 0)
+      throw new ErroDaApi(400, "Calcule o frete de novo.");
     const pagamento = c["pagamento"];
     if (pagamento !== "pix" && pagamento !== "card")
       throw new ErroDaApi(400, "Escolha o pagamento.");
@@ -201,6 +205,7 @@ export const finalizarPedidoNaApi = createServerFn({ method: "POST" })
     };
     return {
       frete,
+      freteValor: Math.round(freteValor * 100) / 100,
       pagamento,
       cupom: cupom || undefined,
       addressId: typeof addressId === "string" && UUID.test(addressId) ? addressId : undefined,
@@ -237,7 +242,12 @@ export const finalizarPedidoNaApi = createServerFn({ method: "POST" })
       {
         method: "POST",
         sessao: "cliente",
-        body: { addressId, frete: data.frete, codigoCupom: data.cupom },
+        body: {
+          addressId,
+          frete: data.frete,
+          freteValor: data.freteValor,
+          codigoCupom: data.cupom,
+        },
       },
     );
     // total zero (cupom cobriu tudo): o pedido já nasce pago, sem pagamento a registrar

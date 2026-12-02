@@ -94,6 +94,33 @@ class CompraTest extends IntegrationTest {
     }
 
     @Test
+    void pedidoComOPrecoDoFreteQueOClienteViuPassa() {
+        Cliente ana = novoCliente();
+        colocarNoCarrinho(ana, novaVariante(50, 10), 1);
+
+        Resposta r = post("/customers/" + ana.id() + "/orders", corpo("frete", "2", "freteValor",
+                new java.math.BigDecimal("39.90"), "addressId", novoEndereco(ana)), ana.token()).esperar(201);
+
+        assertThat(r.decimal("$.fretePreco")).isEqualByComparingTo("39.90");
+    }
+
+    @Test
+    void pedidoComFreteDiferenteDoQueOClienteViuERecusadoComOPrecoNovo() {
+        Cliente ana = novoCliente();
+        colocarNoCarrinho(ana, novaVariante(50, 10), 1);
+        String endereco = novoEndereco(ana);
+
+        // o cliente viu R$ 29,90, mas o SEDEX para o CEP do endereço custa R$ 39,90
+        Resposta r = post("/customers/" + ana.id() + "/orders", corpo("frete", "2", "freteValor",
+                new java.math.BigDecimal("29.90"), "addressId", endereco), ana.token()).esperar(422);
+        assertThat(r.str("$.message")).isEqualTo("O frete mudou para R$ 39,90. Confira e conclua de novo");
+
+        // nada foi gravado: o carrinho continua lá, e o pedido com o preço novo passa
+        post("/customers/" + ana.id() + "/orders", corpo("frete", "2", "freteValor",
+                new java.math.BigDecimal("39.90"), "addressId", endereco), ana.token()).esperar(201);
+    }
+
+    @Test
     void pedidoSemFreteERecusado() {
         Cliente ana = novoCliente();
         colocarNoCarrinho(ana, novaVariante(50, 10), 1);

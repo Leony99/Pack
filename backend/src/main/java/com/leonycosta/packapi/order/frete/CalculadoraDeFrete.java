@@ -9,5 +9,5 @@ import java.util.List;
 // cep: só os 8 números. As opções voltam sem o frete grátis (quem aplica é o FreteService).
 public interface CalculadoraDeFrete {
 
-    List<OpcaoDeFrete> calcular(String cep, List<ItemDoFrete> itens);
+    Cotacao calcular(String cep, List<ItemDoFrete> itens);
 }

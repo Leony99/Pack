@@ -65,7 +65,7 @@ Tudo o que o Pack faz para se proteger, camada por camada: o ataque, a defesa e 
 | **Estoque mexido sem registro** | Mudar o estoque editando a variante, só com a permissão de catálogo | O estoque só muda por movimento (com `INVENTORY_MANAGE`), que fica no histórico; o PUT da variante não mexe nele | `InventoryMovementService` |
 | **Bloquear a exclusão de uma peça** | Um cliente deixar a variante no carrinho para ninguém conseguir apagá-la | Apagar a variante a tira dos carrinhos; só uma já vendida dá 409 (aí o caminho é desativar) | variantes |
 | **Preço adulterado** | Mudar o preço ou o total no navegador | A API calcula preço, frete e total; o pagamento precisa ter o valor exato do pedido; o pedido guarda o preço do momento | checkout, pagamento |
-| **Frete adulterado ou cota do Melhor Envio gasta** | Mandar um frete mais barato no checkout, ou chamar a cotação pública em massa | O checkout manda só o id da opção, e a API refaz a cotação com o carrinho dela; preço e embalagem vêm do banco; até 30 peças por cotação; cotações iguais guardadas por 10 min; limite por IP | `order/frete/`, checkout |
+| **Frete adulterado ou cota do Melhor Envio gasta** | Mandar um frete mais barato no checkout, ou chamar a cotação pública em massa | O checkout manda o id da opção (e o preço visto, só para conferir), e a API refaz a cotação com o carrinho dela; preço e embalagem vêm do banco; frete diferente do visto recusa o pedido; até 30 peças por cotação; cotações iguais guardadas por 10 min; limite por IP | `order/frete/`, checkout |
 | **Pular etapas do pedido** | Marcar como pago ou enviado sem pagar, ou voltar um pagamento aprovado para pendente | O status só avança na ordem; o PATCH do pedido só aceita CANCELADO (pago vem do pagamento aprovado, enviado vem do envio); RECUSADO e ESTORNADO são finais; envio só depois do pagamento | `order/` |
 | **Vazamento de detalhes internos** | Ler a pilha do erro para mapear o sistema | Erros 4xx num formato fixo; 5xx viram mensagem genérica, no site e na API | `GlobalExceptionHandler`, `frontend/src/lib/api/` |
 | **Ataque à cadeia de suprimentos** | Trocar o código de uma ação do GitHub ou de uma biblioteca | Ações fixadas pelo SHA; Trivy reprova CVE crítica ou alta com correção; versões fixas | `.github/` |
@@ -238,7 +238,7 @@ O que **não** está coberto hoje, de propósito ou por custo:
 - **Token de nova senha na URL:** fica no histórico do navegador de quem abriu o link. Ele vale 30 minutos e uma vez só, o que limita o risco.
 - **Estilos com `'unsafe-inline'` na CSP:** necessário para o React e o GSAP. Estilo não executa código.
 - **Pagamento simulado:** com um gateway real, o webhook de pagamento precisará conferir a assinatura do gateway.
-- **Frete pela tabela de reserva:** se o Melhor Envio não responder (fora do ar ou token vencido), a cotação sai da tabela por região, que pode cobrar menos ou mais que o real. O motivo fica no log da API.
+- **Frete pela tabela de reserva:** se o Melhor Envio não responder (fora do ar ou token vencido), a cotação sai da tabela por região, que pode cobrar menos ou mais que o real. O motivo fica no log da API. Essa cotação não é guardada, e o checkout recusa o pedido se o preço mudar entre o cálculo e a conclusão. Não há disjuntor: com o Melhor Envio lento, cada cálculo espera até 5 s antes de cair na tabela.
 - **Fotos públicas:** qualquer pessoa com a URL vê a foto, o que é esperado para uma loja.
 
 ## Como manter

@@ -230,7 +230,7 @@ class CheckoutTest extends IntegrationTest {
     private boolean tentarCheckout(Cliente c, String enderecoId) {
         try {
             orderService.checkout(UUID.fromString(c.id()), new OrderRequest(UUID.fromString(enderecoId),
-                    "1", null));
+                    "1", null, null));
             return true;
         } catch (BusinessException semEstoque) {
             return false;

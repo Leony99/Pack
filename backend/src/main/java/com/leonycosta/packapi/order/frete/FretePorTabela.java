@@ -19,15 +19,15 @@ public class FretePorTabela implements CalculadoraDeFrete {
     private static final Faixa NORTE_E_NORDESTE = new Faixa("32.90", 12, "59.90", 5);      // 4 (BA, SE), 5 (PE, AL, PB, RN), 6 (CE, PI, MA, PA, AP, AM, RR)
 
     @Override
-    public List<OpcaoDeFrete> calcular(String cep, List<ItemDoFrete> itens) {
+    public Cotacao calcular(String cep, List<ItemDoFrete> itens) {
         Faixa faixa = switch (cep.charAt(0)) {
             case '0', '1' -> ESTADO_DE_SP;
             case '2', '3', '8' -> SUDESTE_E_SUL;
             case '7', '9' -> CENTRO_OESTE_E_RS;
             default -> NORTE_E_NORDESTE;
         };
-        return List.of(
+        return new Cotacao(List.of(
                 new OpcaoDeFrete("1", "PAC", "Correios", new BigDecimal(faixa.pac()), faixa.diasPac()),
-                new OpcaoDeFrete("2", "SEDEX", "Correios", new BigDecimal(faixa.sedex()), faixa.diasSedex()));
+                new OpcaoDeFrete("2", "SEDEX", "Correios", new BigDecimal(faixa.sedex()), faixa.diasSedex())), false);
     }
 }

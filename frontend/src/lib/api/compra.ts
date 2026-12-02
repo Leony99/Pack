@@ -10,7 +10,7 @@ import {
   type Order,
   type ShippingOption,
 } from "@/data";
-import { calculateTotals } from "@/lib/checkout";
+import { calculateTotals, money } from "@/lib/checkout";
 import { cupomNaApi, finalizarPedidoNaApi, freteDaApi } from "./compra-api";
 import { pedidoDoClienteNaApi } from "./conta-api";
 import { USA_API } from "./modo";
@@ -69,11 +69,19 @@ export {
 
 /* -------------------------------------------------------------------- pedido */
 
+/**
+ * Começo da mensagem de quando o frete refeito no pedido não é o que o cliente viu (a API manda
+ * "O frete mudou para R$ 39,90. Confira e conclua de novo"): o checkout calcula o frete de novo.
+ */
+export const FRETE_MUDOU = "O frete mudou para";
+
 export type OrderPayload = {
   items: CartLine[];
   couponCode?: string;
   /** O id da opção de entrega escolhida (ShippingOption.id). */
   shipping: string;
+  /** O preço da entrega que o cliente viu: se o refeito for outro, o pedido é recusado com o preço novo. */
+  shippingPrice: number;
   address: CheckoutAddress;
   /** Com a API: o endereço salvo escolhido (sem ele, o endereço digitado é salvo na conta). */
   addressId?: string;
@@ -95,6 +103,7 @@ export async function createOrder(
     return finalizarPedidoNaApi({
       data: {
         frete: payload.shipping,
+        freteValor: payload.shippingPrice,
         pagamento: payload.payment,
         cupom: payload.couponCode,
         addressId: payload.addressId,
@@ -126,6 +135,8 @@ export async function createOrder(
     (option) => option.id === payload.shipping,
   );
   if (!shipping) throw new Error("Selecione uma opção de entrega.");
+  if (shipping.price !== payload.shippingPrice)
+    throw new Error(`${FRETE_MUDOU} ${money(shipping.price)}. Confira e conclua de novo`);
   const coupon = payload.couponCode ? await validateCoupon(payload.couponCode) : null;
   if (payload.couponCode && !coupon) throw new Error("Cupom inválido.");
 

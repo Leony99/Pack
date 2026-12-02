@@ -22,7 +22,7 @@ import java.util.Map;
 // o CEP ou o tamanho voltam com "error" e ficam de fora.
 //
 // Se o Melhor Envio não responder (fora do ar, token vencido, tempo esgotado), a cotação cai na tabela de reserva,
-// para a loja não parar de vender; o motivo fica no log. Tempo curto (5 s), como o do e-mail: no Cloud Run, a CPU
+// para a loja não parar de vender; o motivo fica no log, e a cotação vai marcada como da reserva (não é guardada). Tempo curto (5 s), como o do e-mail: no Cloud Run, a CPU
 // só fica ligada durante a requisição, e o cliente está esperando.
 public class FretePeloMelhorEnvio implements CalculadoraDeFrete {
 
@@ -52,7 +52,7 @@ public class FretePeloMelhorEnvio implements CalculadoraDeFrete {
     }
 
     @Override
-    public List<OpcaoDeFrete> calcular(String cep, List<ItemDoFrete> itens) {
+    public Cotacao calcular(String cep, List<ItemDoFrete> itens) {
         try {
             Servico[] resposta = http.post()
                     .uri(url)
@@ -73,10 +73,10 @@ public class FretePeloMelhorEnvio implements CalculadoraDeFrete {
                 // nenhum serviço atende (ex.: CEP que não existe): o cliente vê a mensagem do FreteService
                 LOG.info("Melhor Envio: nenhum serviço para o CEP {}", cep.substring(0, 5) + "-***");
             }
-            return opcoes;
+            return new Cotacao(opcoes, false);
         } catch (Exception e) {
             LOG.warn("Melhor Envio não respondeu, frete pela tabela de reserva: {}", e.getMessage());
-            return reserva.calcular(cep, itens);
+            return new Cotacao(reserva.calcular(cep, itens).opcoes(), true);
         }
     }
 

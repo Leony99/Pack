@@ -83,8 +83,10 @@ class FretePeloMelhorEnvioTest {
                 ]
                 """;
 
-        List<OpcaoDeFrete> opcoes = cliente().calcular("20040020", itens);
+        Cotacao cotacao = cliente().calcular("20040020", itens);
+        List<OpcaoDeFrete> opcoes = cotacao.opcoes();
 
+        assertThat(cotacao.daReserva()).isFalse();
         assertThat(opcoes).extracting(OpcaoDeFrete::id).containsExactly("1", "2");
         // custom_*: o preço e o prazo com os ajustes da conta, quando existem
         assertThat(opcoes.getFirst()).isEqualTo(
@@ -97,9 +99,11 @@ class FretePeloMelhorEnvioTest {
         status = 500;
         resposta = "{\"message\": \"erro\"}";
 
-        List<OpcaoDeFrete> opcoes = cliente().calcular("20040020", itens);
+        Cotacao cotacao = cliente().calcular("20040020", itens);
 
-        assertThat(opcoes).isEqualTo(new FretePorTabela().calcular("20040020", itens));
+        assertThat(cotacao.opcoes()).isEqualTo(new FretePorTabela().calcular("20040020", itens).opcoes());
+        // marcada como da reserva: o FreteService não a guarda
+        assertThat(cotacao.daReserva()).isTrue();
     }
 
     @Test
@@ -107,6 +111,6 @@ class FretePeloMelhorEnvioTest {
         status = 401;
         resposta = "{\"message\": \"Unauthenticated.\"}";
 
-        assertThat(cliente().calcular("01310100", itens)).extracting(OpcaoDeFrete::nome).containsExactly("PAC", "SEDEX");
+        assertThat(cliente().calcular("01310100", itens).opcoes()).extracting(OpcaoDeFrete::nome).containsExactly("PAC", "SEDEX");
     }
 }
