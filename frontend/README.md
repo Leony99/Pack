@@ -335,7 +335,7 @@ O frontend não protege dados: quem confere token, dono do recurso, permissões,
 ## Testes e qualidade
 
 ```bash
-npm test             # 50 testes (Vitest)
+npm test             # 56 testes (Vitest)
 npm run typecheck    # TypeScript estrito, sem variáveis ou parâmetros sem uso
 npm run lint         # ESLint
 ```
@@ -381,7 +381,7 @@ O site está no ar e ligado à API de ponta a ponta. O que falta, em ordem de pr
 
 - [ ] **Domínio próprio verificado no Resend:** sem ele, os e-mails (nova senha e pedidos) só chegam ao e-mail da conta do Resend. Com o domínio, basta trocar a variável `EMAIL_REMETENTE` da API (ex.: `PACK <loja@seudominio.com.br>`), sem mudar código.
 - [ ] **Repor o estoque,** que está zerado de propósito.
-- [ ] **Pagamento de verdade:** o token de produção do Mercado Pago (`APP_USR-...`, não o de teste) e o webhook apontando para a API.
+- [x] **Pagamento de verdade:** o token de produção do Mercado Pago e o webhook apontando para a API (etapa `pagamento` do `setup.sh`).
 - [ ] **Frete de verdade:** token da conta de produção do Melhor Envio (não o do sandbox), o CEP de origem real e o peso e as medidas reais de cada peça no painel.
 
 ## Documentação

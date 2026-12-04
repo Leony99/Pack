@@ -42,3 +42,4 @@ Todos seguiram os passos acima e terminaram com a remoção do passo 5.
 | Publicação do site na Cloudflare | A chave `pack-bff-chave` copiada para o segredo `PACK_BFF_CHAVE` do site, sem passar pela tela (`gcloud secrets versions access ... \| npx wrangler secret put PACK_BFF_CHAVE`, ver [Publicação](../frontend/README.md#publicação-cloudflare)) |
 | E-mails pelo Resend | Etapa `emails`: chave no segredo `pack-resend-chave` e `SITE_URL` no Cloud Run (revisão `pack-api-00033`) |
 | Frete pelo Melhor Envio (sandbox) | Etapa `frete`: token no segredo `pack-melhor-envio-token`, e `MELHOR_ENVIO_URL`, `FRETE_CEP_ORIGEM` e `MELHOR_ENVIO_USER_AGENT` no Cloud Run (revisão `pack-api-00036`) |
+| Pagamento pelo Mercado Pago (produção) | Etapa `pagamento`: token de produção e assinatura do webhook nos segredos `pack-mercado-pago-token` e `pack-mercado-pago-webhook`, e `SITE_URL` no Cloud Run (revisão `pack-api-00039`) |

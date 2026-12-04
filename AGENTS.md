@@ -80,7 +80,7 @@ Tudo em produção, com deploy automático pelo GitHub Actions. Visão completa 
 - **Checkout e endereço:** o endereço digitado é salvo na conta (`saveAddress`) antes do pedido, numa chamada própria, e a tela guarda o id. O `finalizarPedidoNaApi` só aceita `addressId`. Juntar os dois de novo faria o endereço duplicar quando o pedido é recusado.
 - **vitest no Windows:** rodar com o caminho em `C:\` maiúsculo. Com `c:\` (o terminal do VS Code às vezes abre assim), todos os testes falham com "Cannot read properties of undefined (reading 'config')"; não é preciso reinstalar nada.
 - **Pagamento nos testes:** o `IntegrationTest` força o token e a chave do webhook do Mercado Pago vazios (o `.env` pode ter os dois). O `PagamentoPeloMercadoPagoTest` usa um gateway de mentira e sobe outra aplicação, com outro banco: por isso o token do admin fica guardado por aplicação (`tokensDoAdmin`), e não numa variável só.
-- **Pagamento na prática:** localmente o aviso do Mercado Pago não chega (sem endereço público); a página do pedido confere o pagamento na volta (`/payment/conferir`). A equipe não aprova no painel pagamento do Mercado Pago, só os `OUTRO`.
+- **Pagamento na prática:** localmente o aviso do Mercado Pago não chega (sem endereço público); a página do pedido confere o pagamento na volta (`/payment/conferir`). A equipe não aprova no painel pagamento do Mercado Pago, só os `OUTRO`. O `backend/.env` tem a credencial de teste (começa com `APP_USR-`, como a de produção) e o `.env.prod`, a de produção. No teste, o Mercado Pago recusa misturar conta de teste com conta real ("Uma das partes... é de teste"). Para evitar isso: pagar logado com um comprador de teste (painel → Contas de teste), com um cliente da loja cujo e-mail não tenha conta no Mercado Pago (a API manda o e-mail do cliente), e o cartão de teste com titular `APRO`.
 - **Frete nos testes:** sem token, a API usa a tabela por região (PAC id "1", SEDEX id "2"), com os 2 dias de separação no prazo. O `IntegrationTest` força o token do Melhor Envio e a chave do Resend vazios: o `spring.config.import` lê o `backend/.env`, e sem isso os testes cotariam no sandbox e mandariam e-mails de verdade. Produto criado em teste precisa de `pesoGramas`, `alturaCm`, `larguraCm` e `comprimentoCm`, e um `INSERT` direto em `products` também.
 - **Layout no celular:**
   - grids com conteúdo largo precisam de `minmax(0,1fr)`;
@@ -97,22 +97,24 @@ Tudo em produção, com deploy automático pelo GitHub Actions. Visão completa 
   - O ajuste ficou no histórico com o motivo "Loja de demonstração".
   - Para vender de novo: uma ENTRADA por variante, pelo painel ou pela API.
 - O drop em destaque da home é o `essentials`, a coleção da peça mais nova.
+- **Pagamento de produção ligado:** token de produção do Mercado Pago e assinatura do webhook nos segredos `pack-mercado-pago-token` e `pack-mercado-pago-webhook`; webhook (modo produtivo, evento Pagamentos) cadastrado no painel apontando para `<API>/api/v1/pagamentos/mercado-pago`. Como o estoque está em 0, ninguém compra e não há cobrança.
 
 ## Próximos passos
 
 Combinados com o dono, nesta ordem:
 
-1. **Pagamento (branch `pagamento`, sem push):** testar no sandbox do Mercado Pago com o token de teste no `backend/.env`, depois configurar a produção (token e webhook no `.env.prod`, etapa `pagamento` do `setup.sh`, webhook no painel do Mercado Pago apontando para `<API>/api/v1/pagamentos/mercado-pago`), PR e merge.
+1. **Compra de teste do pagamento no computador:** ainda não foi concluída. Precisa de um comprador de teste do Mercado Pago e de um cliente da loja com e-mail que não tenha conta no Mercado Pago (ver "Pagamento na prática").
 2. **Frete:** ajustar o peso e as medidas reais das 10 peças pelo painel (hoje estão com 300 g e 4 × 25 × 30 cm, o padrão da migração V3).
 3. Mais tarde: etiqueta pelo Melhor Envio (botão no painel, rastreio automático).
 
 Depois: favicon, SEO e compartilhamento, revisão dos textos de demonstração. A lista completa está em [frontend/README.md#pendências](frontend/README.md#pendências).
 
-**Antes de abrir a loja para vender:** domínio próprio verificado no Resend (sem ele, os e-mails só chegam ao dono da conta do Resend; depois, trocar `EMAIL_REMETENTE`), repor o estoque, o token de produção do Mercado Pago (`APP_USR-...`) e o Melhor Envio de produção (token de lá, não o do sandbox, e `MELHOR_ENVIO_URL=https://melhorenvio.com.br`).
+**Antes de abrir a loja para vender:** domínio próprio verificado no Resend (sem ele, os e-mails só chegam ao dono da conta do Resend; depois, trocar `EMAIL_REMETENTE`), repor o estoque e o Melhor Envio de produção (token de lá, não o do sandbox, e `MELHOR_ENVIO_URL=https://melhorenvio.com.br`).
 
 ## Mudanças importantes recentes
 
-- **2026-12-02:** pagamento pelo Mercado Pago (branch `pagamento`): Checkout Pro, aviso assinado em `POST /api/v1/pagamentos/mercado-pago`, conferência na volta, estorno ao cancelar, cancelamento dos pedidos não pagos em 30 min, migração V4 (`payments.gateway_id`). Diagrama de arquitetura na raiz (`arquitetura.svg`, sem gerador).
+- **2026-12-04:** pagamento ligado na produção (etapa `pagamento` do `setup.sh`, revisão `pack-api-00039`) e mesclado na `main`. A produção não tinha nenhum pedido, então o cancelamento por prazo não mexeu em nada. As credenciais de teste das aplicações novas também começam com `APP_USR-`: o código não depende do prefixo para funcionar.
+- **2026-12-02:** pagamento pelo Mercado Pago: Checkout Pro, aviso assinado em `POST /api/v1/pagamentos/mercado-pago`, conferência na volta, estorno ao cancelar, cancelamento dos pedidos não pagos em 30 min, migração V4 (`payments.gateway_id`). Diagrama de arquitetura na raiz (`arquitetura.svg`, sem gerador).
 - **2026-12-02:** frete (branch `frete`): a cotação da reserva não é mais guardada, e o checkout manda o preço visto (`freteValor`) para a API recusar se mudou. O checkout salva o endereço digitado antes do pedido, para não duplicar na nova tentativa. Prazo com 2 dias de separação somados pela API. Testado contra o sandbox do Melhor Envio (token no `.env` e no `.env.prod`).
 - **2026-12-01:** frete pelo Melhor Envio (branch `frete`): produto com peso e medidas (migração V3, campos no painel), `POST /frete` com as peças, `frete_tipo` do pedido virou texto livre (serviço) com `frete_transportadora`. Também: `apk upgrade` no Dockerfile, porque o Trivy barrou o deploy por uma CVE do OpenSSL na imagem base.
 - **2026-12-01:** e-mail de boas-vindas no cadastro do cliente.

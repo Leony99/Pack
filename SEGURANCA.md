@@ -244,7 +244,7 @@ O que **não** está coberto hoje, de propósito ou por custo:
 - **E-mails sem domínio próprio:** o remetente de testes do Resend só entrega para o e-mail da conta do Resend. Antes de vender, é preciso um domínio verificado (com SPF e DKIM, que o Resend configura), senão os clientes não recebem.
 - **Token de nova senha na URL:** fica no histórico do navegador de quem abriu o link. Ele vale 30 minutos e uma vez só, o que limita o risco.
 - **Estilos com `'unsafe-inline'` na CSP:** necessário para o React e o GSAP. Estilo não executa código.
-- **Pagamento sem o Mercado Pago:** enquanto a produção não tiver o token (ou tiver o de teste), nenhum dinheiro de verdade entra. Sem o token, o pagamento sai aprovado na hora (simulado).
+- **Pagamento real na produção:** a produção usa o token de produção do Mercado Pago, então um pagamento lá é dinheiro de verdade. Hoje ninguém compra porque o estoque está em 0. Sem o token (desenvolvimento, testes), o pagamento sai aprovado na hora (simulado).
 - **Aviso do Mercado Pago repetido de propósito:** a assinatura não tem prazo de validade, então um aviso capturado pode ser reenviado. Não muda nada: a API consulta a situação real no Mercado Pago, e o mesmo aviso de novo não altera o pedido.
 - **Estorno feito e banco que falha:** se o Mercado Pago devolver o dinheiro e o banco falhar logo depois, o pedido continua como estava (com o dinheiro devolvido). A chave de idempotência impede um segundo estorno quando alguém cancelar de novo.
 - **Pagamento que chega depois do prazo:** se o aviso e a conferência falharem, o pedido pode ser cancelado com um pagamento aprovado no Mercado Pago. Quando o aviso chegar, o dinheiro é devolvido; se nunca chegar, o dono vê o pagamento no painel do Mercado Pago.
