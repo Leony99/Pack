@@ -16,13 +16,16 @@ Tudo em produção, com deploy automático pelo GitHub Actions. Visão completa 
 
 | Para entender | Leia |
 |---|---|
-| A API: regras de negócio, segurança, como rodar, Flyway, Cloud Armor | [README.md](README.md) |
-| Segurança: cada ataque barrado, a defesa, onde está e os limites conhecidos | [SEGURANCA.md](SEGURANCA.md). Atualize-o quando mudar uma proteção |
-| O site: ligação com a API (BFF), publicação na Cloudflare, pendências | [frontend/README.md](frontend/README.md) |
-| Produção no Google Cloud: scripts, disjuntor de custos, Neon, despertador | [google-cloud/README.md](google-cloud/README.md), [google-cloud/FERRAMENTAS.md](google-cloud/FERRAMENTAS.md) |
+| O projeto: as partes, o resumo de cada uma, CI/CD e próximos passos | [README.md](README.md) |
+| A API: regras de negócio, segurança, como rodar, testes, Flyway, Cloud Armor | [backend/README.md](backend/README.md) |
+| Segurança: cada ataque barrado, a defesa, onde está e os limites conhecidos | [docs/SEGURANCA.md](docs/SEGURANCA.md). Atualize-o quando mudar uma proteção |
+| O site: ligação com a API (BFF), publicação na Cloudflare, SEO, pendências | [frontend/README.md](frontend/README.md) |
+| Produção no Google Cloud: scripts, disjuntor de custos, Neon, despertador | [google-cloud/README.md](google-cloud/README.md), [docs/FERRAMENTAS.md](docs/FERRAMENTAS.md) |
 | CI/CD: ordem dos jobs, segredos, variáveis | [.github/workflows/README.md](.github/workflows/README.md) |
-| O projeto inteiro numa imagem: o que roda onde, os serviços e as integrações | [arquitetura.svg](arquitetura.svg) |
-| Código, tabelas, rotas, fluxo | `backend/docs/*.svg` e `frontend/docs/*.svg`. Esses SVGs são gerados por scripts na pasta `geradores/` ao lado deles, fora do git: mude o gerador e gere de novo, não edite o SVG à mão. O `arquitetura.svg` da raiz é a exceção: não tem gerador e se edita direto no arquivo. Mudou um serviço, uma integração ou um recurso da produção, atualize-o também |
+| O projeto inteiro numa imagem: o que roda onde, os serviços e as integrações | [docs/arquitetura.svg](docs/arquitetura.svg) |
+| Código, tabelas, rotas, fluxo | `docs/backend/*.svg` e `docs/frontend/*.svg`. Esses SVGs são gerados por scripts na pasta `geradores/` ao lado deles (`docs/<parte>/geradores/`), fora do git: mude o gerador e gere de novo, não edite o SVG à mão. O `docs/arquitetura.svg` é a exceção: não tem gerador e se edita direto no arquivo. Mudou um serviço, uma integração ou um recurso da produção, atualize-o também |
+
+**Onde fica cada documento:** na raiz, só o `README.md` e este `AGENTS.md`; em cada parte (`backend/`, `frontend/`, `google-cloud/`, `.github/workflows/`), só o README dela; todo o resto em `docs/`. Os textos (`.md`: `SEGURANCA.md`, `FERRAMENTAS.md`, com uma seção por parte) e o `arquitetura.svg` são do projeto inteiro e ficam direto em `docs/`; os diagramas de uma parte ficam em `docs/<parte>/`, com os geradores. Não há pasta `docs/` dentro das partes. Documento novo segue a mesma regra.
 
 ## Decisões e o porquê
 
@@ -117,6 +120,7 @@ A lista completa está em [frontend/README.md#pendências](frontend/README.md#pe
 
 ## Mudanças importantes recentes
 
+- **2026-12-04:** documentação reunida em `docs/` na raiz (decisão do dono): `SEGURANCA.md`, `arquitetura.svg`, os diagramas de `backend/docs` e `frontend/docs` (agora `docs/backend` e `docs/frontend`, com os geradores) e o `FERRAMENTAS.md`, que virou do projeto inteiro (`docs/FERRAMENTAS.md`, uma seção por parte; hoje só o `gcloud` da produção). Ficaram fora só os READMEs e este arquivo. A explicação da API saiu do README da raiz para o `backend/README.md` (a raiz ficou com o resumo de cada parte). O "P" do favicon passou a ser o da Anton, a fonte do "PACK" do site.
 - **2026-12-04:** favicon ("P." branco sobre preto, com o ponto laranja), imagem de compartilhamento (`public/og.png`, "PACK."), canonical e `og:url` em todas as páginas (`headDoSite`, pelo `__root`), prévia e dados estruturados da peça na página de produto, `robots.txt` e `/sitemap.xml` (rota de servidor com as peças e coleções da API). Os ícones e o `og.png` não têm gerador no projeto: ficam prontos na `public/`.
 - **2026-12-04:** pagamento ligado na produção (etapa `pagamento` do `setup.sh`, revisão `pack-api-00039`) e mesclado na `main`. A produção não tinha nenhum pedido, então o cancelamento por prazo não mexeu em nada. As credenciais de teste das aplicações novas também começam com `APP_USR-`: o código não depende do prefixo para funcionar.
 - **2026-12-02:** pagamento pelo Mercado Pago: Checkout Pro, aviso assinado em `POST /api/v1/pagamentos/mercado-pago`, conferência na volta, estorno ao cancelar, cancelamento dos pedidos não pagos em 30 min, migração V4 (`payments.gateway_id`). Diagrama de arquitetura na raiz (`arquitetura.svg`, sem gerador).

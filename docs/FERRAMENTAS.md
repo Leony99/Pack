@@ -1,8 +1,18 @@
-# Ferramentas externas da produção
+# Ferramentas externas
 
-Ferramentas que o projeto **precisa** para configurar e atualizar a produção, e como usá-las sem deixar nada instalado no computador.
+Ferramentas que o projeto **precisa** para rodar, desenvolver ou atualizar alguma parte, e como usá-las sem deixar nada instalado no computador. Elas estão separadas pela parte do projeto que precisa delas.
 
-## gcloud (Google Cloud CLI)
+| Parte | Ferramentas externas |
+|---|---|
+| [Google Cloud (produção)](#google-cloud-produção) | `gcloud` |
+| Backend (API) | Nenhuma além do Docker e do Java. As dependências ficam no `pom.xml` e o Maven vem junto (`mvnw`) |
+| Frontend (site) | Nenhuma além do Node.js. As dependências, inclusive o `wrangler` da Cloudflare, ficam no `package.json` |
+
+Uma ferramenta usada uma vez só, para conferir ou testar algo (ex.: um navegador automatizado para comparar telas), não entra aqui.
+
+## Google Cloud (produção)
+
+### gcloud (Google Cloud CLI)
 
 **O que é:** a ferramenta de linha de comando do Google Cloud. Cria e configura recursos (serviços, permissões, segredos, orçamento) sem precisar clicar no console.
 
@@ -10,17 +20,17 @@ Ferramentas que o projeto **precisa** para configurar e atualizar a produção, 
 
 | Quando | Comando |
 |---|---|
-| Montar a produção do zero (num projeto novo do Google Cloud) | [`gcloud-cli-scripts/setup.sh`](gcloud-cli-scripts/setup.sh), etapa por etapa: `apis imagens segredos contas github api disjuntor agendador despertador orcamento` |
-| Religar a API depois que o disjuntor de custos a tirou do ar | [`gcloud-cli-scripts/religar-api.sh`](gcloud-cli-scripts/religar-api.sh) |
+| Montar a produção do zero (num projeto novo do Google Cloud) | [`gcloud-cli-scripts/setup.sh`](../google-cloud/gcloud-cli-scripts/setup.sh), etapa por etapa: `apis imagens segredos contas github api disjuntor agendador despertador orcamento` |
+| Religar a API depois que o disjuntor de custos a tirou do ar | [`gcloud-cli-scripts/religar-api.sh`](../google-cloud/gcloud-cli-scripts/religar-api.sh) |
 | Mudar uma configuração (memória, limites, variáveis, permissões, orçamento) | O comando `gcloud` daquela configuração; depois, atualizar o `setup.sh` para ele continuar sendo o registro de tudo |
 
 O deploy do dia a dia **não** precisa do gcloud no computador: o GitHub Actions publica sozinho a cada envio para a `main` (ver [`.github/workflows/README.md`](../.github/workflows/README.md)).
 
-### Jeito mais simples: Cloud Shell
+#### Jeito mais simples: Cloud Shell
 
 O **Cloud Shell** (botão `>_` no topo do console do Google Cloud) já tem o gcloud instalado e logado. Nada vai para o computador. Para comandos curtos, como o do `religar-api.sh`, basta colá-los lá.
 
-### Rodar os scripts no computador, sem instalar
+#### Rodar os scripts no computador, sem instalar
 
 O `setup.sh` lê o `backend/.env.prod`, que fica só no computador, então ele roda melhor no computador. Para usar o gcloud sem instalá-lo:
 
@@ -30,7 +40,7 @@ O `setup.sh` lê o `backend/.env.prod`, que fica só no computador, então ele r
 4. **Usar:** da raiz do repositório, `bash google-cloud/gcloud-cli-scripts/setup.sh <etapa>` ou `bash google-cloud/gcloud-cli-scripts/religar-api.sh`.
 5. **Remover:** `gcloud auth revoke` para revogar o login e, depois, apagar a pasta temporária inteira (programa, configurações e credenciais).
 
-### Usos até agora
+#### Usos até agora
 
 Todos seguiram os passos acima e terminaram com a remoção do passo 5.
 

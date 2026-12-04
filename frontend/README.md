@@ -147,7 +147,7 @@ npx wrangler rollback                    # volta para a versão publicada anteri
 
 1. Criar a conta na Cloudflare (grátis) e entrar com `npx wrangler login`.
 2. Publicar a primeira vez: `npm run build && npx wrangler deploy`.
-3. Gravar a chave do IP do visitante, copiada do Google sem aparecer na tela (o `gcloud` é temporário, ver [`google-cloud/FERRAMENTAS.md`](../google-cloud/FERRAMENTAS.md)):
+3. Gravar a chave do IP do visitante, copiada do Google sem aparecer na tela (o `gcloud` é temporário, ver [`docs/FERRAMENTAS.md`](../docs/FERRAMENTAS.md)):
    `gcloud secrets versions access latest --secret=pack-bff-chave | npx wrangler secret put PACK_BFF_CHAVE`
 4. Criar o token para o GitHub no painel da Cloudflare (_My Profile → API Tokens → Create Token_, modelo **Edit Cloudflare Workers**) e guardá-lo no GitHub como o segredo `CLOUDFLARE_API_TOKEN`. O ID da conta (na página inicial do painel) vira a variável `CLOUDFLARE_ACCOUNT_ID`.
 
@@ -158,7 +158,7 @@ npx wrangler rollback                    # volta para a versão publicada anteri
 
 ## Organização
 
-O mapa completo está em [`docs/estrutura-pastas.svg`](docs/estrutura-pastas.svg). Em resumo:
+O mapa completo está em [`docs/frontend/estrutura-pastas.svg`](../docs/frontend/estrutura-pastas.svg). Em resumo:
 
 ```
 src/
@@ -187,7 +187,7 @@ src/
 
 **Convenções:**
 
-- **Rotas:** o ponto do nome vira barra (`suporte.faq.tsx` → `/suporte/faq`), e o `$` vira parâmetro (`produto.$id.tsx` → `/produto/p1`). O `_` no fim de um trecho (`conta_.pedidos.tsx`) não aparece na URL, mas impede que a página fique "dentro" da página pai. O `routeTree.gen.ts` é gerado automaticamente e não deve ser editado. Todas as rotas estão em [`docs/rotas.svg`](docs/rotas.svg).
+- **Rotas:** o ponto do nome vira barra (`suporte.faq.tsx` → `/suporte/faq`), e o `$` vira parâmetro (`produto.$id.tsx` → `/produto/p1`). O `_` no fim de um trecho (`conta_.pedidos.tsx`) não aparece na URL, mas impede que a página fique "dentro" da página pai. O `routeTree.gen.ts` é gerado automaticamente e não deve ser editado. Todas as rotas estão em [`docs/frontend/rotas.svg`](../docs/frontend/rotas.svg).
 - **Dados:** rotas e componentes buscam dados só por `@/lib/api`. De `@/data`, importam apenas os tipos.
 - **Valores fixos** (tamanhos, status de pedido e de troca) ficam em `src/lib/dominio.ts`, e não repetidos nas telas.
 - **Componentes:** cada arquivo exporta componentes. Constantes e funções auxiliares ficam em arquivos `.ts` próprios (como `navegacao.ts` e `filtros.ts`).
@@ -195,7 +195,7 @@ src/
 
 ## Como o código funciona
 
-O caminho de uma compra, com o código de cada etapa, está em [`docs/fluxo.svg`](docs/fluxo.svg). As peças que se repetem em todas as telas:
+O caminho de uma compra, com o código de cada etapa, está em [`docs/frontend/fluxo.svg`](../docs/frontend/fluxo.svg). As peças que se repetem em todas as telas:
 
 ```
 rota (src/routes)  ──loader──►  camada de API (src/lib/api)  ──►  dados (src/data, por enquanto)
@@ -321,7 +321,7 @@ O que o Google e as redes sociais leem de cada página. As metatags saem de `src
 
 | O quê                                      | Onde                                                                                   | Como                                                                                                                                                                                                                      |
 | ------------------------------------------ | -------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Ícone da aba                               | `public/favicon.svg`, `favicon.ico` (16, 32 e 48 px) e `apple-touch-icon.png` (180 px) | O "P" branco sobre o preto, com o ponto laranja; o mesmo "PACK." da imagem de compartilhamento                                                                                                                            |
+| Ícone da aba                               | `public/favicon.svg`, `favicon.ico` (16, 32 e 48 px) e `apple-touch-icon.png` (180 px) | O "P" da Anton (a fonte do "PACK" do site), branco sobre o preto, com o ponto laranja: o mesmo "PACK." da imagem de compartilhamento                                                                                      |
 | Prévia do link (WhatsApp, Instagram, X...) | `public/og.png` (1200 × 630)                                                           | A imagem padrão de todas as páginas, com `og:title`, `og:description`, `og:url` e `og:site_name`                                                                                                                          |
 | Prévia de uma peça                         | `routes/produto.$id.tsx`                                                               | Nome, preço na descrição e a foto da peça no lugar da imagem padrão (`og:type` = `product`)                                                                                                                               |
 | Endereço oficial                           | `headDoSite` em `metadata.ts`                                                          | `<link rel="canonical">` e `og:url` com o endereço da página, sem a busca (`?q=...`), para o Google não contar a mesma página duas vezes                                                                                  |
@@ -331,7 +331,7 @@ O que o Google e as redes sociais leem de cada página. As metatags saem de `src
 
 **Domínio próprio:** o endereço do site está em `SITE_URL` (`src/lib/metadata.ts`) e no `public/robots.txt`. Ao trocar de domínio, mude os dois.
 
-**Imagens novas:** o `og.png` e os ícones foram desenhados uma vez e ficam prontos na `public/`. Para mudar, edite o `favicon.svg` (é texto) e gere de novo os PNGs e o `.ico` a partir dele.
+**Imagens novas:** o `og.png` e os ícones foram feitos uma vez e ficam prontos na `public/`, sem gerador no projeto. O "P" do `favicon.svg` é o desenho da Anton convertido em `<path>` (o SVG não depende da fonte). Para mudar, edite o `favicon.svg` (é texto) e gere de novo os PNGs e o `.ico` a partir dele.
 
 ## Segurança
 
@@ -378,7 +378,7 @@ O site está no ar e ligado à API de ponta a ponta.
 **Feito**
 
 - [x] **Produtos na produção:** as 10 peças da demonstração, com fotos, tamanhos, cores e as coleções `drop 02` e `essentials`. O estoque de todas está em **0, de propósito**: a loja fica completa para mostrar, mas tudo aparece esgotado e ninguém compra.
-- [x] **E-mails** pelo Resend: recuperação de senha, boas-vindas, pedido recebido e cada mudança de status (ver o [README da API](../README.md#o-que-a-api-faz)). Sem domínio próprio, só chegam ao e-mail da conta do Resend.
+- [x] **E-mails** pelo Resend: recuperação de senha, boas-vindas, pedido recebido e cada mudança de status (ver o [README da API](../backend/README.md#o-que-a-api-faz)). Sem domínio próprio, só chegam ao e-mail da conta do Resend.
 - [x] **Pagamento de verdade:** Pix e cartão pelo Mercado Pago (Checkout Pro), com o token de produção e o webhook na produção.
 - [x] **Frete:** cotado no Melhor Envio pelo peso e pelas medidas de cada produto (hoje no sandbox).
 - [x] **CSP completa,** com _nonce_ (ver [Segurança](#segurança)).
@@ -397,10 +397,10 @@ O site está no ar e ligado à API de ponta a ponta.
 
 ## Documentação
 
-| Arquivo                                                  | O que mostra                                                    |
-| -------------------------------------------------------- | --------------------------------------------------------------- |
-| [`docs/estrutura-pastas.svg`](docs/estrutura-pastas.svg) | As pastas e o que fica em cada uma                              |
-| [`docs/rotas.svg`](docs/rotas.svg)                       | Cada página: URL, arquivo, o que mostra e de onde vêm os dados  |
-| [`docs/fluxo.svg`](docs/fluxo.svg)                       | O código de uma compra, etapa por etapa, com os erros possíveis |
+| Arquivo                                                                       | O que mostra                                                    |
+| ----------------------------------------------------------------------------- | --------------------------------------------------------------- |
+| [`docs/frontend/estrutura-pastas.svg`](../docs/frontend/estrutura-pastas.svg) | As pastas e o que fica em cada uma                              |
+| [`docs/frontend/rotas.svg`](../docs/frontend/rotas.svg)                       | Cada página: URL, arquivo, o que mostra e de onde vêm os dados  |
+| [`docs/frontend/fluxo.svg`](../docs/frontend/fluxo.svg)                       | O código de uma compra, etapa por etapa, com os erros possíveis |
 
-Os diagramas são gerados por scripts Python em `docs/geradores/`. O código mostrado no `fluxo.svg` é copiado à mão no `gen_fluxo.py`, então, quando o código mudar, esse script precisa ser atualizado e rodado de novo.
+Os diagramas são gerados por scripts Python em `docs/frontend/geradores/` (na raiz do projeto, fora do git). O código mostrado no `fluxo.svg` é copiado à mão no `gen_fluxo.py`, então, quando o código mudar, esse script precisa ser atualizado e rodado de novo.

@@ -80,7 +80,7 @@ Tudo o que o Pack faz para se proteger, camada por camada: o ataque, a defesa e 
 
 ## Site (navegador e servidor do frontend)
 
-Detalhes em [frontend/README.md#segurança](frontend/README.md#segurança).
+Detalhes em [frontend/README.md#segurança](../frontend/README.md#segurança).
 
 - **Token fora do navegador:** o JWT fica num cookie com estas proteções:
   - `httpOnly`: o JavaScript da página não consegue ler;
@@ -99,7 +99,7 @@ Detalhes em [frontend/README.md#segurança](frontend/README.md#segurança).
 
 ## API: quem entra
 
-Detalhes em [README.md#segurança](README.md#segurança).
+Detalhes em [README.md#segurança](../backend/README.md#segurança).
 
 - **Login com JWT:**
   - assinado com HS256;
@@ -133,7 +133,7 @@ Detalhes em [README.md#segurança](README.md#segurança).
   | SUPERVISOR | estoquista + atendente |
 
 - **Permissões lidas do banco a cada requisição:** excluir um funcionário, trocar o papel dele ou tirar uma permissão vale na hora, mesmo com um token já emitido.
-- **Todas as regras de acesso num lugar só:** [`SecurityConfig`](backend/src/main/java/com/leonycosta/packapi/config/SecurityConfig.java).
+- **Todas as regras de acesso num lugar só:** [`SecurityConfig`](../backend/src/main/java/com/leonycosta/packapi/config/SecurityConfig.java).
 
 ## API: força bruta e excesso de requisições
 
@@ -143,10 +143,10 @@ Detalhes em [README.md#segurança](README.md#segurança).
   - 20 falhas do mesmo IP bloqueiam o IP por 15 min.
 - **Cupons:** 5 códigos errados no checkout bloqueiam o uso de cupom por 15 min.
 - **Limite geral:** 120 requisições por minuto por IP, em todas as rotas. Para IPv6, conta o bloco /64 inteiro.
-  - O filtro [`LimitePorIp`](backend/src/main/java/com/leonycosta/packapi/config/LimitePorIp.java) roda antes da segurança e dos controllers: uma requisição recusada não confere token nem consulta o banco.
+  - O filtro [`LimitePorIp`](../backend/src/main/java/com/leonycosta/packapi/config/LimitePorIp.java) roda antes da segurança e dos controllers: uma requisição recusada não confere token nem consulta o banco.
 - **Bloqueado = 429** com `Retry-After`, sem conferir senha ou cupom. Isso também protege a cota grátis de CPU, porque o BCrypt é caro de propósito.
 - **IP real pelo site:** o servidor do site manda o IP de cada visitante com a chave combinada (`BFF_CHAVE`).
-  - O [`IpDoVisitante`](backend/src/main/java/com/leonycosta/packapi/config/IpDoVisitante.java) só aceita esse IP quando a chave confere, comparada em tempo constante.
+  - O [`IpDoVisitante`](../backend/src/main/java/com/leonycosta/packapi/config/IpDoVisitante.java) só aceita esse IP quando a chave confere, comparada em tempo constante.
   - Sem a chave, o cabeçalho é ignorado.
 
 ## API: dados que chegam
@@ -196,7 +196,7 @@ Detalhes em [README.md#segurança](README.md#segurança).
 
 ## Infraestrutura e custo
 
-Detalhes em [google-cloud/README.md](google-cloud/README.md).
+Detalhes em [google-cloud/README.md](../google-cloud/README.md).
 
 - **Deploy sem senha guardada:** o GitHub Actions entra no Google Cloud por **OIDC** (Workload Identity Federation), com um token temporário, sem chave de conta de serviço.
   - A condição exige o repositório `Leony99/Pack` **e** a branch `main`: um PR, outra branch ou um fork não conseguem publicar.
@@ -221,7 +221,7 @@ Detalhes em [google-cloud/README.md](google-cloud/README.md).
 
 ## Código e dependências (CI)
 
-Detalhes em [.github/workflows/README.md](.github/workflows/README.md#segurança-no-ci-codeql-e-trivy).
+Detalhes em [.github/workflows/README.md](../.github/workflows/README.md#segurança-no-ci-codeql-e-trivy).
 
 - **CodeQL** (`security-extended`), a cada PR e push. Procura caminhos perigosos no código: dado da requisição chegando ao SQL ou ao log, comparação de segredo vulnerável a tempo, segurança desligada.
 - **Trivy** na imagem Docker: reprova o CI com CVE crítica ou alta que já tenha correção, no Alpine, no Java e nas bibliotecas.
@@ -238,7 +238,7 @@ Detalhes em [.github/workflows/README.md](.github/workflows/README.md#segurança
 
 O que **não** está coberto hoje, de propósito ou por custo:
 
-- **Ataque de volume vindo de muitos IPs:** o Cloud Run conta a requisição antes de ela chegar ao limite por IP. Barrar na borda exige o **Cloud Armor** (cerca de US$ 18 por mês). O plano está em [README.md#por-que-usar-o-cloud-armor](README.md#por-que-usar-o-cloud-armor).
+- **Ataque de volume vindo de muitos IPs:** o Cloud Run conta a requisição antes de ela chegar ao limite por IP. Barrar na borda exige o **Cloud Armor** (cerca de US$ 18 por mês). O plano está em [README.md#por-que-usar-o-cloud-armor](../backend/README.md#por-que-usar-o-cloud-armor).
 - **Token não é revogado ao sair:** a API não guarda sessões, então o token vale até expirar (60 min). Para funcionários, as permissões são relidas do banco, o que corta o acesso na hora.
 - **Sem verificação em duas etapas.**
 - **Tempo de resposta do "esqueci minha senha":** quando o e-mail tem conta, a API espera o envio pelo Resend, então a resposta demora um pouco mais. Medindo o tempo, dá para suspeitar se um e-mail tem conta. É o mesmo que o cadastro já revela (e-mail repetido dá 409), e o limite de 3 pedidos por e-mail e o do IP freiam quem tentar em massa.

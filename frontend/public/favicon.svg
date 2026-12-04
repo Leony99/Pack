@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
-  <!-- PACK: o "P" branco sobre o preto do site, com o ponto laranja dos detalhes -->
+  <!-- PACK: o "P" da Anton (a fonte do nome no site), branco sobre o preto, com o ponto laranja -->
   <rect width="32" height="32" rx="6" fill="#070707"/>
-  <path fill="#ffffff" fill-rule="evenodd" d="M8 6h9.5a6 6 0 0 1 0 12H13.5v8H8zM13.5 10.5h3.5a1.5 1.5 0 0 1 0 3h-3.5z"/>
-  <rect x="19.5" y="21" width="5" height="5" fill="#fa6e1d"/>
+  <path fill="#ffffff" d="M8.14 26V6H13.42Q15.08 6 16.05 6.74Q17.02 7.48 17.44 8.84Q17.86 10.2 17.86 12.09Q17.86 13.91 17.51 15.26Q17.16 16.6 16.26 17.34Q15.35 18.08 13.69 18.08H12.07V26ZM12.07 14.49H12.3Q13.41 14.49 13.66 13.86Q13.91 13.24 13.91 12.02Q13.91 10.89 13.66 10.27Q13.42 9.65 12.51 9.65H12.07Z"/>
+  <rect x="19.26" y="21.40" width="4.6" height="4.6" fill="#fa6e1d"/>
 </svg>

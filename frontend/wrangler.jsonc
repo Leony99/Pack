@@ -1,7 +1,7 @@
 // Configuração do site na Cloudflare Workers (lida pelo wrangler, a ferramenta da Cloudflare).
 // O build (npm run build) junta este arquivo ao que o Nitro gera em .output/server/wrangler.json
 // (entrada do servidor, pasta dos arquivos estáticos), e o deploy usa o resultado.
-// Os segredos NÃO ficam aqui: o PACK_BFF_CHAVE é guardado com `wrangler secret put` (ver FERRAMENTAS.md).
+// Os segredos NÃO ficam aqui: o PACK_BFF_CHAVE é guardado com `wrangler secret put` (ver docs/FERRAMENTAS.md, na raiz do projeto).
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   // nome do Worker: o site fica em https://pack-loja.<sua-conta>.workers.dev

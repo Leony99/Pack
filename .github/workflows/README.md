@@ -1,7 +1,7 @@
 # CI/CD
 
 Como cada mudança na Pack é testada (CI), verificada em segurança (CodeQL e Trivy) e publicada (CD) automaticamente pelo **GitHub Actions**: a API no Google Cloud Run e o site na Cloudflare.
-- O desenvolvimento local e os testes estão no [README principal](../../README.md).
+- O desenvolvimento local e os testes estão no [README da API](../../backend/README.md) e no [do site](../../frontend/README.md).
 - Onde a API roda e como o custo fica em zero está em [`google-cloud/`](../../google-cloud/README.md).
 - Como o site roda na Cloudflare está em [`frontend/README.md`](../../frontend/README.md#publicação-cloudflare).
 

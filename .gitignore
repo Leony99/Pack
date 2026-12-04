@@ -1,8 +1,8 @@
-### Segredos e configuração local ###
+### Segredos e configuraÃ§Ã£o local ###
 .env
 .env.*
 !.env.example
-# modos do frontend: só o endereço da API, sem segredo (segredos ficam no .env.*.local)
+# modos do frontend: sÃ³ o endereÃ§o da API, sem segredo (segredos ficam no .env.*.local)
 !frontend/.env.development
 !frontend/.env.production
 !frontend/.env.demo
@@ -16,7 +16,7 @@ HELP.md
 
 ### Frontend (Node / TanStack Start) ###
 node_modules/
-# saídas do build (Vite, Nitro e TanStack Start)
+# saÃ­das do build (Vite, Nitro e TanStack Start)
 dist/
 dist-ssr/
 .output/
@@ -27,7 +27,7 @@ coverage/
 *.tsbuildinfo
 # arquivos de ambiente locais do Vite (.env.local, .env.development.local...)
 *.local
-# Cloudflare (destino padrão do build)
+# Cloudflare (destino padrÃ£o do build)
 .wrangler/
 .dev.vars
 
@@ -77,14 +77,14 @@ build/
 *.sln
 *.sw?
 
-### Claude Code (configurações locais) ###
+### Claude Code (configuraÃ§Ãµes locais) ###
 .claude/
 
-### Só de desenvolvimento (local) ###
-# scripts que geram os diagramas de backend/docs
-backend/docs/geradores/
-# scripts que geram os diagramas de frontend/docs
-frontend/docs/geradores/
+### SÃ³ de desenvolvimento (local) ###
+# scripts que geram os diagramas de docs/backend
+docs/backend/geradores/
+# scripts que geram os diagramas de docs/frontend
+docs/frontend/geradores/
 
 # fotos do painel guardadas localmente (desenvolvimento, sem o bucket)
 backend/uploads/

@@ -1,7 +1,7 @@
 /**
  * Tipos de domínio da loja PACK.
  *
- * Espelham o diagrama ER do backend (backend/docs/erd.svg), achatados para as telas.
+ * Espelham o diagrama ER do backend (docs/backend/erd.svg), achatados para as telas.
  * Enquanto a API não está ligada, os dados vivem em `src/data/*` e são lidos SEMPRE
  * através de `src/lib/api` — componentes e rotas importam daqui só os tipos.
  */

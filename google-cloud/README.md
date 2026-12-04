@@ -5,10 +5,10 @@ Tudo o que montou e mantém a Pack API em produção no **Google Cloud**:
 - **a função do disjuntor de custos**, que roda no próprio Google;
 - **como a API roda lá**, com o banco no Neon, e como o custo fica em zero.
 
-Os scripts rodam **no seu computador**, com o `gcloud` (a ferramenta de terminal do Google Cloud) logado na sua conta. Eles não rodam no GitHub: o deploy do dia a dia é feito pelo CD, que só troca a imagem da API. Como usar o `gcloud` sem instalá-lo está no [`FERRAMENTAS.md`](FERRAMENTAS.md).
+Os scripts rodam **no seu computador**, com o `gcloud` (a ferramenta de terminal do Google Cloud) logado na sua conta. Eles não rodam no GitHub: o deploy do dia a dia é feito pelo CD, que só troca a imagem da API. Como usar o `gcloud` sem instalá-lo está no [`docs/FERRAMENTAS.md`](../docs/FERRAMENTAS.md), na pasta de documentação da raiz.
 
 Os outros assuntos ficam em outros lugares:
-- o desenvolvimento local e os testes estão no [README principal](../README.md);
+- o desenvolvimento local e os testes estão no [README da API](../backend/README.md) e no [do site](../frontend/README.md);
 - como uma versão nova chega aqui está no [CI/CD](../.github/workflows/README.md).
 
 **API no ar:** https://pack-api-872578691493.southamerica-east1.run.app/swagger-ui.html
@@ -212,7 +212,6 @@ O limite pode ser trocado pela variável de ambiente `LIMITE` da função, sem m
 ```
 google-cloud/
 ├── README.md                      este arquivo
-├── FERRAMENTAS.md                 o gcloud: para que a produção precisa dele e como usar sem instalar
 ├── gcloud-cli-scripts/            comandos do gcloud (a CLI) que VOCÊ roda, do seu computador
 │   ├── setup.sh                   cria tudo no Google Cloud, em etapas
 │   └── religar-api.sh             devolve o acesso público da API depois do disjuntor
