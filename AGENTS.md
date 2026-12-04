@@ -44,12 +44,17 @@ Tudo em produção, com deploy automático pelo GitHub Actions. Visão completa 
   - O aviso (webhook) só diz "mudou": a API consulta o pagamento no Mercado Pago e decide em `PaymentService.sincronizar` (valor, moeda, repetição, pedido já cancelado → estorno).
   - Prazo de 30 min para pagar (+10 de folga) e cancelamento automático (`PrazoDePagamento`), rodando no começo das chamadas `/api/v1/**`, sem tarefa agendada: uma tarefa acordaria o Neon. O cliente escolhe Pix ou cartão no checkout, e a página do Mercado Pago mostra só aquele (boleto não, porque leva dias).
   - Sem `MERCADO_PAGO_TOKEN`, continua a aprovação simulada (a loja de demonstração).
-- **Frete pelo Melhor Envio, só a cotação:** o preço vem do peso e das medidas da embalagem do produto (uma embalagem por produto, não por variante: entre PP e GG quase não muda). A etiqueta, por enquanto, o dono compra no site do Melhor Envio e cola o rastreio no painel.
+- **Frete pelo Melhor Envio:** o preço vem do peso e das medidas da embalagem do produto (uma embalagem por produto, não por variante: entre PP e GG quase não muda).
   - O checkout manda o id do serviço (1 = PAC, 2 = SEDEX...) e o preço que o cliente viu (`freteValor`). A API refaz a cotação e recusa o pedido se o preço mudou ("O frete mudou para..."), para ninguém pagar um frete que não viu; o site então recalcula. O `freteValor` só confere, nunca define o preço.
   - Sem token, ou com o Melhor Envio fora do ar, o frete sai da tabela por região (`FretePorTabela`), para a loja não parar. A cotação da reserva volta marcada (`Cotacao.daReserva`) e não é guardada no cache de 10 min, para a loja voltar ao preço real logo.
   - Sem disjuntor, por escolha do dono: um disjuntor mandaria vários clientes para o preço da tabela durante 1 min. O dono prefere que cada cálculo tente o Melhor Envio, mesmo esperando até 5 s.
   - A opção mais barata é grátis a partir de R$ 200 em produtos.
   - Prazo: o do Melhor Envio mais 2 dias de separação, somados pela API (`ComDiasDeSeparacao`, `FRETE_DIAS_SEPARACAO`), também na tabela de reserva. O dono não achou os "dias adicionais" no painel do Melhor Envio; na API, a regra não depende da plataforma.
+- **Etiqueta pelo painel (Melhor Envio), branch `etiqueta`:** `POST /orders/{id}/etiqueta` refaz a cotação só do serviço escolhido (o pedido guarda o id dele em `frete_servico`; pedido antigo acha pelo nome), põe uma etiqueta no carrinho por caixa que o Melhor Envio monta, compra com o saldo e gera. Sem nota fiscal: `non_commercial`, com declaração de conteúdo.
+  - Status por consulta, não por webhook: o webhook do Melhor Envio só existe para aplicativo OAuth, com token que vence em 30 dias. O `RastreioDasEtiquetas` confere no começo das chamadas (no máximo a cada 30 min, sem tarefa agendada, como o `PrazoDePagamento`), e o painel confere ao abrir o pedido. Postada → DESPACHADO com o rastreio; todas entregues → ENTREGUE; problema na entrega fica com a equipe.
+  - CPF de quem recebe exigido no checkout (a declaração de conteúdo vai para a Sefaz), guardado na conta e copiado no pedido (`cliente_cpf`). Remetente nas variáveis `REMETENTE_*`, hoje com o CPF do dono; CNPJ ao abrir a loja (o código já manda 14 números como `company_document`).
+  - O link do PDF é público e não é guardado: cada "imprimir" pede um novo. Cancelar o pedido cancela a etiqueta não postada antes do estorno; se não der, nada muda.
+  - Não há rota de saldo da carteira no Melhor Envio: sem saldo, a compra falha com a mensagem dele.
 - **Visual do site:**
   - preto e branco, com laranja só nos detalhes;
   - o dono prefere o original com melhorias pontuais a um redesign completo.
@@ -84,6 +89,8 @@ Tudo em produção, com deploy automático pelo GitHub Actions. Visão completa 
 - **vitest no Windows:** rodar com o caminho em `C:\` maiúsculo. Com `c:\` (o terminal do VS Code às vezes abre assim), todos os testes falham com "Cannot read properties of undefined (reading 'config')"; não é preciso reinstalar nada.
 - **Pagamento nos testes:** o `IntegrationTest` força o token e a chave do webhook do Mercado Pago vazios (o `.env` pode ter os dois). O `PagamentoPeloMercadoPagoTest` usa um gateway de mentira e sobe outra aplicação, com outro banco: por isso o token do admin fica guardado por aplicação (`tokensDoAdmin`), e não numa variável só.
 - **Pagamento na prática:** localmente o aviso do Mercado Pago não chega (sem endereço público); a página do pedido confere o pagamento na volta (`/payment/conferir`). A equipe não aprova no painel pagamento do Mercado Pago, só os `OUTRO`. O `backend/.env` tem a credencial de teste (começa com `APP_USR-`, como a de produção) e o `.env.prod`, a de produção. No teste, o Mercado Pago recusa misturar conta de teste com conta real ("Uma das partes... é de teste"). Para evitar isso: pagar logado com um comprador de teste (painel → Contas de teste), com um cliente da loja cujo e-mail não tenha conta no Mercado Pago (a API manda o e-mail do cliente), e o cartão de teste com titular `APRO`.
+- **CPF nos testes:** o `novoCliente()` já salva um CPF válido na conta (o checkout exige); para testar sem, `novoClienteSemCpf()`. O `EtiquetaPeloPainelTest` usa um Melhor Envio de mentira; o cliente HTTP tem o `EtiquetaPeloMelhorEnvioTest`.
+- **Token do Melhor Envio:** o do sandbox no `.env` hoje só tem `shipping-calculate` (as rotas da etiqueta dão 403). A etiqueta precisa também de cart-read, cart-write, shipping-checkout, shipping-generate, shipping-print, shipping-tracking e shipping-cancel.
 - **Frete nos testes:** sem token, a API usa a tabela por região (PAC id "1", SEDEX id "2"), com os 2 dias de separação no prazo. O `IntegrationTest` força o token do Melhor Envio e a chave do Resend vazios: o `spring.config.import` lê o `backend/.env`, e sem isso os testes cotariam no sandbox e mandariam e-mails de verdade. Produto criado em teste precisa de `pesoGramas`, `alturaCm`, `larguraCm` e `comprimentoCm`, e um `INSERT` direto em `products` também.
 - **Layout no celular:**
   - grids com conteúdo largo precisam de `minmax(0,1fr)`;
@@ -106,20 +113,22 @@ Tudo em produção, com deploy automático pelo GitHub Actions. Visão completa 
 
 Combinados com o dono, nesta ordem:
 
-1. **Melhor Envio de produção:** token da conta de produção (não o do sandbox), `MELHOR_ENVIO_URL=https://melhorenvio.com.br` e o CEP de origem real, no `.env.prod` e na etapa `frete` do `setup.sh`.
-2. **Etiqueta pelo painel:** um botão no painel compra a etiqueta no Melhor Envio e preenche o rastreio do envio sozinho.
+1. **Etiqueta no sandbox:** o dono gera um token do sandbox com as permissões da etiqueta e põe no `backend/.env`, com os `REMETENTE_*` (fictícios servem). Testar a compra, a impressão, o rastreio e o cancelamento, depois abrir o PR da branch `etiqueta`.
+2. **Melhor Envio de produção:** token da conta de produção (não o do sandbox) com as mesmas permissões, `MELHOR_ENVIO_URL=https://melhorenvio.com.br`, o CEP de origem real e os `REMETENTE_*`, no `.env.prod`; rodar a etapa `frete` do `setup.sh`.
 
 Pendente, sem data: a compra de teste do pagamento no computador (comprador de teste do Mercado Pago e cliente da loja com e-mail sem conta lá, ver "Pagamento na prática").
 
 **Ao abrir a loja de verdade**, decidido pelo dono, tudo junto:
 - as 10 peças da demonstração são apagadas e entram as reais, já com o peso e as medidas da embalagem e o estoque. Por isso não vale ajustar o peso nem repor o estoque das peças de hoje;
 - revisar os textos de demonstração (FAQ, termos, privacidade, promoções da home);
-- domínio próprio: verificar no Resend (e trocar `EMAIL_REMETENTE`) e trocar o endereço do site no `SITE_URL` de `frontend/src/lib/metadata.ts`, no `frontend/public/robots.txt` e no `SITE_URL` da API.
+- domínio próprio: verificar no Resend (e trocar `EMAIL_REMETENTE`) e trocar o endereço do site no `SITE_URL` de `frontend/src/lib/metadata.ts`, no `frontend/public/robots.txt` e no `SITE_URL` da API;
+- remetente da etiqueta com o CNPJ no lugar do CPF do dono (`REMETENTE_*` no `.env.prod`, etapa `frete`), conferindo se passa a precisar de nota fiscal.
 
 A lista completa está em [frontend/README.md#pendências](frontend/README.md#pendências).
 
 ## Mudanças importantes recentes
 
+- **2026-12-04:** etiqueta do Melhor Envio pelo painel (branch `etiqueta`, ainda não testada no sandbox): compra, impressão, rastreio por consulta e cancelamento junto com o pedido. CPF de quem recebe no checkout e na conta (migração V5, que também guarda `frete_servico` no pedido e `etiqueta_ids` no envio). Remetente em `REMETENTE_*`, na etapa `frete` do `setup.sh`.
 - **2026-12-04:** documentação reunida em `docs/` na raiz (decisão do dono): `SEGURANCA.md`, `arquitetura.svg`, os diagramas de `backend/docs` e `frontend/docs` (agora `docs/backend` e `docs/frontend`, com os geradores) e o `FERRAMENTAS.md`, que virou do projeto inteiro (`docs/FERRAMENTAS.md`, uma seção por parte; hoje só o `gcloud` da produção). Ficaram fora só os READMEs e este arquivo. A explicação da API saiu do README da raiz para o `backend/README.md` (a raiz ficou com o resumo de cada parte). O "P" do favicon passou a ser o da Anton, a fonte do "PACK" do site.
 - **2026-12-04:** favicon ("P." branco sobre preto, com o ponto laranja), imagem de compartilhamento (`public/og.png`, "PACK."), canonical e `og:url` em todas as páginas (`headDoSite`, pelo `__root`), prévia e dados estruturados da peça na página de produto, `robots.txt` e `/sitemap.xml` (rota de servidor com as peças e coleções da API). Os ícones e o `og.png` não têm gerador no projeto: ficam prontos na `public/`.
 - **2026-12-04:** pagamento ligado na produção (etapa `pagamento` do `setup.sh`, revisão `pack-api-00039`) e mesclado na `main`. A produção não tinha nenhum pedido, então o cancelamento por prazo não mexeu em nada. As credenciais de teste das aplicações novas também começam com `APP_USR-`: o código não depende do prefixo para funcionar.
@@ -137,9 +146,5 @@ A lista completa está em [frontend/README.md#pendências](frontend/README.md#pe
   - o "ADICIONAR" vira ícone no card estreito;
   - a página de produto não tem mais rolagem lateral.
 - **2026-11-19:** 10 produtos da demonstração cadastrados na produção, pela API.
-- **2026-11-18:** site publicado na Cloudflare Workers, com deploy automático depois dos testes (PR #10).
-- **2026-11-18:** Flyway no lugar do `ddl-auto=update` (PR #9). A estrutura de produção foi conferida e é igual à V1.
-- **2026-11-12:** frontend mesclado na `main` (PR #5) e depois ligado à API de ponta a ponta.
-- **2026-11-07:** correções de segurança da API (PRs #1 e #3): limite por IP, limite de tentativas, IP real via BFF.
 
 O Ward, um monitor de arquitetura das aplicações, é um projeto separado, em `Projects/Ward`. Não é desenvolvido aqui.

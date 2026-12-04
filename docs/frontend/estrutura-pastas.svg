@@ -121,9 +121,9 @@
 <text x="903.8" y="712" font-size="13" fill="#3d5c3d">#</text>
 <text x="919.5" y="712" font-size="13" fill="#6e8b6e">avisa o topo da home quando o pré-loader termina</text>
 <text x="28" y="734" font-size="13" fill="#2e4a2e" xml:space="preserve">│   │   ├── </text>
-<text x="121.8" y="734" font-size="13" fill="#ffa657" xml:space="preserve">checkout.ts  dominio.ts</text>
+<text x="121.8" y="734" font-size="13" fill="#ffa657" xml:space="preserve">checkout.ts  dominio.ts  cpf.ts</text>
 <text x="903.8" y="734" font-size="13" fill="#3d5c3d">#</text>
-<text x="919.5" y="734" font-size="13" fill="#6e8b6e">cálculo do total e valores fixos da loja</text>
+<text x="919.5" y="734" font-size="13" fill="#6e8b6e">cálculo do total, valores fixos da loja e o CPF</text>
 <text x="28" y="756" font-size="13" fill="#2e4a2e" xml:space="preserve">│   │   ├── </text>
 <text x="121.8" y="756" font-size="13" fill="#ffa657" xml:space="preserve">table.ts</text>
 <text x="903.8" y="756" font-size="13" fill="#3d5c3d">#</text>

@@ -51,6 +51,7 @@ O que o Pack faz para se proteger: cada ataque, a defesa e onde ela está no có
 | **Preço, frete ou total adulterado** | A API calcula tudo e refaz a cotação do frete; o checkout manda só o id da opção (e o preço visto, para conferir) | checkout, `order/frete/` |
 | **Pagar menos, em outra moeda ou aprovar sem pagar** | O pagamento precisa ter o valor exato, em BRL; a equipe só aprova no painel os recebidos por fora (`OUTRO`) | `PaymentService` |
 | **Segurar o estoque sem pagar** | Pedido não pago em 30 min (+10) é cancelado, depois de conferir no Mercado Pago | `PrazoDePagamento` |
+| **Etiqueta comprada duas vezes** (duplo clique no painel) | O pedido fica travado no banco durante a compra; um envio por pedido | `ShipmentService.gerarEtiqueta` |
 | **Estorno duplicado** | Chave de idempotência por pagamento; pedido cancelado não volta | `MercadoPago.estornar` |
 | **Pular etapas do pedido ou mexer no estoque sem registro** | O status só avança na ordem; o estoque só muda por movimento, com histórico | `order/`, `InventoryMovementService` |
 | **Ler detalhes internos no erro** | Erros num JSON fixo; 5xx viram mensagem genérica, na API e no site | `GlobalExceptionHandler` |
@@ -66,6 +67,7 @@ O que o Pack faz para se proteger: cada ataque, a defesa e onde ela está no có
 ## Segredos e dados guardados
 
 - **Segredos de produção** (banco, JWT, admin, chave do BFF, Resend, Melhor Envio, Mercado Pago) ficam no **Secret Manager** e chegam à API como variáveis de ambiente. A chave do BFF do site fica como segredo do Worker na Cloudflare. No computador, só no `backend/.env.prod`, fora do git.
+- **CPF:** o do cliente fica só com os números, na conta e copiado no pedido (a etiqueta exige). O cliente vê o próprio; a equipe, com `CUSTOMER_READ` ou `ORDER_MANAGE`. Apagar a conta tira o CPF dela; o do pedido fica, como o endereço. O do remetente (a loja) fica no Secret Manager.
 - **Cartão:** nunca passa pela Pack. O cliente paga na página do Mercado Pago; a API guarda só o id do pagamento.
 - **E-mails:** o log tem só o assunto. O link de nova senha nunca vai para os logs da produção. O alerta `java/sensitive-log` do CodeQL no `EnvioNoLog` foi dispensado com justificativa: o e-mail inteiro só aparece no log fora da produção, e um teste garante isso.
 - **Permissões mínimas:** a API só lê os próprios segredos e grava no bucket de fotos; o deploy não mexe em permissões; o disjuntor só mexe na API. O container roda sem root, e o `Dockerfile` atualiza os pacotes do Alpine.
@@ -84,6 +86,8 @@ O que **não** está coberto hoje, de propósito ou por custo:
 - **Pagamento real:** a produção usa o token de produção do Mercado Pago. Hoje ninguém compra porque o estoque está em 0.
 - **Aviso do Mercado Pago reenviado:** a assinatura não tem prazo, mas reenviar não muda nada, porque a API consulta a situação real.
 - **Falhas no meio do pagamento:** um estorno feito com o banco falhando logo depois deixa o pedido como estava (a idempotência impede o segundo estorno); um pagamento cujo aviso nunca chega pode ficar aprovado com o pedido cancelado, visível no painel do Mercado Pago.
+- **Link da etiqueta:** é público (quem tiver o link abre o PDF, com nomes e endereços). Só a equipe o pede, e a API não o guarda: cada clique em imprimir gera um novo.
+- **Etiqueta paga e não gravada:** se o banco falhar logo depois da compra no Melhor Envio, a etiqueta fica paga sem envio na Pack; os ids ficam no log para achá-la lá.
 - **Frete pela tabela de reserva:** com o Melhor Envio fora, a cotação sai da tabela por região, que pode diferir do real. Sem disjuntor: cada cálculo espera até 5 s.
 
 ## Como manter

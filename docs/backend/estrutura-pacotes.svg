@@ -1,13 +1,13 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1456" height="1305" viewBox="0 0 1456 1305">
+<svg xmlns="http://www.w3.org/2000/svg" width="1456" height="1369" viewBox="0 0 1456 1369">
 <defs><style>text{font-family:JetBrains Mono, Fira Code, monospace;}</style></defs>
 <defs><style>@import url("https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&amp;display=swap");</style></defs>
-<rect width="1456" height="1305" fill="#0d1117"/>
-<rect x="14" y="0" width="238" height="1305" fill="#17121a" rx="0"/>
-<rect x="252" y="0" width="238" height="1305" fill="#0d1a2e" rx="0"/>
-<rect x="490" y="0" width="238" height="1305" fill="#0e1f1a" rx="0"/>
-<rect x="728" y="0" width="238" height="1305" fill="#1a0f1a" rx="0"/>
-<rect x="966" y="0" width="238" height="1305" fill="#1a1506" rx="0"/>
-<rect x="1204" y="0" width="238" height="1305" fill="#0d1a0d" rx="0"/>
+<rect width="1456" height="1369" fill="#0d1117"/>
+<rect x="14" y="0" width="238" height="1369" fill="#17121a" rx="0"/>
+<rect x="252" y="0" width="238" height="1369" fill="#0d1a2e" rx="0"/>
+<rect x="490" y="0" width="238" height="1369" fill="#0e1f1a" rx="0"/>
+<rect x="728" y="0" width="238" height="1369" fill="#1a0f1a" rx="0"/>
+<rect x="966" y="0" width="238" height="1369" fill="#1a1506" rx="0"/>
+<rect x="1204" y="0" width="238" height="1369" fill="#0d1a0d" rx="0"/>
 <text x="133" y="18" text-anchor="middle" font-family="JetBrains Mono, Fira Code, monospace" font-size="8" font-weight="700" fill="#d2a8ff" letter-spacing="2" opacity="0.7">CROSS-CUTTING</text>
 <text x="371" y="18" text-anchor="middle" font-family="JetBrains Mono, Fira Code, monospace" font-size="8" font-weight="700" fill="#79c0ff" letter-spacing="2" opacity="0.7">STAFF</text>
 <text x="609" y="18" text-anchor="middle" font-family="JetBrains Mono, Fira Code, monospace" font-size="8" font-weight="700" fill="#3bca6d" letter-spacing="2" opacity="0.7">CUSTOMER</text>
@@ -238,8 +238,8 @@
   <text x="18" y="71" font-family="JetBrains Mono, Fira Code, monospace" font-size="9" fill="#8b949e">RolePermission ·req</text>
 </g>
 <g transform="translate(504,30)">
-  <rect x="2" y="2" width="210" height="132" rx="5" fill="rgba(0,0,0,0.25)"/>
-  <rect width="210" height="132" rx="5" fill="#0d1117" stroke="#0e3a2a" stroke-width="1.2"/>
+  <rect x="2" y="2" width="210" height="149" rx="5" fill="rgba(0,0,0,0.25)"/>
+  <rect width="210" height="149" rx="5" fill="#0d1117" stroke="#0e3a2a" stroke-width="1.2"/>
   <rect width="210" height="24" rx="5" fill="#0e3a2a"/>
   <rect y="19" width="210" height="5" fill="#0e3a2a"/>
   <text x="8" y="18" font-family="JetBrains Mono, Fira Code, monospace" font-size="10" font-weight="700" fill="#3bca6d">customer/customer/</text>
@@ -253,10 +253,12 @@
   <text x="18" y="88" font-family="JetBrains Mono, Fira Code, monospace" font-size="9" fill="#8b949e">Customer ·res</text>
   <circle cx="10" cy="101" r="2.5" fill="#3bca6d" opacity="0.9"/>
   <text x="18" y="105" font-family="JetBrains Mono, Fira Code, monospace" font-size="9" fill="#3bca6d">Customer ·svc</text>
-  <circle cx="10" cy="118" r="2.5" fill="#56d4dd" opacity="0.9"/>
-  <text x="18" y="122" font-family="JetBrains Mono, Fira Code, monospace" font-size="9" fill="#56d4dd">Customer ·ctrl</text>
+  <circle cx="10" cy="118" r="2.5" fill="#ffa657" opacity="0.9"/>
+  <text x="18" y="122" font-family="JetBrains Mono, Fira Code, monospace" font-size="9" fill="#ffa657">Cpf</text>
+  <circle cx="10" cy="135" r="2.5" fill="#56d4dd" opacity="0.9"/>
+  <text x="18" y="139" font-family="JetBrains Mono, Fira Code, monospace" font-size="9" fill="#56d4dd">Customer ·ctrl</text>
 </g>
-<g transform="translate(504,174)">
+<g transform="translate(504,191)">
   <rect x="2" y="2" width="210" height="149" rx="5" fill="rgba(0,0,0,0.25)"/>
   <rect width="210" height="149" rx="5" fill="#0d1117" stroke="#0e3a2a" stroke-width="1.2"/>
   <rect width="210" height="24" rx="5" fill="#0e3a2a"/>
@@ -277,7 +279,7 @@
   <circle cx="10" cy="135" r="2.5" fill="#56d4dd" opacity="0.9"/>
   <text x="18" y="139" font-family="JetBrains Mono, Fira Code, monospace" font-size="9" fill="#56d4dd">Contato ·ctrl</text>
 </g>
-<g transform="translate(504,335)">
+<g transform="translate(504,352)">
   <rect x="2" y="2" width="210" height="132" rx="5" fill="rgba(0,0,0,0.25)"/>
   <rect width="210" height="132" rx="5" fill="#0d1117" stroke="#0e3a2a" stroke-width="1.2"/>
   <rect width="210" height="24" rx="5" fill="#0e3a2a"/>
@@ -296,7 +298,7 @@
   <circle cx="10" cy="118" r="2.5" fill="#56d4dd" opacity="0.9"/>
   <text x="18" y="122" font-family="JetBrains Mono, Fira Code, monospace" font-size="9" fill="#56d4dd">Address ·ctrl</text>
 </g>
-<g transform="translate(504,479)">
+<g transform="translate(504,496)">
   <rect x="2" y="2" width="210" height="149" rx="5" fill="rgba(0,0,0,0.25)"/>
   <rect width="210" height="149" rx="5" fill="#0d1117" stroke="#0e3a2a" stroke-width="1.2"/>
   <rect width="210" height="24" rx="5" fill="#0e3a2a"/>
@@ -449,6 +451,27 @@
   <text x="18" y="122" font-family="JetBrains Mono, Fira Code, monospace" font-size="9" fill="#56d4dd">Shipment ·ctrl</text>
 </g>
 <g transform="translate(980,767)">
+  <rect x="2" y="2" width="210" height="149" rx="5" fill="rgba(0,0,0,0.25)"/>
+  <rect width="210" height="149" rx="5" fill="#0d1117" stroke="#3a2a00" stroke-width="1.2"/>
+  <rect width="210" height="24" rx="5" fill="#3a2a00"/>
+  <rect y="19" width="210" height="5" fill="#3a2a00"/>
+  <text x="8" y="18" font-family="JetBrains Mono, Fira Code, monospace" font-size="10" font-weight="700" fill="#ffa657">order/shipment/etiqueta/</text>
+  <circle cx="10" cy="33" r="2.5" fill="#ffa657" opacity="0.9"/>
+  <text x="18" y="37" font-family="JetBrains Mono, Fira Code, monospace" font-size="9" fill="#ffa657">EmissorDeEtiqueta</text>
+  <circle cx="10" cy="50" r="2.5" fill="#ffa657" opacity="0.9"/>
+  <text x="18" y="54" font-family="JetBrains Mono, Fira Code, monospace" font-size="9" fill="#ffa657">EtiquetaPeloMelhorEnvio</text>
+  <circle cx="10" cy="67" r="2.5" fill="#ffa657" opacity="0.9"/>
+  <text x="18" y="71" font-family="JetBrains Mono, Fira Code, monospace" font-size="9" fill="#ffa657">SemEmissor</text>
+  <circle cx="10" cy="84" r="2.5" fill="#ffa657" opacity="0.9"/>
+  <text x="18" y="88" font-family="JetBrains Mono, Fira Code, monospace" font-size="9" fill="#ffa657">EtiquetaConfig</text>
+  <circle cx="10" cy="101" r="2.5" fill="#ffa657" opacity="0.9"/>
+  <text x="18" y="105" font-family="JetBrains Mono, Fira Code, monospace" font-size="9" fill="#ffa657">PedidoDaEtiqueta</text>
+  <circle cx="10" cy="118" r="2.5" fill="#ffa657" opacity="0.9"/>
+  <text x="18" y="122" font-family="JetBrains Mono, Fira Code, monospace" font-size="9" fill="#ffa657">SituacaoDaEtiqueta</text>
+  <circle cx="10" cy="135" r="2.5" fill="#ffa657" opacity="0.9"/>
+  <text x="18" y="139" font-family="JetBrains Mono, Fira Code, monospace" font-size="9" fill="#ffa657">RastreioDasEtiquetas</text>
+</g>
+<g transform="translate(980,928)">
   <rect x="2" y="2" width="210" height="217" rx="5" fill="rgba(0,0,0,0.25)"/>
   <rect width="210" height="217" rx="5" fill="#0d1117" stroke="#3a2a00" stroke-width="1.2"/>
   <rect width="210" height="24" rx="5" fill="#3a2a00"/>
@@ -477,7 +500,7 @@
   <circle cx="10" cy="203" r="2.5" fill="#56d4dd" opacity="0.9"/>
   <text x="18" y="207" font-family="JetBrains Mono, Fira Code, monospace" font-size="9" fill="#56d4dd">Frete ·ctrl</text>
 </g>
-<g transform="translate(980,996)">
+<g transform="translate(980,1157)">
   <rect x="2" y="2" width="210" height="132" rx="5" fill="rgba(0,0,0,0.25)"/>
   <rect width="210" height="132" rx="5" fill="#0d1117" stroke="#3a2a00" stroke-width="1.2"/>
   <rect width="210" height="24" rx="5" fill="#3a2a00"/>
@@ -658,24 +681,24 @@
   <circle cx="10" cy="118" r="2.5" fill="#56d4dd" opacity="0.9"/>
   <text x="18" y="122" font-family="JetBrains Mono, Fira Code, monospace" font-size="9" fill="#56d4dd">InventoryMovement ·ctrl</text>
 </g>
-<rect x="10" y="1269" width="872" height="20" rx="4" fill="rgba(0,0,0,0.4)"/>
-<circle cx="19" cy="1279" r="3" fill="#ffa657"/>
-<text x="26" y="1283" font-family="JetBrains Mono, Fira Code, monospace" font-size="8.5" fill="#ffa657">Entity</text>
-<circle cx="115" cy="1279" r="3" fill="#79c0ff"/>
-<text x="122" y="1283" font-family="JetBrains Mono, Fira Code, monospace" font-size="8.5" fill="#79c0ff">Repository</text>
-<circle cx="211" cy="1279" r="3" fill="#3bca6d"/>
-<text x="218" y="1283" font-family="JetBrains Mono, Fira Code, monospace" font-size="8.5" fill="#3bca6d">Service</text>
-<circle cx="307" cy="1279" r="3" fill="#56d4dd"/>
-<text x="314" y="1283" font-family="JetBrains Mono, Fira Code, monospace" font-size="8.5" fill="#56d4dd">Controller</text>
-<circle cx="403" cy="1279" r="3" fill="#8b949e"/>
-<text x="410" y="1283" font-family="JetBrains Mono, Fira Code, monospace" font-size="8.5" fill="#8b949e">DTO (req/res)</text>
-<circle cx="499" cy="1279" r="3" fill="#d2a8ff"/>
-<text x="506" y="1283" font-family="JetBrains Mono, Fira Code, monospace" font-size="8.5" fill="#d2a8ff">Enum</text>
-<circle cx="595" cy="1279" r="3" fill="#f47067"/>
-<text x="602" y="1283" font-family="JetBrains Mono, Fira Code, monospace" font-size="8.5" fill="#f47067">Exception</text>
-<circle cx="691" cy="1279" r="3" fill="#e3b341"/>
-<text x="698" y="1283" font-family="JetBrains Mono, Fira Code, monospace" font-size="8.5" fill="#e3b341">Config</text>
-<circle cx="787" cy="1279" r="3" fill="#58a6ff"/>
-<text x="794" y="1283" font-family="JetBrains Mono, Fira Code, monospace" font-size="8.5" fill="#58a6ff">Main</text>
-<text x="728" y="1277" text-anchor="middle" font-family="JetBrains Mono, Fira Code, monospace" font-size="9" fill="rgba(255,255,255,0.15)" letter-spacing="1.5">PACK API — PACKAGE STRUCTURE</text>
+<rect x="10" y="1317" width="872" height="20" rx="4" fill="rgba(0,0,0,0.4)"/>
+<circle cx="19" cy="1327" r="3" fill="#ffa657"/>
+<text x="26" y="1331" font-family="JetBrains Mono, Fira Code, monospace" font-size="8.5" fill="#ffa657">Entity</text>
+<circle cx="115" cy="1327" r="3" fill="#79c0ff"/>
+<text x="122" y="1331" font-family="JetBrains Mono, Fira Code, monospace" font-size="8.5" fill="#79c0ff">Repository</text>
+<circle cx="211" cy="1327" r="3" fill="#3bca6d"/>
+<text x="218" y="1331" font-family="JetBrains Mono, Fira Code, monospace" font-size="8.5" fill="#3bca6d">Service</text>
+<circle cx="307" cy="1327" r="3" fill="#56d4dd"/>
+<text x="314" y="1331" font-family="JetBrains Mono, Fira Code, monospace" font-size="8.5" fill="#56d4dd">Controller</text>
+<circle cx="403" cy="1327" r="3" fill="#8b949e"/>
+<text x="410" y="1331" font-family="JetBrains Mono, Fira Code, monospace" font-size="8.5" fill="#8b949e">DTO (req/res)</text>
+<circle cx="499" cy="1327" r="3" fill="#d2a8ff"/>
+<text x="506" y="1331" font-family="JetBrains Mono, Fira Code, monospace" font-size="8.5" fill="#d2a8ff">Enum</text>
+<circle cx="595" cy="1327" r="3" fill="#f47067"/>
+<text x="602" y="1331" font-family="JetBrains Mono, Fira Code, monospace" font-size="8.5" fill="#f47067">Exception</text>
+<circle cx="691" cy="1327" r="3" fill="#e3b341"/>
+<text x="698" y="1331" font-family="JetBrains Mono, Fira Code, monospace" font-size="8.5" fill="#e3b341">Config</text>
+<circle cx="787" cy="1327" r="3" fill="#58a6ff"/>
+<text x="794" y="1331" font-family="JetBrains Mono, Fira Code, monospace" font-size="8.5" fill="#58a6ff">Main</text>
+<text x="728" y="1359" text-anchor="middle" font-family="JetBrains Mono, Fira Code, monospace" font-size="9" fill="rgba(255,255,255,0.15)" letter-spacing="1.5">PACK API — PACKAGE STRUCTURE</text>
 </svg>

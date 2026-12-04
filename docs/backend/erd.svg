@@ -7,7 +7,7 @@
 <text x="542" y="110" font-family="JetBrains Mono,monospace" font-size="10" font-weight="700" fill="#3bca6d" opacity="0.85" letter-spacing="2.5">CUSTOMER</text>
 <rect x="800" y="90" width="470" height="159" rx="10" fill="#1a0f1a" stroke="#d2a8ff" stroke-opacity="0.35" stroke-width="1"/>
 <text x="812" y="110" font-family="JetBrains Mono,monospace" font-size="10" font-weight="700" fill="#d2a8ff" opacity="0.85" letter-spacing="2.5">CART</text>
-<rect x="800" y="280" width="470" height="594" rx="10" fill="#1a1506" stroke="#ffa657" stroke-opacity="0.35" stroke-width="1"/>
+<rect x="800" y="280" width="470" height="636" rx="10" fill="#1a1506" stroke="#ffa657" stroke-opacity="0.35" stroke-width="1"/>
 <text x="812" y="300" font-family="JetBrains Mono,monospace" font-size="10" font-weight="700" fill="#ffa657" opacity="0.85" letter-spacing="2.5">ORDER</text>
 <rect x="1310" y="90" width="710" height="1060" rx="10" fill="#0d1a0d" stroke="#58a6ff" stroke-opacity="0.35" stroke-width="1"/>
 <text x="1322" y="110" font-family="JetBrains Mono,monospace" font-size="10" font-weight="700" fill="#58a6ff" opacity="0.85" letter-spacing="2.5">PRODUCT</text>
@@ -20,9 +20,9 @@
 <path d="M375,383 C367,383 367,519 360,519" stroke="#2d5080" stroke-width="1.1" fill="none" opacity="0.75"/>
 <circle cx="375" cy="383" r="2.5" fill="#2d5080" opacity="0.85"/>
 <circle cx="360" cy="519" r="2.5" fill="#2d5080" opacity="0.85"/>
-<line x1="645" y1="433" x2="645" y2="470" stroke="#2d5080" stroke-width="1.1" opacity="0.75"/>
-<circle cx="645" cy="433" r="2.5" fill="#2d5080" opacity="0.85"/>
-<circle cx="645" cy="470" r="2.5" fill="#2d5080" opacity="0.85"/>
+<line x1="645" y1="454" x2="645" y2="476" stroke="#2d5080" stroke-width="1.1" opacity="0.75"/>
+<circle cx="645" cy="454" r="2.5" fill="#2d5080" opacity="0.85"/>
+<circle cx="645" cy="476" r="2.5" fill="#2d5080" opacity="0.85"/>
 <path d="M540,317 L518,317 L518,1018 L540,1018" stroke="#2d5080" stroke-width="1.1" fill="none" opacity="0.75"/>
 <circle cx="540" cy="317" r="2.5" fill="#2d5080" opacity="0.85"/>
 <circle cx="540" cy="1018" r="2.5" fill="#2d5080" opacity="0.85"/>
@@ -59,9 +59,9 @@
 <path d="M1020,534 C1035,534 1035,534 1050,534" stroke="#2d5080" stroke-width="1.1" fill="none" opacity="0.75"/>
 <circle cx="1020" cy="534" r="2.5" fill="#2d5080" opacity="0.85"/>
 <circle cx="1050" cy="534" r="2.5" fill="#2d5080" opacity="0.85"/>
-<path d="M1020,576 C1035,576 1035,696 1050,696" stroke="#2d5080" stroke-width="1.1" fill="none" opacity="0.75"/>
+<path d="M1020,576 C1035,576 1035,724 1050,724" stroke="#2d5080" stroke-width="1.1" fill="none" opacity="0.75"/>
 <circle cx="1020" cy="576" r="2.5" fill="#2d5080" opacity="0.85"/>
-<circle cx="1050" cy="696" r="2.5" fill="#2d5080" opacity="0.85"/>
+<circle cx="1050" cy="724" r="2.5" fill="#2d5080" opacity="0.85"/>
 <path d="M750,317 L775,317 L775,182 L810,182" stroke="#2d5080" stroke-width="1.1" fill="none" opacity="0.75"/>
 <circle cx="750" cy="317" r="2.5" fill="#2d5080" opacity="0.85"/>
 <circle cx="810" cy="182" r="2.5" fill="#2d5080" opacity="0.85"/>
@@ -71,8 +71,8 @@
 <path d="M1260,203 L1283,203 L1283,457 L1320,457" stroke="#2d5080" stroke-width="1.1" fill="none" opacity="0.75"/>
 <circle cx="1260" cy="203" r="2.5" fill="#2d5080" opacity="0.85"/>
 <circle cx="1320" cy="457" r="2.5" fill="#2d5080" opacity="0.85"/>
-<path d="M1260,717 L1296,717 L1296,478 L1320,478" stroke="#2d5080" stroke-width="1.1" fill="none" opacity="0.75"/>
-<circle cx="1260" cy="717" r="2.5" fill="#2d5080" opacity="0.85"/>
+<path d="M1260,745 L1296,745 L1296,478 L1320,478" stroke="#2d5080" stroke-width="1.1" fill="none" opacity="0.75"/>
+<circle cx="1260" cy="745" r="2.5" fill="#2d5080" opacity="0.85"/>
 <circle cx="1320" cy="478" r="2.5" fill="#2d5080" opacity="0.85"/>
 <g transform="translate(30,124)">
   <rect x="3" y="3" width="210" height="132" rx="6" fill="rgba(0,0,0,0.3)"/>
@@ -186,8 +186,8 @@
   <text x="68" y="104" font-family="JetBrains Mono,Fira Code,monospace" font-size="10" fill="#c9d1d9">criado_em</text>
 </g>
 <g transform="translate(540,280)">
-  <rect x="3" y="3" width="210" height="153" rx="6" fill="rgba(0,0,0,0.3)"/>
-  <rect width="210" height="153" rx="6" fill="#0f1925" stroke="#1f3a5f" stroke-width="1.5"/>
+  <rect x="3" y="3" width="210" height="174" rx="6" fill="rgba(0,0,0,0.3)"/>
+  <rect width="210" height="174" rx="6" fill="#0f1925" stroke="#1f3a5f" stroke-width="1.5"/>
   <rect width="210" height="27" rx="6" fill="#1a3358"/>
   <rect y="21" width="210" height="6" fill="#1a3358"/>
   <text x="105" y="21" text-anchor="middle" font-family="JetBrains Mono,Fira Code,monospace" font-size="11" font-weight="700" fill="#58a6ff">CUSTOMER</text>
@@ -213,12 +213,16 @@
   <line x1="1" y1="111" x2="209" y2="111" stroke="#1f3a5f" stroke-width="0.4" opacity="0.5"/>
   <text x="8" y="125" font-family="JetBrains Mono,Fira Code,monospace" font-size="9" fill="#6e7681">string</text>
   <text x="68" y="125" font-family="JetBrains Mono,Fira Code,monospace" font-size="10" fill="#c9d1d9">telefone</text>
-  <path d="M0,132 h210 v15 q0,6 -6,6 h-198 q-6,0 -6,-6 z" fill="#111e2b"/>
+  <rect y="132" width="210" height="21" fill="#111e2b"/>
   <line x1="1" y1="132" x2="209" y2="132" stroke="#1f3a5f" stroke-width="0.4" opacity="0.5"/>
-  <text x="8" y="146" font-family="JetBrains Mono,Fira Code,monospace" font-size="9" fill="#6e7681">datetime</text>
-  <text x="68" y="146" font-family="JetBrains Mono,Fira Code,monospace" font-size="10" fill="#c9d1d9">criado_em</text>
+  <text x="8" y="146" font-family="JetBrains Mono,Fira Code,monospace" font-size="9" fill="#6e7681">string</text>
+  <text x="68" y="146" font-family="JetBrains Mono,Fira Code,monospace" font-size="10" fill="#c9d1d9">cpf</text>
+  <path d="M0,153 h210 v15 q0,6 -6,6 h-198 q-6,0 -6,-6 z" fill="#0f1925"/>
+  <line x1="1" y1="153" x2="209" y2="153" stroke="#1f3a5f" stroke-width="0.4" opacity="0.5"/>
+  <text x="8" y="167" font-family="JetBrains Mono,Fira Code,monospace" font-size="9" fill="#6e7681">datetime</text>
+  <text x="68" y="167" font-family="JetBrains Mono,Fira Code,monospace" font-size="10" fill="#c9d1d9">criado_em</text>
 </g>
-<g transform="translate(540,470)">
+<g transform="translate(540,476)">
   <rect x="3" y="3" width="210" height="258" rx="6" fill="rgba(0,0,0,0.3)"/>
   <rect width="210" height="258" rx="6" fill="#0f1925" stroke="#1f3a5f" stroke-width="1.5"/>
   <rect width="210" height="27" rx="6" fill="#1a3358"/>
@@ -418,8 +422,8 @@
   <text x="68" y="125" font-family="JetBrains Mono,Fira Code,monospace" font-size="10" fill="#c9d1d9">validade</text>
 </g>
 <g transform="translate(810,476)">
-  <rect x="3" y="3" width="210" height="384" rx="6" fill="rgba(0,0,0,0.3)"/>
-  <rect width="210" height="384" rx="6" fill="#0f1925" stroke="#1f3a5f" stroke-width="1.5"/>
+  <rect x="3" y="3" width="210" height="426" rx="6" fill="rgba(0,0,0,0.3)"/>
+  <rect width="210" height="426" rx="6" fill="#0f1925" stroke="#1f3a5f" stroke-width="1.5"/>
   <rect width="210" height="27" rx="6" fill="#1a3358"/>
   <rect y="21" width="210" height="6" fill="#1a3358"/>
   <text x="105" y="21" text-anchor="middle" font-family="JetBrains Mono,Fira Code,monospace" font-size="11" font-weight="700" fill="#58a6ff">ORDER</text>
@@ -449,51 +453,59 @@
   <rect y="132" width="210" height="21" fill="#111e2b"/>
   <line x1="1" y1="132" x2="209" y2="132" stroke="#1f3a5f" stroke-width="0.4" opacity="0.5"/>
   <text x="8" y="146" font-family="JetBrains Mono,Fira Code,monospace" font-size="9" fill="#6e7681">string</text>
-  <text x="68" y="146" font-family="JetBrains Mono,Fira Code,monospace" font-size="10" fill="#c9d1d9">frete_tipo</text>
+  <text x="68" y="146" font-family="JetBrains Mono,Fira Code,monospace" font-size="10" fill="#c9d1d9">frete_servico</text>
   <rect y="153" width="210" height="21" fill="#0f1925"/>
   <line x1="1" y1="153" x2="209" y2="153" stroke="#1f3a5f" stroke-width="0.4" opacity="0.5"/>
   <text x="8" y="167" font-family="JetBrains Mono,Fira Code,monospace" font-size="9" fill="#6e7681">string</text>
-  <text x="68" y="167" font-family="JetBrains Mono,Fira Code,monospace" font-size="10" fill="#c9d1d9">frete_transportadora</text>
+  <text x="68" y="167" font-family="JetBrains Mono,Fira Code,monospace" font-size="10" fill="#c9d1d9">frete_tipo</text>
   <rect y="174" width="210" height="21" fill="#111e2b"/>
   <line x1="1" y1="174" x2="209" y2="174" stroke="#1f3a5f" stroke-width="0.4" opacity="0.5"/>
-  <text x="8" y="188" font-family="JetBrains Mono,Fira Code,monospace" font-size="9" fill="#6e7681">decimal</text>
-  <text x="68" y="188" font-family="JetBrains Mono,Fira Code,monospace" font-size="10" fill="#c9d1d9">frete_preco</text>
+  <text x="8" y="188" font-family="JetBrains Mono,Fira Code,monospace" font-size="9" fill="#6e7681">string</text>
+  <text x="68" y="188" font-family="JetBrains Mono,Fira Code,monospace" font-size="10" fill="#c9d1d9">frete_transportadora</text>
   <rect y="195" width="210" height="21" fill="#0f1925"/>
   <line x1="1" y1="195" x2="209" y2="195" stroke="#1f3a5f" stroke-width="0.4" opacity="0.5"/>
-  <text x="8" y="209" font-family="JetBrains Mono,Fira Code,monospace" font-size="9" fill="#6e7681">int</text>
-  <text x="68" y="209" font-family="JetBrains Mono,Fira Code,monospace" font-size="10" fill="#c9d1d9">frete_prazo_dias</text>
+  <text x="8" y="209" font-family="JetBrains Mono,Fira Code,monospace" font-size="9" fill="#6e7681">decimal</text>
+  <text x="68" y="209" font-family="JetBrains Mono,Fira Code,monospace" font-size="10" fill="#c9d1d9">frete_preco</text>
   <rect y="216" width="210" height="21" fill="#111e2b"/>
   <line x1="1" y1="216" x2="209" y2="216" stroke="#1f3a5f" stroke-width="0.4" opacity="0.5"/>
-  <text x="8" y="230" font-family="JetBrains Mono,Fira Code,monospace" font-size="9" fill="#6e7681">string</text>
-  <text x="68" y="230" font-family="JetBrains Mono,Fira Code,monospace" font-size="10" fill="#c9d1d9">endereco_cep</text>
+  <text x="8" y="230" font-family="JetBrains Mono,Fira Code,monospace" font-size="9" fill="#6e7681">int</text>
+  <text x="68" y="230" font-family="JetBrains Mono,Fira Code,monospace" font-size="10" fill="#c9d1d9">frete_prazo_dias</text>
   <rect y="237" width="210" height="21" fill="#0f1925"/>
   <line x1="1" y1="237" x2="209" y2="237" stroke="#1f3a5f" stroke-width="0.4" opacity="0.5"/>
   <text x="8" y="251" font-family="JetBrains Mono,Fira Code,monospace" font-size="9" fill="#6e7681">string</text>
-  <text x="68" y="251" font-family="JetBrains Mono,Fira Code,monospace" font-size="10" fill="#c9d1d9">endereco_rua</text>
+  <text x="68" y="251" font-family="JetBrains Mono,Fira Code,monospace" font-size="10" fill="#c9d1d9">endereco_cep</text>
   <rect y="258" width="210" height="21" fill="#111e2b"/>
   <line x1="1" y1="258" x2="209" y2="258" stroke="#1f3a5f" stroke-width="0.4" opacity="0.5"/>
   <text x="8" y="272" font-family="JetBrains Mono,Fira Code,monospace" font-size="9" fill="#6e7681">string</text>
-  <text x="68" y="272" font-family="JetBrains Mono,Fira Code,monospace" font-size="10" fill="#c9d1d9">endereco_numero</text>
+  <text x="68" y="272" font-family="JetBrains Mono,Fira Code,monospace" font-size="10" fill="#c9d1d9">endereco_rua</text>
   <rect y="279" width="210" height="21" fill="#0f1925"/>
   <line x1="1" y1="279" x2="209" y2="279" stroke="#1f3a5f" stroke-width="0.4" opacity="0.5"/>
   <text x="8" y="293" font-family="JetBrains Mono,Fira Code,monospace" font-size="9" fill="#6e7681">string</text>
-  <text x="68" y="293" font-family="JetBrains Mono,Fira Code,monospace" font-size="10" fill="#c9d1d9">endereco_complemento</text>
+  <text x="68" y="293" font-family="JetBrains Mono,Fira Code,monospace" font-size="10" fill="#c9d1d9">endereco_numero</text>
   <rect y="300" width="210" height="21" fill="#111e2b"/>
   <line x1="1" y1="300" x2="209" y2="300" stroke="#1f3a5f" stroke-width="0.4" opacity="0.5"/>
   <text x="8" y="314" font-family="JetBrains Mono,Fira Code,monospace" font-size="9" fill="#6e7681">string</text>
-  <text x="68" y="314" font-family="JetBrains Mono,Fira Code,monospace" font-size="10" fill="#c9d1d9">endereco_bairro</text>
+  <text x="68" y="314" font-family="JetBrains Mono,Fira Code,monospace" font-size="10" fill="#c9d1d9">endereco_complemento</text>
   <rect y="321" width="210" height="21" fill="#0f1925"/>
   <line x1="1" y1="321" x2="209" y2="321" stroke="#1f3a5f" stroke-width="0.4" opacity="0.5"/>
   <text x="8" y="335" font-family="JetBrains Mono,Fira Code,monospace" font-size="9" fill="#6e7681">string</text>
-  <text x="68" y="335" font-family="JetBrains Mono,Fira Code,monospace" font-size="10" fill="#c9d1d9">endereco_cidade</text>
+  <text x="68" y="335" font-family="JetBrains Mono,Fira Code,monospace" font-size="10" fill="#c9d1d9">endereco_bairro</text>
   <rect y="342" width="210" height="21" fill="#111e2b"/>
   <line x1="1" y1="342" x2="209" y2="342" stroke="#1f3a5f" stroke-width="0.4" opacity="0.5"/>
   <text x="8" y="356" font-family="JetBrains Mono,Fira Code,monospace" font-size="9" fill="#6e7681">string</text>
-  <text x="68" y="356" font-family="JetBrains Mono,Fira Code,monospace" font-size="10" fill="#c9d1d9">endereco_estado</text>
-  <path d="M0,363 h210 v15 q0,6 -6,6 h-198 q-6,0 -6,-6 z" fill="#0f1925"/>
+  <text x="68" y="356" font-family="JetBrains Mono,Fira Code,monospace" font-size="10" fill="#c9d1d9">endereco_cidade</text>
+  <rect y="363" width="210" height="21" fill="#0f1925"/>
   <line x1="1" y1="363" x2="209" y2="363" stroke="#1f3a5f" stroke-width="0.4" opacity="0.5"/>
-  <text x="8" y="377" font-family="JetBrains Mono,Fira Code,monospace" font-size="9" fill="#6e7681">datetime</text>
-  <text x="68" y="377" font-family="JetBrains Mono,Fira Code,monospace" font-size="10" fill="#c9d1d9">criado_em</text>
+  <text x="8" y="377" font-family="JetBrains Mono,Fira Code,monospace" font-size="9" fill="#6e7681">string</text>
+  <text x="68" y="377" font-family="JetBrains Mono,Fira Code,monospace" font-size="10" fill="#c9d1d9">endereco_estado</text>
+  <rect y="384" width="210" height="21" fill="#111e2b"/>
+  <line x1="1" y1="384" x2="209" y2="384" stroke="#1f3a5f" stroke-width="0.4" opacity="0.5"/>
+  <text x="8" y="398" font-family="JetBrains Mono,Fira Code,monospace" font-size="9" fill="#6e7681">string</text>
+  <text x="68" y="398" font-family="JetBrains Mono,Fira Code,monospace" font-size="10" fill="#c9d1d9">cliente_cpf</text>
+  <path d="M0,405 h210 v15 q0,6 -6,6 h-198 q-6,0 -6,-6 z" fill="#0f1925"/>
+  <line x1="1" y1="405" x2="209" y2="405" stroke="#1f3a5f" stroke-width="0.4" opacity="0.5"/>
+  <text x="8" y="419" font-family="JetBrains Mono,Fira Code,monospace" font-size="9" fill="#6e7681">datetime</text>
+  <text x="68" y="419" font-family="JetBrains Mono,Fira Code,monospace" font-size="10" fill="#c9d1d9">criado_em</text>
 </g>
 <g transform="translate(1050,314)">
   <rect x="3" y="3" width="210" height="153" rx="6" fill="rgba(0,0,0,0.3)"/>
@@ -530,8 +542,8 @@
   <text x="202" y="146" text-anchor="end" font-family="JetBrains Mono,Fira Code,monospace" font-size="9" font-weight="700" fill="#a5d6ff">UK</text>
 </g>
 <g transform="translate(1050,476)">
-  <rect x="3" y="3" width="210" height="153" rx="6" fill="rgba(0,0,0,0.3)"/>
-  <rect width="210" height="153" rx="6" fill="#0f1925" stroke="#1f3a5f" stroke-width="1.5"/>
+  <rect x="3" y="3" width="210" height="174" rx="6" fill="rgba(0,0,0,0.3)"/>
+  <rect width="210" height="174" rx="6" fill="#0f1925" stroke="#1f3a5f" stroke-width="1.5"/>
   <rect width="210" height="27" rx="6" fill="#1a3358"/>
   <rect y="21" width="210" height="6" fill="#1a3358"/>
   <text x="105" y="21" text-anchor="middle" font-family="JetBrains Mono,Fira Code,monospace" font-size="11" font-weight="700" fill="#58a6ff">SHIPMENT</text>
@@ -557,12 +569,16 @@
   <line x1="1" y1="111" x2="209" y2="111" stroke="#1f3a5f" stroke-width="0.4" opacity="0.5"/>
   <text x="8" y="125" font-family="JetBrains Mono,Fira Code,monospace" font-size="9" fill="#6e7681">string</text>
   <text x="68" y="125" font-family="JetBrains Mono,Fira Code,monospace" font-size="10" fill="#c9d1d9">status</text>
-  <path d="M0,132 h210 v15 q0,6 -6,6 h-198 q-6,0 -6,-6 z" fill="#111e2b"/>
+  <rect y="132" width="210" height="21" fill="#111e2b"/>
   <line x1="1" y1="132" x2="209" y2="132" stroke="#1f3a5f" stroke-width="0.4" opacity="0.5"/>
   <text x="8" y="146" font-family="JetBrains Mono,Fira Code,monospace" font-size="9" fill="#6e7681">datetime</text>
   <text x="68" y="146" font-family="JetBrains Mono,Fira Code,monospace" font-size="10" fill="#c9d1d9">entregue_em</text>
+  <path d="M0,153 h210 v15 q0,6 -6,6 h-198 q-6,0 -6,-6 z" fill="#0f1925"/>
+  <line x1="1" y1="153" x2="209" y2="153" stroke="#1f3a5f" stroke-width="0.4" opacity="0.5"/>
+  <text x="8" y="167" font-family="JetBrains Mono,Fira Code,monospace" font-size="9" fill="#6e7681">string</text>
+  <text x="68" y="167" font-family="JetBrains Mono,Fira Code,monospace" font-size="10" fill="#c9d1d9">etiqueta_ids</text>
 </g>
-<g transform="translate(1050,638)">
+<g transform="translate(1050,666)">
   <rect x="3" y="3" width="210" height="174" rx="6" fill="rgba(0,0,0,0.3)"/>
   <rect width="210" height="174" rx="6" fill="#0f1925" stroke="#1f3a5f" stroke-width="1.5"/>
   <rect width="210" height="27" rx="6" fill="#1a3358"/>

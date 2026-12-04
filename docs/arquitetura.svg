@@ -101,7 +101,7 @@
 <rect x="715.0" y="168" width="140" height="110" rx="10" fill="#161b22" stroke="#30363d"/>
 <g transform="translate(769.0,182.0) scale(1.3333)" fill="none" stroke="#79c0ff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M2 6h12v10H2zM14 10h4l3 3v3h-7z"/><circle cx="6" cy="18" r="2"/><circle cx="17" cy="18" r="2"/></g>
 <text x="785.0" y="236.0" font-family="JetBrains Mono, Fira Code, Consolas, monospace" font-size="12" font-weight="700" fill="#e6edf3" text-anchor="middle" xml:space="preserve">Melhor Envio</text>
-<text x="785.0" y="253.0" font-family="JetBrains Mono, Fira Code, Consolas, monospace" font-size="10.5" font-weight="400" fill="#8b949e" text-anchor="middle" xml:space="preserve">cotação do frete</text>
+<text x="785.0" y="253.0" font-family="JetBrains Mono, Fira Code, Consolas, monospace" font-size="10.5" font-weight="400" fill="#8b949e" text-anchor="middle" xml:space="preserve">frete e etiqueta</text>
 <text x="785.0" y="267.0" font-family="JetBrains Mono, Fira Code, Consolas, monospace" font-size="10.5" font-weight="400" fill="#8b949e" text-anchor="middle" xml:space="preserve">sandbox, por ora</text>
 <rect x="880.0" y="168" width="140" height="110" rx="10" fill="#161b22" stroke="#30363d"/>
 <g transform="translate(934.0,182.0) scale(1.3333)"><path d="M2.023 0v24h5.553v-8.434h2.998L15.326 24h6.65l-5.372-9.258a7.652 7.652 0 0 0 3.316-3.016c.709-1.21 1.062-2.57 1.062-4.08 0-1.462-.353-2.767-1.062-3.91-.709-1.165-1.692-2.079-2.95-2.742C15.737.331 14.355 0 12.823 0Zm5.553 4.87h4.219c.731 0 1.349.125 1.851.376.526.252.925.618 1.2 1.098.274.457.412.994.412 1.611S15.132 9.12 14.88 9.6c-.229.48-.572.856-1.03 1.13-.434.252-.948.38-1.542.38H7.576Z" fill="#e6edf3"/></g>
@@ -187,7 +187,7 @@
 <rect x="653.5" y="331.0" width="28.9" height="18.0" rx="4" fill="#0d1117"/>
 <text x="668.0" y="343.5" font-family="JetBrains Mono, Fira Code, Consolas, monospace" font-size="10.5" font-weight="400" fill="#8b949e" text-anchor="middle" xml:space="preserve">SQL</text>
 <rect x="758.0" y="321.0" width="54.1" height="18.0" rx="4" fill="#0d1117"/>
-<text x="785.0" y="333.5" font-family="JetBrains Mono, Fira Code, Consolas, monospace" font-size="10.5" font-weight="400" fill="#8b949e" text-anchor="middle" xml:space="preserve">cotação</text>
+<text x="785.0" y="333.5" font-family="JetBrains Mono, Fira Code, Consolas, monospace" font-size="10.5" font-weight="400" fill="#8b949e" text-anchor="middle" xml:space="preserve">frete, etiqueta</text>
 <rect x="871.0" y="331.0" width="54.1" height="18.0" rx="4" fill="#0d1117"/>
 <text x="898.0" y="343.5" font-family="JetBrains Mono, Fira Code, Consolas, monospace" font-size="10.5" font-weight="400" fill="#8b949e" text-anchor="middle" xml:space="preserve">e-mails</text>
 <rect x="1083.0" y="321.0" width="72.0" height="18.0" rx="4" fill="#0d1117"/>

@@ -29,7 +29,7 @@ GitHub Actions ──token OIDC, sem senha──► Artifact Registry ──► 
 | **API** | Cloud Run (São Paulo) | O container do Spring Boot. Liga quando chega uma requisição e desliga depois de ~15 min parado |
 | **Banco** | Neon | PostgreSQL 18 serverless, na mesma região; também dorme quando ninguém usa |
 | **Imagens** | Artifact Registry | As imagens Docker publicadas pelo CD (guarda as 2 últimas) |
-| **Segredos** | Secret Manager | Senha do banco, chave do JWT, admin, chave do BFF e as chaves do Resend, do Melhor Envio e do Mercado Pago, entregues como variáveis de ambiente |
+| **Segredos** | Secret Manager | Senha do banco, chave do JWT, admin, chave do BFF e as chaves do Resend, do Melhor Envio e do Mercado Pago e o documento do remetente da etiqueta, entregues como variáveis de ambiente |
 | **Fotos** | Cloud Storage | As fotos dos produtos (ver [Fotos dos produtos](#fotos-dos-produtos)) |
 | **Disjuntor** | Cloud Scheduler, orçamento, Pub/Sub e Cloud Run functions | Tira a API do ar antes de a cota grátis acabar |
 
@@ -110,7 +110,7 @@ bash google-cloud/gcloud-cli-scripts/setup.sh <etapa>     # da raiz do repositó
 | `fotos` | O bucket das fotos e a variável `IMAGENS_BUCKET` (depois, rode `disjuntor` de novo) |
 | `ipreal` | A chave `pack-bff-chave`, com que a API aceita o IP do visitante enviado pelo site |
 | `emails` | A chave do Resend e o `SITE_URL` (links dos e-mails) |
-| `frete` | O token do Melhor Envio, o endereço dele (sandbox ou produção) e o CEP de origem |
+| `frete` | O token do Melhor Envio, o endereço dele (sandbox ou produção), o CEP de origem e o remetente da etiqueta (o documento no Secret Manager) |
 | `pagamento` | O token e a assinatura do webhook do Mercado Pago; no fim, mostra a URL do webhook |
 
 Para trocar uma chave, atualize o `.env.prod` e rode a etapa de novo. Sem as chaves, a API continua funcionando: frete por tabela, pagamento simulado e e-mail só no log.

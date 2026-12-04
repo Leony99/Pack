@@ -25,7 +25,7 @@ A loja da Pack em **TanStack Start** (React 19 com renderização no servidor): 
 | **Loja**             | Home, catálogo com filtros, coleções (drops), produto (galeria, tamanhos, cores, frete) e busca                                             |
 | **Compra**           | Carrinho, cupom, checkout (endereço, entrega, pagamento no Mercado Pago) e acompanhamento do pagamento                                      |
 | **Conta do cliente** | Login, cadastro, recuperação de senha, pedidos (acompanhar, pagar, cancelar), endereços e dados                                             |
-| **Painel da equipe** | Visão geral, produtos, coleções, tags, estoque, pedidos, cupons, clientes, colaboradores, atendimento e newsletter, cada aba pela permissão |
+| **Painel da equipe** | Visão geral, produtos, coleções, tags, estoque, pedidos (com a etiqueta do Melhor Envio), cupons, clientes, colaboradores, atendimento e newsletter, cada aba pela permissão |
 | **Conteúdo**         | Contato, FAQ, tabela de medidas, políticas, newsletter e 404                                                                                |
 
 ## Stack
@@ -150,14 +150,15 @@ Os testes ficam ao lado do código (`*.test.ts`): a simulação da API, o cálcu
 
 **Próximos, nesta ordem:**
 
-1. [ ] **Melhor Envio de produção:** token da conta real, `MELHOR_ENVIO_URL=https://melhorenvio.com.br` e o CEP de origem (etapa `frete` do `setup.sh`).
-2. [ ] **Etiqueta pelo painel:** comprar a etiqueta no Melhor Envio e preencher o rastreio sozinho.
+1. [ ] **Etiqueta no sandbox:** testar a compra, a impressão e o rastreio com um token do sandbox com as permissões da etiqueta.
+2. [ ] **Melhor Envio de produção:** token da conta real (com as permissões da etiqueta), `MELHOR_ENVIO_URL=https://melhorenvio.com.br`, o CEP de origem e o remetente (etapa `frete` do `setup.sh`).
 
 **Ao abrir a loja de verdade**, tudo junto:
 
 - [ ] trocar as 10 peças da demonstração (hoje com estoque 0, de propósito) pelas reais, com peso, medidas e estoque;
 - [ ] revisar os textos de demonstração (FAQ, termos, privacidade, promoções da home, em `src/data`);
-- [ ] domínio próprio: no site (`SITE_URL` e `robots.txt`), na API (`SITE_URL`) e no Resend (`EMAIL_REMETENTE`).
+- [ ] domínio próprio: no site (`SITE_URL` e `robots.txt`), na API (`SITE_URL`) e no Resend (`EMAIL_REMETENTE`);
+- [ ] remetente da etiqueta com o CNPJ da loja no lugar do CPF (`REMETENTE_DOCUMENTO` e o resto de `REMETENTE_*` no `.env.prod`, etapa `frete`). Com CNPJ, conferir se o envio passa a pedir nota fiscal.
 
 ## Documentação
 
