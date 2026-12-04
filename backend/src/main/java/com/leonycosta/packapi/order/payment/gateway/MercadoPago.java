@@ -124,7 +124,7 @@ public class MercadoPago implements GatewayDePagamento {
         try {
             Pagamento p = http.get().uri("/v1/payments/{id}", id).accept(MediaType.APPLICATION_JSON)
                     .retrieve().body(Pagamento.class);
-            return Optional.ofNullable(p).map(Pagamento::traduzido);
+            return Optional.ofNullable(p).map(pagamento -> pagamento.traduzido());
         } catch (HttpClientErrorException.NotFound e) {
             return Optional.empty();
         }
@@ -137,7 +137,7 @@ public class MercadoPago implements GatewayDePagamento {
                 .accept(MediaType.APPLICATION_JSON)
                 .retrieve().body(Busca.class);
         return busca == null || busca.results() == null ? List.of()
-                : busca.results().stream().map(Pagamento::traduzido).toList();
+                : busca.results().stream().map(pagamento -> pagamento.traduzido()).toList();
     }
 
     @Override

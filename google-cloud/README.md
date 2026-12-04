@@ -33,7 +33,7 @@ GitHub Actions ──token OIDC, sem senha──► Artifact Registry ──► 
 | **Fotos** | Cloud Storage | As fotos dos produtos (ver [Fotos dos produtos](#fotos-dos-produtos)) |
 | **Disjuntor** | Cloud Scheduler, orçamento, Pub/Sub e Cloud Run functions | Tira a API do ar antes de a cota grátis acabar |
 
-A API sobe com o perfil `prod` ([`application-prod.properties`](../backend/src/main/resources/application-prod.properties)): pool de conexões pequeno para o Neon grátis, logs enxutos e os cabeçalhos do proxy do Google, para os links saírem em `https://`. O primeiro acesso depois de a API desligar demora de 10 a 30 s, o tempo de o Spring Boot subir.
+A API sobe com o perfil `prod` ([`application-prod.properties`](../backend/src/main/resources/application-prod.properties)): pool de conexões pequeno para o Neon grátis, logs enxutos e os cabeçalhos do proxy do Google, para os links saírem em `https://`. O [despertador](#despertador) mantém a API ligada; se ela desligar mesmo assim, o primeiro acesso demora de 10 a 30 s, o tempo de o Spring Boot subir.
 
 ## Limites
 

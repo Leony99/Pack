@@ -5,8 +5,7 @@
 E-commerce de roupas, feito como projeto de portfólio para estudar como uma aplicação de verdade é organizada, protegida, testada e publicada. Tudo está no ar, com custo zero e deploy automático.
 
 - **Loja:** [pack-loja.pack-frontend.workers.dev](https://pack-loja.pack-frontend.workers.dev)
-- **API:** [Swagger da Pack API](https://pack-api-872578691493.southamerica-east1.run.app/swagger-ui.html) (o primeiro acesso pode levar até 1 minuto: a API dorme quando ninguém usa)
-
+- **API:** [Swagger da Pack API](https://pack-api-872578691493.southamerica-east1.run.app/swagger-ui.html)
 ## As partes
 
 | Pasta | O que é | Stack | Roda em |

@@ -2,7 +2,7 @@
 
 A API REST da loja Pack, em **Spring Boot 4** e **Java 21**, com PostgreSQL. Cobre o fluxo de uma loja: catálogo, estoque, carrinho, cupons, checkout, pagamento, frete, envio e e-mails, com login JWT e acesso por permissão.
 
-**No ar:** [Swagger da Pack API](https://pack-api-872578691493.southamerica-east1.run.app/swagger-ui.html). O primeiro acesso pode levar até 1 minuto: a API dorme quando ninguém usa.
+**No ar:** [Swagger da Pack API](https://pack-api-872578691493.southamerica-east1.run.app/swagger-ui.html). Um [despertador](../google-cloud/README.md#despertador) a mantém ligada; se o Google desligá-la mesmo assim, o primeiro acesso leva de 10 a 30 s.
 
 A visão do projeto inteiro (site, produção e CI/CD) está no [README da raiz](../README.md).
 

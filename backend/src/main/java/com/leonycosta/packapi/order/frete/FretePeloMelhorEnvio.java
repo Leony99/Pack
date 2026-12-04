@@ -65,9 +65,9 @@ public class FretePeloMelhorEnvio implements CalculadoraDeFrete {
                     .retrieve()
                     .body(Servico[].class);
             List<OpcaoDeFrete> opcoes = resposta == null ? List.of() : List.of(resposta).stream()
-                    .filter(Servico::disponivel)
-                    .map(Servico::opcao)
-                    .sorted(Comparator.comparing(OpcaoDeFrete::preco))
+                    .filter(s -> s.disponivel())
+                    .map(s -> s.opcao())
+                    .sorted(Comparator.comparing(o -> o.preco()))
                     .toList();
             if (opcoes.isEmpty()) {
                 // nenhum serviço atende (ex.: CEP que não existe): o cliente vê a mensagem do FreteService

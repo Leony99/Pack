@@ -185,7 +185,7 @@ class MercadoPagoTest {
 
         assertThat(recebido.get("GET /v1/payments/search query"))
                 .contains("external_reference=0a1b2c3d-0000-0000-0000-000000000001");
-        assertThat(pagamentos).extracting(PagamentoNoGateway::id).containsExactly("1", "2");
+        assertThat(pagamentos).extracting(p -> p.id()).containsExactly("1", "2");
     }
 
     @Test

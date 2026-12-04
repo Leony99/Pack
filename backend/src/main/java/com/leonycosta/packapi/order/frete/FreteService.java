@@ -63,8 +63,8 @@ public class FreteService {
         if (pedidos.size() > MAXIMO_DE_ITENS) {
             throw new ParametroInvalidoException("No máximo " + MAXIMO_DE_ITENS + " peças por cotação");
         }
-        Map<UUID, Product> porId = produtos.findAllById(pedidos.stream().map(CotacaoRequest.Item::produtoId).toList())
-                .stream().collect(Collectors.toMap(Product::getId, p -> p));
+        Map<UUID, Product> porId = produtos.findAllById(pedidos.stream().map(i -> i.produtoId()).toList())
+                .stream().collect(Collectors.toMap(p -> p.getId(), p -> p));
         List<ItemDoFrete> itens = new ArrayList<>();
         for (CotacaoRequest.Item pedido : pedidos) {
             Product produto = porId.get(pedido.produtoId());
@@ -92,11 +92,11 @@ public class FreteService {
         }
         BigDecimal subtotal = itens.stream()
                 .map(i -> i.valorUnitario().multiply(BigDecimal.valueOf(i.quantidade())))
-                .reduce(BigDecimal.ZERO, BigDecimal::add);
+                .reduce(BigDecimal.ZERO, (a, b) -> a.add(b));
         if (subtotal.compareTo(FRETE_GRATIS_A_PARTIR) < 0) {
             return opcoes;
         }
-        OpcaoDeFrete maisBarata = opcoes.stream().min(Comparator.comparing(OpcaoDeFrete::preco)).orElseThrow();
+        OpcaoDeFrete maisBarata = opcoes.stream().min(Comparator.comparing(o -> o.preco())).orElseThrow();
         return opcoes.stream()
                 .map(o -> o == maisBarata ? o.comPreco(BigDecimal.ZERO.setScale(2)) : o)
                 .toList();

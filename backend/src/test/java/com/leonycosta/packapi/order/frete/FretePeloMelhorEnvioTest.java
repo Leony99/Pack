@@ -87,7 +87,7 @@ class FretePeloMelhorEnvioTest {
         List<OpcaoDeFrete> opcoes = cotacao.opcoes();
 
         assertThat(cotacao.daReserva()).isFalse();
-        assertThat(opcoes).extracting(OpcaoDeFrete::id).containsExactly("1", "2");
+        assertThat(opcoes).extracting(o -> o.id()).containsExactly("1", "2");
         // custom_*: o preço e o prazo com os ajustes da conta, quando existem
         assertThat(opcoes.getFirst()).isEqualTo(
                 new OpcaoDeFrete("1", "PAC", "Correios", new BigDecimal("24.10"), 8));
@@ -111,6 +111,6 @@ class FretePeloMelhorEnvioTest {
         status = 401;
         resposta = "{\"message\": \"Unauthenticated.\"}";
 
-        assertThat(cliente().calcular("01310100", itens).opcoes()).extracting(OpcaoDeFrete::nome).containsExactly("PAC", "SEDEX");
+        assertThat(cliente().calcular("01310100", itens).opcoes()).extracting(o -> o.nome()).containsExactly("PAC", "SEDEX");
     }
 }
