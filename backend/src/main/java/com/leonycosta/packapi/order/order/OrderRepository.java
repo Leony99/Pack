@@ -29,4 +29,10 @@ public interface OrderRepository extends JpaRepository<Order, UUID> {
     boolean existsByCustomerId(UUID customerId);
     List<Order> findByStatus(OrderStatus status);
     List<Order> findByCustomerIdAndStatus(UUID customerId, OrderStatus status);
+
+    // os pedidos com este status criados antes do limite (o cancelamento dos não pagos no prazo)
+    @org.springframework.data.jpa.repository.Query("""
+            SELECT o.id FROM Order o WHERE o.status = :status AND o.criadoEm < :limite ORDER BY o.criadoEm
+            """)
+    List<UUID> idsAguardandoDesde(OrderStatus status, java.time.LocalDateTime limite);
 }

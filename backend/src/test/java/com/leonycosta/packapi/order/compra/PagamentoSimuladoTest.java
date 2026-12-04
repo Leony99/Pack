@@ -10,6 +10,7 @@ import com.leonycosta.packapi.order.payment.Payment;
 import com.leonycosta.packapi.order.payment.PaymentRepository;
 import com.leonycosta.packapi.order.payment.PaymentRequest;
 import com.leonycosta.packapi.order.payment.PaymentService;
+import com.leonycosta.packapi.order.payment.gateway.SemGateway;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -21,7 +22,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
 
-// A aprovação simulada (provisória, até a loja ter um gateway), com a opção ligada: o pagamento que o cliente
+// A aprovação simulada (sem o Mercado Pago, para a loja de demonstração), com a opção ligada: o pagamento que o cliente
 // registra já nasce aprovado e o pedido vira PAGO. Teste de unidade, com dublês: os testes de integração
 // rodam com a opção desligada (o banco e o admin deles são de uma aplicação só).
 class PagamentoSimuladoTest {
@@ -29,7 +30,7 @@ class PagamentoSimuladoTest {
     PaymentRepository pagamentos = mock(PaymentRepository.class);
     OrderRepository pedidos = mock(OrderRepository.class);
     OrderService orderService = mock(OrderService.class);
-    PaymentService service = new PaymentService(pagamentos, pedidos, orderService, true);
+    PaymentService service = new PaymentService(pagamentos, pedidos, orderService, new SemGateway(), true, 30);
     Order pedido = new Order();
     Payment salvo;
 

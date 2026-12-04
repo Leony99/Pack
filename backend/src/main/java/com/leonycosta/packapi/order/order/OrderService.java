@@ -21,6 +21,7 @@ import com.leonycosta.packapi.enums.CouponTipo;
 import com.leonycosta.packapi.enums.OrderStatus;
 import com.leonycosta.packapi.enums.PaymentStatus;
 import com.leonycosta.packapi.order.payment.Payment;
+import com.leonycosta.packapi.order.payment.gateway.GatewayDePagamento;
 import com.leonycosta.packapi.exception.BusinessException;
 import com.leonycosta.packapi.exception.ResourceNotFoundException;
 import com.leonycosta.packapi.product.inventory.InventoryMovementService;
@@ -53,6 +54,11 @@ public class OrderService {
     private final InventoryMovementService inventoryService;
     private final LimiteDeTentativas limite;
     private final FreteService freteService;
+    // o Mercado Pago (ou nenhum): cancelar um pedido pago devolve o dinheiro por ele
+    private final GatewayDePagamento gateway;
+    // minutos para pagar (o prazo que o pedido mostra ao cliente; ver PrazoDePagamento)
+    @org.springframework.beans.factory.annotation.Value("${app.pagamento.prazo-minutos:30}")
+    private int prazoMinutos;
     // avisa o EmailsDoPedido (pedido novo e cada mudança de status), que manda o e-mail depois da gravação
     private final org.springframework.context.ApplicationEventPublisher eventos;
 
@@ -240,7 +246,9 @@ public class OrderService {
     }
 
     // Confere se o fluxo permite a mudança. Cancelado ou devolvido, o produto volta para o estoque
-    // e o pagamento é acertado: já recebido → estornado; ainda não recebido → recusado (não pode mais ser aprovado)
+    // e o pagamento é acertado: já recebido → estornado; ainda não recebido → recusado (não pode mais ser aprovado).
+    // Pago pelo Mercado Pago, o dinheiro é devolvido por ele antes de tudo: se o estorno falhar, nada muda e o erro
+    // aparece para quem cancelou. O Pix gerado e não pago é cancelado lá, para ninguém pagá-lo depois
     private Order aplicarStatus(Order order, OrderStatus status) {
         if (!order.getStatus().podeMudarPara(status)) {
             throw new BusinessException(
@@ -249,8 +257,10 @@ public class OrderService {
         if (status == OrderStatus.CANCELADO || status == OrderStatus.DEVOLVIDO) {
             Payment payment = order.getPayment();
             if (payment != null && payment.getStatus() == PaymentStatus.APROVADO) {
+                if (payment.getGatewayId() != null) gateway.estornar(payment.getGatewayId());
                 payment.setStatus(PaymentStatus.ESTORNADO);
             } else if (payment != null && payment.getStatus() == PaymentStatus.PENDENTE) {
+                if (payment.getGatewayId() != null) gateway.cancelar(payment.getGatewayId());
                 payment.setStatus(PaymentStatus.RECUSADO);
             }
             String motivo = (status == OrderStatus.CANCELADO ? "Cancelamento" : "Devolução") + " do pedido ";
@@ -332,14 +342,19 @@ public class OrderService {
                 o.getShipment().getCodigoRastreio(), o.getShipment().getStatus()
         );
 
-        return new OrderResponse(
+        OrderResponse resposta = new OrderResponse(
                 o.getId(), customerResponse, o.getStatus(), o.getTotal(),
                 o.getFreteTipo(), o.getFreteTransportadora(), o.getFretePreco(), o.getFretePrazoDias(),
                 o.getCriadoEm(),
                 o.getEnderecoCep(), o.getEnderecoRua(), o.getEnderecoNumero(),
                 o.getEnderecoComplemento(), o.getEnderecoBairro(),
                 o.getEnderecoCidade(), o.getEnderecoEstado(),
-                couponResponse, itens, paymentResponse, shipmentResponse
+                couponResponse, itens, paymentResponse, shipmentResponse, null
         );
+        if (o.getStatus() == OrderStatus.AGUARDANDO_PAGAMENTO) {
+            resposta.setPagarAte(o.getCriadoEm().plusMinutes(prazoMinutos)
+                    .atZone(java.time.ZoneId.systemDefault()).toOffsetDateTime());
+        }
+        return resposta;
     }
 }

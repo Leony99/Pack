@@ -224,6 +224,8 @@ export type PedidoDaApi = {
   }[];
   payment: { metodo: string; status: string } | null;
   shipment: { transportadora: string; codigoRastreio: string | null; status: string } | null;
+  /** aguardando pagamento: até quando o cliente pode pagar */
+  pagarAte?: string | null;
 };
 
 /** Como cada método de pagamento da API aparece na tela. */
@@ -302,6 +304,8 @@ export function pedidoDaApi(p: PedidoDaApi): Order {
     discount: Math.max(0, Math.round((subtotal + frete - total) * 100) / 100),
     total,
     status: STATUS_DA_API[p.status] ?? p.status,
+    awaitingPayment: p.status === "AGUARDANDO_PAGAMENTO",
+    payUntil: p.pagarAte ?? undefined,
     createdAt: p.criadoEm,
     tracking: p.shipment?.codigoRastreio ?? "",
   };

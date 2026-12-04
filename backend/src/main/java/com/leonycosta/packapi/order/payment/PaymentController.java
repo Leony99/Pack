@@ -1,6 +1,8 @@
 package com.leonycosta.packapi.order.payment;
 
 import com.leonycosta.packapi.enums.PaymentStatus;
+import com.leonycosta.packapi.order.order.OrderResponse;
+import com.leonycosta.packapi.order.order.OrderService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
@@ -17,6 +19,7 @@ import java.util.UUID;
 public class PaymentController {
 
     private final PaymentService paymentService;
+    private final OrderService orderService;
 
     @Operation(summary = "Mostra o pagamento do pedido")
     @GetMapping("/orders/{orderId}/payment")
@@ -29,6 +32,13 @@ public class PaymentController {
     @ResponseStatus(HttpStatus.CREATED)
     public PaymentResponse create(@PathVariable UUID orderId, @Valid @RequestBody PaymentRequest request) {
         return paymentService.create(orderId, request);
+    }
+
+    @Operation(summary = "Confere no Mercado Pago se o pedido foi pago (a volta da página de pagamento)")
+    @PostMapping("/orders/{orderId}/payment/conferir")
+    public OrderResponse conferir(@PathVariable UUID orderId) {
+        paymentService.conferir(orderId);
+        return orderService.findById(orderId);
     }
 
     @Operation(summary = "Muda o status do pagamento (APROVADO marca o pedido como pago)")

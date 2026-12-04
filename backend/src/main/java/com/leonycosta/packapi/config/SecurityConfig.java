@@ -74,6 +74,8 @@ public class SecurityConfig {
                         // resumo do painel: só funcionários (cada um vê as partes das suas permissões)
                         .requestMatchers("/api/v1/painel/**").access(funcionario())
                         .requestMatchers(HttpMethod.POST, "/api/v1/frete").permitAll()
+                        // aviso do Mercado Pago: quem chama é ele, sem login (a assinatura do aviso é conferida na rota)
+                        .requestMatchers(HttpMethod.POST, "/api/v1/pagamentos/mercado-pago").permitAll()
                         .requestMatchers("/api/v1/newsletter/**").hasAuthority(STAFF_MANAGE.name())
 
                         // ── cupons, funcionários e papéis ──
@@ -96,9 +98,10 @@ public class SecurityConfig {
                                 "/api/v1/orders/{orderId}/shipment").access(donoDoPedidoOu(ORDER_MANAGE))
                         // só o dono cancela pelo atalho (a equipe usa o PATCH .../status)
                         .requestMatchers(HttpMethod.POST, "/api/v1/orders/{orderId}/cancelar").access(donoDoPedido())
-                        // o funcionário registra pagamentos recebidos por fora (método OUTRO)
-                        .requestMatchers(HttpMethod.POST, "/api/v1/orders/{orderId}/payment")
-                                .access(donoDoPedidoOu(ORDER_MANAGE))
+                        // o funcionário registra pagamentos recebidos por fora (método OUTRO); o dono paga e, na volta
+                        // do Mercado Pago, pede para conferir se o pagamento entrou
+                        .requestMatchers(HttpMethod.POST, "/api/v1/orders/{orderId}/payment",
+                                "/api/v1/orders/{orderId}/payment/conferir").access(donoDoPedidoOu(ORDER_MANAGE))
                         .requestMatchers("/api/v1/orders/**", "/api/v1/payments/**", "/api/v1/shipments/**")
                                 .hasAuthority(ORDER_MANAGE.name())
 

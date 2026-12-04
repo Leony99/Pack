@@ -3,10 +3,10 @@
 # É o registro de tudo o que foi criado no projeto, e serve para refazer do zero num projeto novo.
 #
 # Uso (da raiz do repositório, com o gcloud logado):  bash google-cloud/gcloud-cli-scripts/setup.sh <etapa>
-# Etapas, nesta ordem: apis imagens segredos contas github api disjuntor agendador despertador orcamento fotos ipreal emails
+# Etapas, nesta ordem: apis imagens segredos contas github api disjuntor agendador despertador orcamento fotos ipreal emails frete pagamento
 # (a etapa "fotos" cria o bucket das fotos do painel; depois dela, rode "disjuntor" de novo)
 #
-# Precisa do backend/.env.prod (fora do git) com NEON_URL, ADMIN_EMAIL e ADMIN_PASSWORD (e RESEND_API_KEY para a etapa emails; MELHOR_ENVIO_* e FRETE_CEP_ORIGEM para a etapa frete).
+# Precisa do backend/.env.prod (fora do git) com NEON_URL, ADMIN_EMAIL e ADMIN_PASSWORD (e RESEND_API_KEY para a etapa emails; MELHOR_ENVIO_* e FRETE_CEP_ORIGEM para a etapa frete; MERCADO_PAGO_* para a etapa pagamento).
 
 set -euo pipefail
 
@@ -240,6 +240,30 @@ etapa_frete() {
         --update-env-vars="^|^MELHOR_ENVIO_URL=$url|FRETE_CEP_ORIGEM=$origem|MELHOR_ENVIO_USER_AGENT=$agente"
 }
 
+etapa_pagamento() {
+    # O cliente paga no Mercado Pago (Checkout Pro). Do backend/.env.prod:
+    #   MERCADO_PAGO_TOKEN            o Access Token (TEST-... no sandbox; APP_USR-... para vender);
+    #   MERCADO_PAGO_WEBHOOK_SEGREDO  a assinatura secreta do webhook (painel do Mercado Pago → a aplicação →
+    #                                 Webhooks, com a URL <API>/api/v1/pagamentos/mercado-pago e o evento Pagamentos).
+    # Os dois vão para o Secret Manager, sem aparecer na tela. Com o token, a aprovação simulada deixa de valer.
+    # Para trocar (ex.: do teste para a produção): atualize o .env.prod e rode a etapa de novo.
+    local token segredo url
+    token=$(prod MERCADO_PAGO_TOKEN)
+    segredo=$(prod MERCADO_PAGO_WEBHOOK_SEGREDO)
+    if [ -z "$token" ] || [ -z "$segredo" ]; then
+        echo "Faltam no backend/.env.prod: MERCADO_PAGO_TOKEN e MERCADO_PAGO_WEBHOOK_SEGREDO"
+        exit 1
+    fi
+    guardar_segredo pack-mercado-pago-token "$token"
+    guardar_segredo pack-mercado-pago-webhook "$segredo"
+    for s in pack-mercado-pago-token pack-mercado-pago-webhook; do
+        gc secrets add-iam-policy-binding "$s" --member="serviceAccount:$(sa $CONTA_API)"             --role=roles/secretmanager.secretAccessor >/dev/null
+    done
+    gc run services update "$SERVICO" --region="$REGIAO"         --update-secrets="MERCADO_PAGO_TOKEN=pack-mercado-pago-token:latest,MERCADO_PAGO_WEBHOOK_SEGREDO=pack-mercado-pago-webhook:latest"         --update-env-vars="SITE_URL=$SITE_URL"
+    url=$(gc run services describe "$SERVICO" --region="$REGIAO" --format='value(status.url)')
+    echo "No painel do Mercado Pago, o webhook (evento Pagamentos) deve apontar para: $url/api/v1/pagamentos/mercado-pago"
+}
+
 etapa_fotos() {
     # O bucket das fotos dos produtos enviadas pelo painel. Fica nos EUA (us-central1), onde vale a cota grátis
     # do Cloud Storage: 5 GB guardados e 5.000 envios e 50.000 leituras por mês. Fora dos EUA, cobra desde o 1º GB.
@@ -302,6 +326,6 @@ etapa_orcamento() {
 
 etapa=${1:-}
 case "$etapa" in
-    apis|imagens|segredos|contas|github|api|disjuntor|agendador|despertador|orcamento|fotos|ipreal|emails|frete) "etapa_$etapa" ;;
-    *) echo "Uso: bash google-cloud/gcloud-cli-scripts/setup.sh <apis|imagens|segredos|contas|github|api|disjuntor|agendador|despertador|orcamento|fotos|ipreal|emails|frete>"; exit 1 ;;
+    apis|imagens|segredos|contas|github|api|disjuntor|agendador|despertador|orcamento|fotos|ipreal|emails|frete|pagamento) "etapa_$etapa" ;;
+    *) echo "Uso: bash google-cloud/gcloud-cli-scripts/setup.sh <apis|imagens|segredos|contas|github|api|disjuntor|agendador|despertador|orcamento|fotos|ipreal|emails|frete|pagamento>"; exit 1 ;;
 esac

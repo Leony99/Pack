@@ -85,7 +85,7 @@
 <text x="28" y="536" font-family="JetBrains Mono, Fira Code, monospace" font-size="13" fill="#2e4a2e">│   │   │   │   ├── </text>
 <text x="184.4" y="536" font-family="JetBrains Mono, Fira Code, monospace" font-size="13" fill="#7ee787">frete/</text>
 <text x="356.4" y="536" font-family="JetBrains Mono, Fira Code, monospace" font-size="13" fill="#3d5c3d">#</text>
-<text x="372.1" y="536" font-family="JetBrains Mono, Fira Code, monospace" font-size="13" fill="#6e8b6e">Frete por tabela (PAC e SEDEX por regiao do CEP)</text>
+<text x="372.1" y="536" font-family="JetBrains Mono, Fira Code, monospace" font-size="13" fill="#6e8b6e">Frete pelo Melhor Envio (tabela por regiao de reserva)</text>
 <text x="28" y="558" font-family="JetBrains Mono, Fira Code, monospace" font-size="13" fill="#2e4a2e">│   │   │   │   ├── </text>
 <text x="184.4" y="558" font-family="JetBrains Mono, Fira Code, monospace" font-size="13" fill="#7ee787">order_item/</text>
 <text x="356.4" y="558" font-family="JetBrains Mono, Fira Code, monospace" font-size="13" fill="#3d5c3d">#</text>
@@ -93,7 +93,7 @@
 <text x="28" y="580" font-family="JetBrains Mono, Fira Code, monospace" font-size="13" fill="#2e4a2e">│   │   │   │   ├── </text>
 <text x="184.4" y="580" font-family="JetBrains Mono, Fira Code, monospace" font-size="13" fill="#7ee787">payment/</text>
 <text x="356.4" y="580" font-family="JetBrains Mono, Fira Code, monospace" font-size="13" fill="#3d5c3d">#</text>
-<text x="372.1" y="580" font-family="JetBrains Mono, Fira Code, monospace" font-size="13" fill="#6e8b6e">Pagamentos</text>
+<text x="372.1" y="580" font-family="JetBrains Mono, Fira Code, monospace" font-size="13" fill="#6e8b6e">Pagamentos, prazo para pagar e gateway/ (Mercado Pago)</text>
 <text x="28" y="602" font-family="JetBrains Mono, Fira Code, monospace" font-size="13" fill="#2e4a2e">│   │   │   │   └── </text>
 <text x="184.4" y="602" font-family="JetBrains Mono, Fira Code, monospace" font-size="13" fill="#7ee787">shipment/</text>
 <text x="356.4" y="602" font-family="JetBrains Mono, Fira Code, monospace" font-size="13" fill="#3d5c3d">#</text>

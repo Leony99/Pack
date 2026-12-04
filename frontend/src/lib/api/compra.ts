@@ -11,7 +11,13 @@ import {
   type ShippingOption,
 } from "@/data";
 import { calculateTotals, money } from "@/lib/checkout";
-import { cupomNaApi, finalizarPedidoNaApi, freteDaApi } from "./compra-api";
+import {
+  conferirPagamentoNaApi,
+  cupomNaApi,
+  finalizarPedidoNaApi,
+  freteDaApi,
+  pagarPedidoNaApi,
+} from "./compra-api";
 import { pedidoDoClienteNaApi } from "./conta-api";
 import { USA_API } from "./modo";
 import { pedidosDaSessao, sessao, simularLatencia, state } from "./simulacao";
@@ -92,10 +98,10 @@ export type OrderPayload = {
 export async function createOrder(
   payload: OrderPayload,
 ): Promise<{ orderId: string; checkoutUrl: string }> {
-  // PACK API: POST /api/v1/customers/{id}/orders { addressId, codigoCupom }. O pedido sai do carrinho
-  // guardado na API (não dos itens enviados) e nasce AGUARDANDO_PAGAMENTO; o pagamento é outra
-  // chamada (POST /api/v1/orders/{id}/payment { metodo, valor }). Pagamento real: falta na API (hoje a
-  // aprovação é simulada pela própria API).
+  // PACK API: POST /api/v1/customers/{id}/orders { addressId, frete, freteValor, codigoCupom }. O pedido sai
+  // do carrinho guardado na API (não dos itens enviados) e nasce AGUARDANDO_PAGAMENTO; o pagamento é outra
+  // chamada (POST /api/v1/orders/{id}/payment { metodo, valor }), que devolve a página do Mercado Pago
+  // (checkoutUrl). Sem o Mercado Pago na API, o pagamento sai aprovado na hora (simulado) e não há página.
   if (!payload.items.length) throw new Error("Seu carrinho está vazio.");
   if (USA_API) {
     if (!/^[A-Za-z0-9_-]{1,20}$/.test(payload.shipping))
@@ -163,6 +169,29 @@ export async function createOrder(
     if (product?.stock) product.stock[item.size] = (product.stock[item.size] ?? 0) - item.qty;
   }
   return { orderId, checkoutUrl: "" };
+}
+
+/**
+ * Paga um pedido que aguarda pagamento: devolve a página do Mercado Pago (vazia se a API aprovou na hora,
+ * sem o Mercado Pago). Só com a API: na demonstração, todo pedido já nasce simulado.
+ */
+export async function payOrder(
+  orderId: string,
+  payment: "pix" | "card",
+): Promise<{ checkoutUrl: string }> {
+  // PACK API: POST /api/v1/orders/{id}/payment { metodo, valor } (pode ser pedido de novo enquanto não pago)
+  if (!USA_API) throw new Error("Pagamento disponível só com a loja ligada à API.");
+  return pagarPedidoNaApi({ data: { orderId, pagamento: payment } });
+}
+
+/**
+ * Confere no Mercado Pago se o pedido foi pago (a volta da página de pagamento) e devolve o pedido
+ * atualizado. Só com a API.
+ */
+export async function checkPayment(orderId: string): Promise<Order> {
+  // PACK API: POST /api/v1/orders/{id}/payment/conferir (o dono do pedido)
+  if (!USA_API) throw new Error("Pagamento disponível só com a loja ligada à API.");
+  return conferirPagamentoNaApi({ data: orderId });
 }
 
 /** Um pedido (a confirmação depois do checkout). */

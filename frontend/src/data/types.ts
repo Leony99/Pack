@@ -113,6 +113,10 @@ export type Order = {
   discount: number;
   total: number;
   status: string;
+  /** Com a API: o pedido espera o pagamento (o cliente pode pagar até payUntil). */
+  awaitingPayment?: boolean;
+  /** Com a API: até quando o pedido pode ser pago (data e hora da API, sem fuso). */
+  payUntil?: string;
   customerId?: string;
   createdAt?: string;
   tracking?: string;

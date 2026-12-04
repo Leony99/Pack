@@ -3,8 +3,15 @@
 // pela API: o que vem do navegador só diz o que o cliente escolheu.
 import { createServerFn } from "@tanstack/react-start";
 import type { ShippingOption } from "@/data/types";
-import { cupomDaApi, itemDoCarrinhoDaApi, type ItemDoCarrinhoDaApi } from "./adaptadores";
+import {
+  cupomDaApi,
+  itemDoCarrinhoDaApi,
+  pedidoDaApi,
+  type ItemDoCarrinhoDaApi,
+  type PedidoDaApi,
+} from "./adaptadores";
 import { ErroDaApi } from "./erros";
+import { paginaDoMercadoPago } from "./pagina-de-pagamento";
 import { chamarApi, idDaSessao } from "./server/http";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -170,9 +177,28 @@ export const cupomNaApi = createServerFn({ method: "GET" })
 /* -------------------------------------------------------------------- pedido */
 
 /**
+ * Pede à API a página de pagamento do pedido (POST /orders/{id}/payment). Com o Mercado Pago, a resposta traz a
+ * página onde o cliente paga (checkoutUrl); sem ele (aprovação simulada), o pagamento já sai aprovado e não há
+ * página. Só segue para endereços https do Mercado Pago: um endereço estranho na resposta não vira um
+ * redirecionamento para fora da loja.
+ */
+async function pagarNaApi(pedidoId: string, pagamento: "pix" | "card", total: number | string) {
+  const resposta = await chamarApi<{ checkoutUrl?: string | null } | null>(
+    `/api/v1/orders/${pedidoId}/payment`,
+    {
+      method: "POST",
+      sessao: "cliente",
+      body: { metodo: pagamento === "pix" ? "PIX" : "CARTAO_CREDITO", valor: Number(total) },
+    },
+  );
+  return paginaDoMercadoPago(resposta?.checkoutUrl);
+}
+
+/**
  * Fecha o pedido com o carrinho da API: usa o endereço salvo (addressId; o checkout salva antes o
- * endereço digitado, para não duplicá-lo se o pedido for recusado), cria o pedido (com o frete e o cupom) e registra o pagamento pelo total que a API calculou. Com a
- * aprovação simulada da API, o pagamento já nasce aprovado.
+ * endereço digitado, para não duplicá-lo se o pedido for recusado), cria o pedido (com o frete e o cupom) e
+ * pede o pagamento. Com o Mercado Pago, devolve a página onde o cliente paga; se ela não abrir agora, o pedido
+ * já existe e a página dele oferece pagar de novo (até o fim do prazo).
  */
 export const finalizarPedidoNaApi = createServerFn({ method: "POST" })
   .validator((e: unknown) => {
@@ -196,7 +222,7 @@ export const finalizarPedidoNaApi = createServerFn({ method: "POST" })
     return {
       frete,
       freteValor: Math.round(freteValor * 100) / 100,
-      pagamento,
+      pagamento: pagamento as "pix" | "card",
       cupom: cupom || undefined,
       addressId,
     };
@@ -217,15 +243,53 @@ export const finalizarPedidoNaApi = createServerFn({ method: "POST" })
       },
     );
     // total zero (cupom cobriu tudo): o pedido já nasce pago, sem pagamento a registrar
-    if (pedido.status === "AGUARDANDO_PAGAMENTO") {
-      await chamarApi(`/api/v1/orders/${pedido.id}/payment`, {
+    if (pedido.status !== "AGUARDANDO_PAGAMENTO") return { orderId: pedido.id, checkoutUrl: "" };
+    try {
+      return {
+        orderId: pedido.id,
+        checkoutUrl: await pagarNaApi(pedido.id, data.pagamento, pedido.total),
+      };
+    } catch {
+      // o pedido já existe (e o carrinho foi esvaziado): a página dele mostra o botão de pagar
+      return { orderId: pedido.id, checkoutUrl: "" };
+    }
+  });
+
+/**
+ * Paga um pedido que aguarda pagamento (a página do pedido, depois de fechar a do Mercado Pago ou para trocar
+ * Pix por cartão). O total vem do pedido na API, não do navegador.
+ */
+export const pagarPedidoNaApi = createServerFn({ method: "POST" })
+  .validator((e: unknown) => {
+    const c = campos(e);
+    const pagamento = c["pagamento"];
+    if (pagamento !== "pix" && pagamento !== "card")
+      throw new ErroDaApi(400, "Escolha o pagamento.");
+    return { orderId: uuid(c["orderId"]), pagamento: pagamento as "pix" | "card" };
+  })
+  .handler(async ({ data }) => {
+    clienteLogado();
+    const pedido = await chamarApi<{ total: number | string; status: string }>(
+      `/api/v1/orders/${data.orderId}`,
+      { sessao: "cliente" },
+    );
+    if (pedido.status !== "AGUARDANDO_PAGAMENTO")
+      throw new ErroDaApi(422, "Este pedido não está aguardando pagamento.");
+    return { checkoutUrl: await pagarNaApi(data.orderId, data.pagamento, pedido.total) };
+  });
+
+/**
+ * Na volta da página do Mercado Pago: a API confere lá se o pedido foi pago, sem esperar o aviso dele
+ * (POST /orders/{id}/payment/conferir), e devolve o pedido atualizado.
+ */
+export const conferirPagamentoNaApi = createServerFn({ method: "POST" })
+  .validator(uuid)
+  .handler(async ({ data }) => {
+    clienteLogado();
+    return pedidoDaApi(
+      await chamarApi<PedidoDaApi>(`/api/v1/orders/${data}/payment/conferir`, {
         method: "POST",
         sessao: "cliente",
-        body: {
-          metodo: data.pagamento === "pix" ? "PIX" : "CARTAO_CREDITO",
-          valor: Number(pedido.total),
-        },
-      });
-    }
-    return { orderId: pedido.id, checkoutUrl: "" };
+      }),
+    );
   });

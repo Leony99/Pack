@@ -1,12 +1,17 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
-import { queryOptions, useSuspenseQuery } from "@tanstack/react-query";
-import { Check, ArrowRight } from "lucide-react";
-import { getOrder, USA_API } from "@/lib/api";
+import { useEffect, useState } from "react";
+import { queryOptions, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
+import { Check, ArrowRight, Clock, X } from "lucide-react";
+import { checkPayment, getOrder, USA_API } from "@/lib/api";
 import { money } from "@/lib/checkout";
 import { pageHead } from "@/lib/metadata";
 import { PageLayout } from "@/components/layout/PageLayout";
 import { NotFoundPage, RouteError } from "@/components/layout/RouteBoundary";
 import { Button } from "@/components/ui/button";
+import { PagarPedido } from "@/components/order/PagarPedido";
+/** Depois de voltar do Mercado Pago, a confirmação do pagamento chega por aviso e pode levar alguns segundos. */
+const CONFERIR_A_CADA_MS = 5000;
+const CONFERIR_POR_MS = 3 * 60 * 1000;
 const orderQuery = (id: string) =>
   queryOptions({
     queryKey: ["order", id],
@@ -29,12 +34,38 @@ export const Route = createFileRoute("/pedido/$id")({
 });
 function Confirmation() {
   const { id } = Route.useParams();
-  const { data: order } = useSuspenseQuery(orderQuery(id));
+  const queryClient = useQueryClient();
+  const [abertaEm] = useState(() => Date.now());
+  // aguardando pagamento: confere de tempos em tempos (o aviso do Mercado Pago chega depois da volta)
+  const { data: order } = useSuspenseQuery({
+    ...orderQuery(id),
+    refetchInterval: (q) =>
+      q.state.data?.awaitingPayment && Date.now() - abertaEm < CONFERIR_POR_MS
+        ? CONFERIR_A_CADA_MS
+        : false,
+  });
+  const aguardando = Boolean(order.awaitingPayment);
+  // ao abrir (a volta do Mercado Pago), confere lá uma vez se o pagamento entrou, sem esperar o aviso
+  useEffect(() => {
+    if (!USA_API || !aguardando) return;
+    checkPayment(id)
+      .then((atualizado) => queryClient.setQueryData(["order", id], atualizado))
+      .catch(() => {});
+    // só ao abrir a página de cada pedido
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [id]);
+  const cancelado = order.status === "Cancelado";
+  const Icone = aguardando ? Clock : cancelado ? X : Check;
   return (
-    <PageLayout title="PEDIDO RECEBIDO." eyebrow="CONFIRMAÇÃO">
+    <PageLayout
+      title={
+        aguardando ? "AGUARDANDO PAGAMENTO." : cancelado ? "PEDIDO CANCELADO." : "PEDIDO RECEBIDO."
+      }
+      eyebrow="CONFIRMAÇÃO"
+    >
       <div className="mb-10 flex items-start gap-4">
         <span className="flex h-10 w-10 shrink-0 items-center justify-center bg-destaque text-destaque-foreground">
-          <Check className="h-6 w-6" />
+          <Icone className="h-6 w-6" />
         </span>
         <div>
           <p className="text-sm">Obrigado, {order.customer.name}.</p>
@@ -42,12 +73,24 @@ function Confirmation() {
             {order.id} · {order.status}
           </p>
           <p className="mt-3 text-sm text-muted-foreground">
-            {USA_API
-              ? "Pagamento aprovado na simulação: nenhuma cobrança foi feita. Acompanhe o pedido em Minha conta."
-              : "Esta confirmação é uma simulação. Nenhuma cobrança, envio ou e-mail foi realizado."}
+            {!USA_API
+              ? "Esta confirmação é uma simulação. Nenhuma cobrança, envio ou e-mail foi realizado."
+              : aguardando
+                ? "Seu pedido está reservado. Já pagou? A confirmação pode levar alguns segundos e aparece aqui."
+                : cancelado
+                  ? "Este pedido foi cancelado. Se ele já estava pago, o valor é devolvido pelo Mercado Pago."
+                  : "Pagamento aprovado. Acompanhe o pedido em Minha conta."}
           </p>
         </div>
       </div>
+      {USA_API && aguardando && (
+        <div className="mb-10">
+          <PagarPedido
+            order={order}
+            onPago={() => void queryClient.invalidateQueries({ queryKey: ["order", id] })}
+          />
+        </div>
+      )}
       <div className="grid gap-12 lg:grid-cols-[1fr_360px]">
         <section className="border-t border-border pt-6">
           <h2 className="text-2xl">SUAS PEÇAS</h2>

@@ -32,4 +32,8 @@ public class Payment {
 
     @Column(nullable = false)
     private BigDecimal valor;
+
+    // o id do pagamento no Mercado Pago (vazio sem gateway: método OUTRO e aprovação simulada)
+    @Column(name = "gateway_id", length = 40, unique = true)
+    private String gatewayId;
 }
