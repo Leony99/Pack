@@ -216,6 +216,10 @@ export const finalizarPedidoNaApi = createServerFn({ method: "POST" })
     const cupom = c["cupom"];
     if (cupom !== undefined && (typeof cupom !== "string" || cupom.length > 30))
       throw new ErroDaApi(400, "Cupom inválido.");
+    // o CPF de quem recebe (a etiqueta exige); a API confere os dígitos e guarda na conta
+    const cpf = c["cpf"];
+    if (typeof cpf !== "string" || !/^\d{11}$/.test(cpf))
+      throw new ErroDaApi(400, "Informe o CPF de quem recebe.");
     const addressId = c["addressId"];
     if (typeof addressId !== "string" || !UUID.test(addressId))
       throw new ErroDaApi(400, "Escolha o endereço de entrega.");
@@ -224,6 +228,7 @@ export const finalizarPedidoNaApi = createServerFn({ method: "POST" })
       freteValor: Math.round(freteValor * 100) / 100,
       pagamento: pagamento as "pix" | "card",
       cupom: cupom || undefined,
+      cpf,
       addressId,
     };
   })
@@ -239,6 +244,7 @@ export const finalizarPedidoNaApi = createServerFn({ method: "POST" })
           frete: data.frete,
           freteValor: data.freteValor,
           codigoCupom: data.cupom,
+          cpf: data.cpf,
         },
       },
     );

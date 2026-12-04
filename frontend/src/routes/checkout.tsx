@@ -4,6 +4,7 @@ import { queryOptions, useQuery, useQueryClient, useSuspenseQuery } from "@tanst
 import { ArrowRight, LockKeyhole } from "lucide-react";
 import { CartLines } from "@/components/cart/CartLines";
 import { CouponField } from "@/components/cart/CouponField";
+import { FormField } from "@/components/common/FormField";
 import { OrderSummary } from "@/components/cart/OrderSummary";
 import { AddressSection } from "@/components/checkout/AddressSection";
 import { DeliverySection } from "@/components/checkout/DeliverySection";
@@ -15,12 +16,14 @@ import {
   createOrder,
   FRETE_MUDOU,
   getAddresses,
+  getCpf,
   getPaymentMethods,
   quoteShipping,
   saveAddress,
   USA_API,
 } from "@/lib/api";
 import { useCart } from "@/lib/cart";
+import { cpfValido, formatarCpf } from "@/lib/cpf";
 import { pageHead } from "@/lib/metadata";
 import { useSession } from "@/lib/session";
 import type { CheckoutAddress, ShippingOption } from "@/data/types";
@@ -40,7 +43,8 @@ export const Route = createFileRoute("/checkout")({
  * O frete calculado vale para o CEP e as peças daquele momento: se um dos dois mudar, as opções
  * somem e é preciso calcular de novo. Concluir cria o pedido e leva à confirmação.
  * Com a API, o checkout pede login (o carrinho e o pedido são do cliente), usa o endereço salvo
- * escolhido (ou salva o digitado) e o pagamento é aprovado na hora, simulado pela própria API.
+ * escolhido (ou salva o digitado) e pede o CPF de quem recebe (a etiqueta do envio exige; fica
+ * guardado na conta e vem preenchido na próxima compra).
  */
 function Checkout() {
   const { customer } = useSession();
@@ -49,6 +53,15 @@ function Checkout() {
     queryFn: getAddresses,
     enabled: !!customer,
   });
+  const cpfSalvo = useQuery({
+    queryKey: ["account", "cpf", customer?.id],
+    queryFn: getCpf,
+    enabled: USA_API && !!customer,
+  });
+  const [cpf, setCpf] = useState("");
+  useEffect(() => {
+    if (cpfSalvo.data && !cpf) setCpf(formatarCpf(cpfSalvo.data));
+  }, [cpfSalvo.data]); // eslint-disable-line react-hooks/exhaustive-deps
   const { data: methods } = useSuspenseQuery(paymentQuery);
   const navigate = useNavigate();
   const queryClient = useQueryClient();
@@ -116,6 +129,10 @@ function Checkout() {
       setError("Calcule o frete e selecione uma opção de entrega.");
       return;
     }
+    if (USA_API && !cpfValido(cpf)) {
+      setError("Informe um CPF válido: a transportadora pede o documento de quem recebe.");
+      return;
+    }
     setBusy(true);
     setError("");
     try {
@@ -134,6 +151,7 @@ function Checkout() {
         couponCode: coupon?.code,
         address,
         addressId: enderecoId,
+        cpf: USA_API ? cpf : undefined,
         shipping: shipping.id,
         shippingPrice: shipping.price,
         payment,
@@ -205,6 +223,22 @@ function Checkout() {
               setSelected("");
             }}
           />
+          {USA_API && (
+            <section className="mb-10 max-w-xs">
+              <FormField
+                label="CPF de quem recebe"
+                inputMode="numeric"
+                autoComplete="off"
+                placeholder="000.000.000-00"
+                value={cpf}
+                required
+                onChange={(e) => setCpf(formatarCpf(e.target.value))}
+              />
+              <p className="mt-2 text-xs text-muted-foreground">
+                A transportadora pede o documento de quem recebe. Fica guardado na sua conta.
+              </p>
+            </section>
+          )}
           <DeliverySection
             options={freshDelivery}
             selected={selected}

@@ -11,6 +11,7 @@ import {
   type ShippingOption,
 } from "@/data";
 import { calculateTotals, money } from "@/lib/checkout";
+import { cpfValido, numerosDoCpf } from "@/lib/cpf";
 import {
   conferirPagamentoNaApi,
   cupomNaApi,
@@ -91,6 +92,8 @@ export type OrderPayload = {
   address: CheckoutAddress;
   /** Com a API: o endereço salvo da conta (o checkout salva antes o endereço digitado). */
   addressId?: string;
+  /** Com a API: o CPF de quem recebe (a etiqueta do envio exige); fica guardado na conta. */
+  cpf?: string;
   payment: "pix" | "card";
 };
 
@@ -98,7 +101,7 @@ export type OrderPayload = {
 export async function createOrder(
   payload: OrderPayload,
 ): Promise<{ orderId: string; checkoutUrl: string }> {
-  // PACK API: POST /api/v1/customers/{id}/orders { addressId, frete, freteValor, codigoCupom }. O pedido sai
+  // PACK API: POST /api/v1/customers/{id}/orders { addressId, frete, freteValor, codigoCupom, cpf }. O pedido sai
   // do carrinho guardado na API (não dos itens enviados) e nasce AGUARDANDO_PAGAMENTO; o pagamento é outra
   // chamada (POST /api/v1/orders/{id}/payment { metodo, valor }), que devolve a página do Mercado Pago
   // (checkoutUrl). Sem o Mercado Pago na API, o pagamento sai aprovado na hora (simulado) e não há página.
@@ -107,6 +110,8 @@ export async function createOrder(
     if (!/^[A-Za-z0-9_-]{1,20}$/.test(payload.shipping))
       throw new Error("Selecione uma opção de entrega.");
     if (!payload.addressId) throw new Error("Escolha o endereço de entrega.");
+    if (!payload.cpf || !cpfValido(payload.cpf))
+      throw new Error("Informe um CPF válido: a transportadora pede o documento de quem recebe.");
     return finalizarPedidoNaApi({
       data: {
         frete: payload.shipping,
@@ -114,6 +119,7 @@ export async function createOrder(
         pagamento: payload.payment,
         cupom: payload.couponCode,
         addressId: payload.addressId,
+        cpf: numerosDoCpf(payload.cpf),
       },
     });
   }

@@ -16,7 +16,13 @@ import { ErroDaApi } from "./erros";
 import { chamarApi, idDaSessao } from "./server/http";
 
 /** CustomerResponse da API. */
-type ClienteDaApi = { id: string; nome: string; email: string; telefone: string };
+type ClienteDaApi = {
+  id: string;
+  nome: string;
+  email: string;
+  telefone: string;
+  cpf?: string | null;
+};
 
 /** A API devolve no máximo 100 por página; a conta mostra até 500 pedidos. */
 const POR_PAGINA = 100;
@@ -68,6 +74,8 @@ function validarPerfil(entrada: unknown) {
     nome: texto(e["nome"], 100).trim(),
     email: texto(e["email"], 254).trim(),
     telefone: texto(e["telefone"], 20).trim(),
+    // opcional: vazio mantém o que está na conta (a API confere os dígitos)
+    cpf: texto(e["cpf"] ?? "", 14, false).trim(),
     newsletter: e["newsletter"] === true,
   };
 }
@@ -84,7 +92,14 @@ async function newsletter(id: string): Promise<boolean> {
 }
 
 function perfil(c: ClienteDaApi, inscrito: boolean): CustomerProfile {
-  return { id: c.id, name: c.nome, email: c.email, phone: c.telefone, newsletter: inscrito };
+  return {
+    id: c.id,
+    name: c.nome,
+    email: c.email,
+    phone: c.telefone,
+    cpf: c.cpf ?? "",
+    newsletter: inscrito,
+  };
 }
 
 async function enderecos(id: string, dono: { name: string; email: string }) {
@@ -122,7 +137,13 @@ export const contaDaApi = createServerFn({ method: "GET" }).handler(async () => 
   };
 });
 
-/** Salva nome, e-mail e telefone (PUT /customers/{id}) e a newsletter (PUT .../newsletter). */
+/** O CPF guardado na conta (vazio se o cliente ainda não informou): o checkout já traz preenchido. */
+export const cpfDaContaNaApi = createServerFn({ method: "GET" }).handler(async () => {
+  const dados = await cliente(clienteLogado());
+  return dados.cpf ?? "";
+});
+
+/** Salva nome, e-mail, telefone e CPF (PUT /customers/{id}) e a newsletter (PUT .../newsletter). */
 export const salvarPerfilNaApi = createServerFn({ method: "POST" })
   .validator(validarPerfil)
   .handler(async ({ data }) => {
@@ -130,7 +151,12 @@ export const salvarPerfilNaApi = createServerFn({ method: "POST" })
     const dados = await chamarApi<ClienteDaApi>(`/api/v1/customers/${id}`, {
       method: "PUT",
       sessao: "cliente",
-      body: { nome: data.nome, email: data.email, telefone: data.telefone },
+      body: {
+        nome: data.nome,
+        email: data.email,
+        telefone: data.telefone,
+        cpf: data.cpf || undefined,
+      },
     });
     // depois do e-mail novo: a newsletter vale para o e-mail da conta
     const r = await chamarApi<{ inscrito: boolean }>(`/api/v1/customers/${id}/newsletter`, {

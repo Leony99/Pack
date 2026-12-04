@@ -5,6 +5,8 @@ export type CustomerProfile = {
   name: string;
   email: string;
   phone: string;
+  /** Com a API: o CPF guardado na conta (só os números), pedido no checkout para a etiqueta do envio */
+  cpf?: string;
   newsletter: boolean;
 };
 export type StaffMember = {
