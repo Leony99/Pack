@@ -16,6 +16,7 @@ O visual é próprio, com animações na rolagem e detalhes em laranja: veja [Vi
 - [Organização](#organização)
 - [Como o código funciona](#como-o-código-funciona)
 - [Ligação com a Pack API](#ligação-com-a-pack-api)
+- [Buscadores e compartilhamento](#buscadores-e-compartilhamento)
 - [Segurança](#segurança)
 - [Testes e qualidade](#testes-e-qualidade)
 - [Pendências](#pendências)
@@ -314,6 +315,24 @@ Trocas e devoluções são pelo atendimento (a mensagem do Contato), por decisã
 
 **O IP do visitante:** a API recebe o IP real de cada visitante, com a chave combinada (ver [O IP real do visitante](#o-ip-real-do-visitante)), e os limites por IP valem por pessoa, e não para o site inteiro.
 
+## Buscadores e compartilhamento
+
+O que o Google e as redes sociais leem de cada página. As metatags saem de `src/lib/metadata.ts`: o `__root` põe as que valem para todas as páginas, e cada página troca as dela (a tag da página vale mais).
+
+| O quê                                      | Onde                                                                                   | Como                                                                                                                                                                                                                      |
+| ------------------------------------------ | -------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Ícone da aba                               | `public/favicon.svg`, `favicon.ico` (16, 32 e 48 px) e `apple-touch-icon.png` (180 px) | O "P" branco sobre o preto, com o ponto laranja; o mesmo "PACK." da imagem de compartilhamento                                                                                                                            |
+| Prévia do link (WhatsApp, Instagram, X...) | `public/og.png` (1200 × 630)                                                           | A imagem padrão de todas as páginas, com `og:title`, `og:description`, `og:url` e `og:site_name`                                                                                                                          |
+| Prévia de uma peça                         | `routes/produto.$id.tsx`                                                               | Nome, preço na descrição e a foto da peça no lugar da imagem padrão (`og:type` = `product`)                                                                                                                               |
+| Endereço oficial                           | `headDoSite` em `metadata.ts`                                                          | `<link rel="canonical">` e `og:url` com o endereço da página, sem a busca (`?q=...`), para o Google não contar a mesma página duas vezes                                                                                  |
+| Preço no Google                            | `dadosDoProduto` em `metadata.ts`                                                      | Dados estruturados (`schema.org/Product`) num `<script type="application/ld+json">`: nome, fotos, preço em reais e se há estoque. O `<` do texto vira `<` (`jsonNaPagina`), para a descrição de uma peça não fechar a tag |
+| O que indexar                              | `public/robots.txt`                                                                    | Vitrine liberada; conta, painel, login, carrinho, checkout, pedidos e busca bloqueados. As páginas de conta e painel também têm `noindex`                                                                                 |
+| Lista de páginas                           | `/sitemap.xml` (`routes/sitemap[.]xml.ts` e `lib/sitemap.ts`)                          | Rota de servidor: as páginas fixas, as coleções e as peças ativas da API, com a data de cadastro. Se a API não responder, sai só com as fixas. Uma hora de cache                                                          |
+
+**Domínio próprio:** o endereço do site está em `SITE_URL` (`src/lib/metadata.ts`) e no `public/robots.txt`. Ao trocar de domínio, mude os dois.
+
+**Imagens novas:** o `og.png` e os ícones foram desenhados uma vez e ficam prontos na `public/`. Para mudar, edite o `favicon.svg` (é texto) e gere de novo os PNGs e o `.ico` a partir dele.
+
 ## Segurança
 
 O frontend não protege dados: quem confere token, dono do recurso, permissões, preço, estoque, cupom e frete é a API, em toda requisição. As travas de cargo e de sessão das telas são só experiência de uso. O que o frontend faz:
@@ -335,7 +354,7 @@ O frontend não protege dados: quem confere token, dono do recurso, permissões,
 ## Testes e qualidade
 
 ```bash
-npm test             # 56 testes (Vitest)
+npm test             # 62 testes (Vitest)
 npm run typecheck    # TypeScript estrito, sem variáveis ou parâmetros sem uso
 npm run lint         # ESLint
 ```
@@ -350,39 +369,31 @@ Os testes ficam ao lado do código testado (`*.test.ts`):
 | `lib/checkout.test.ts`        | O cálculo de subtotal, desconto, frete e total                                                                                                 |
 | `lib/api/adaptadores.test.ts` | A tradução da Pack API: tags nos filtros, produto da API (com e sem imagens, tags e variantes), filtros com o catálogo vazio e os erros da API |
 | `lib/table.test.ts`           | A busca, os filtros e a ordenação das tabelas do painel, e a exportação CSV (inclusive a proteção contra fórmulas)                             |
+| `lib/metadata.test.ts`        | Endereço oficial, prévia do link, dados da peça para o Google, o JSON que não fecha a tag `<script>` e o XML do sitemap                        |
 
 ## Pendências
 
-O site está no ar e ligado à API de ponta a ponta. O que falta, em ordem de prioridade:
+O site está no ar e ligado à API de ponta a ponta.
 
-**1. Para a loja fazer sentido (essencial)**
+**Feito**
 
-- [x] **Produtos na produção:** as 10 peças da demonstração, com fotos, tamanhos, cores e as coleções `drop 02` e `essentials`. O estoque de todas está em **0, de propósito**: a loja fica completa para mostrar, mas tudo aparece esgotado e ninguém compra. Para vender, basta uma entrada de estoque pelo painel (`/admin`).
-- [ ] **Revisar os textos de demonstração:** FAQ, termos, política de privacidade e as promoções do topo da home (`src/data/content.ts`).
-
-**2. Acabamento profissional**
-
-- [ ] **Favicon:** o site não tem ícone na aba do navegador (o `/favicon.ico` dá 404).
-- [ ] **SEO e compartilhamento:** imagem do link compartilhado (`og:image`), `sitemap.xml` e o endereço oficial de cada página (`canonical`). A página de cada produto deveria levar o nome e a foto da peça. Título, descrição e o `noindex` do login, da conta e do painel já existem (`src/lib/metadata.ts`).
-- [ ] **Domínio próprio (opcional):** no lugar de `pack-loja.pack-frontend.workers.dev`. O domínio `.com.br` é pago no Registro.br; ligá-lo à Cloudflare é grátis.
-
-**3. Com serviço externo**
-
-- [x] **E-mails:** recuperação de senha (telas `/login/recuperar` e `/login/redefinir`), pedido recebido e cada mudança de status, pelo Resend (ver o [README da API](../README.md#o-que-a-api-faz)). Sem domínio próprio, só chegam ao e-mail da conta do Resend.
-- [x] **Pagamento de verdade:** Pix e cartão pelo Mercado Pago (Checkout Pro), com o aviso dele confirmando o pedido. Falta o token e o webhook na produção (etapa `pagamento` do `setup.sh`).
-- [x] **Frete real:** cotado no Melhor Envio pelo peso e pelas medidas de cada produto, cadastrados no painel. Falta o token na produção.
-- [ ] **Etiqueta pelo painel:** comprar a etiqueta no Melhor Envio e preencher o rastreio sozinho.
-
-**4. Melhorias técnicas**
-
+- [x] **Produtos na produção:** as 10 peças da demonstração, com fotos, tamanhos, cores e as coleções `drop 02` e `essentials`. O estoque de todas está em **0, de propósito**: a loja fica completa para mostrar, mas tudo aparece esgotado e ninguém compra.
+- [x] **E-mails** pelo Resend: recuperação de senha, boas-vindas, pedido recebido e cada mudança de status (ver o [README da API](../README.md#o-que-a-api-faz)). Sem domínio próprio, só chegam ao e-mail da conta do Resend.
+- [x] **Pagamento de verdade:** Pix e cartão pelo Mercado Pago (Checkout Pro), com o token de produção e o webhook na produção.
+- [x] **Frete:** cotado no Melhor Envio pelo peso e pelas medidas de cada produto (hoje no sandbox).
 - [x] **CSP completa,** com _nonce_ (ver [Segurança](#segurança)).
+- [x] **Favicon e SEO/compartilhamento** (ver [Buscadores e compartilhamento](#buscadores-e-compartilhamento)).
 
-**Antes de abrir a loja para vender de verdade**
+**Próximos, nesta ordem**
 
-- [ ] **Domínio próprio verificado no Resend:** sem ele, os e-mails (nova senha e pedidos) só chegam ao e-mail da conta do Resend. Com o domínio, basta trocar a variável `EMAIL_REMETENTE` da API (ex.: `PACK <loja@seudominio.com.br>`), sem mudar código.
-- [ ] **Repor o estoque,** que está zerado de propósito.
-- [x] **Pagamento de verdade:** o token de produção do Mercado Pago e o webhook apontando para a API (etapa `pagamento` do `setup.sh`).
-- [ ] **Frete de verdade:** token da conta de produção do Melhor Envio (não o do sandbox), o CEP de origem real e o peso e as medidas reais de cada peça no painel.
+1. [ ] **Melhor Envio de produção:** token da conta de produção (não o do sandbox), `MELHOR_ENVIO_URL=https://melhorenvio.com.br` e o CEP de origem real (etapa `frete` do `setup.sh`).
+2. [ ] **Etiqueta pelo painel:** comprar a etiqueta no Melhor Envio e preencher o rastreio sozinho.
+
+**Ao abrir a loja de verdade** (tudo junto, quando chegar a hora)
+
+- [ ] **Trocar as peças da demonstração pelas reais:** apagar as 10 peças e cadastrar as reais pelo painel, já com o peso e as medidas da embalagem e o estoque.
+- [ ] **Revisar os textos de demonstração:** FAQ, termos, política de privacidade e as promoções do topo da home (`src/data/content.ts`).
+- [ ] **Domínio próprio:** no lugar de `pack-loja.pack-frontend.workers.dev` (o `.com.br` é pago no Registro.br; ligá-lo à Cloudflare é grátis). Junto: verificar o domínio no Resend e trocar o `EMAIL_REMETENTE` da API, e trocar o endereço do site no `SITE_URL` de `src/lib/metadata.ts`, no `public/robots.txt` e no `SITE_URL` da API.
 
 ## Documentação
 

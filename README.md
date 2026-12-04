@@ -351,10 +351,11 @@ Diagramas do backend em [`backend/docs/`](backend/docs/), gerados a partir do pr
 - [x] Publicar o site na Cloudflare Workers, com deploy automático (ver [Publicação](frontend/README.md#publicação-cloudflare))
 - [x] Produtos da demonstração cadastrados na produção, todos esgotados (estoque 0) para a loja ficar completa sem receber pedidos
 - [x] E-mails pelo Resend: boas-vindas, recuperação de senha e avisos do pedido (ver [O que a API faz](#o-que-a-api-faz))
-- [ ] **Deixar o site pronto para mostrar:** textos revisados, favicon, SEO e compartilhamento (lista completa em [Pendências do site](frontend/README.md#pendências))
-- [ ] **Antes de vender de verdade:** domínio próprio verificado no Resend (sem ele, os e-mails só chegam ao dono da conta), estoque reposto, frete com o token de produção do Melhor Envio e o peso real das peças (ver [Pendências do site](frontend/README.md#pendências))
-- [x] Frete real pelo Melhor Envio, com peso e medidas da embalagem de cada produto (ver [O que a API faz](#o-que-a-api-faz)). Falta configurar a produção com o token (etapa `frete` do [setup.sh](google-cloud/gcloud-cli-scripts/setup.sh))
-- [ ] Etiqueta pelo Melhor Envio: um botão no painel compra a etiqueta e preenche o rastreio do envio
+- [x] Favicon, imagem de compartilhamento, endereço oficial de cada página, dados da peça para o Google, `robots.txt` e `sitemap.xml` (ver [Buscadores e compartilhamento](frontend/README.md#buscadores-e-compartilhamento))
+- [x] Frete real pelo Melhor Envio, com peso e medidas da embalagem de cada produto (ver [O que a API faz](#o-que-a-api-faz)), hoje com o sandbox
+- [ ] **Próximo:** Melhor Envio de produção (token da conta real, `MELHOR_ENVIO_URL` e o CEP de origem, etapa `frete` do [setup.sh](google-cloud/gcloud-cli-scripts/setup.sh))
+- [ ] **Depois:** etiqueta pelo Melhor Envio: um botão no painel compra a etiqueta e preenche o rastreio do envio
+- [ ] **Ao abrir a loja de verdade:** trocar as peças da demonstração pelas reais (com peso, medidas e estoque), revisar os textos e ligar o domínio próprio, também no Resend (ver [Pendências do site](frontend/README.md#pendências))
 - [x] **Pagamento pelo Mercado Pago** (Checkout Pro), com aviso assinado, estorno e cancelamento dos pedidos não pagos no prazo (ver [O que a API faz](#o-que-a-api-faz)). Na produção com o token de produção e o webhook (etapa `pagamento` do [setup.sh](google-cloud/gcloud-cli-scripts/setup.sh))
 - [x] Migrações do banco com Flyway, no lugar do `ddl-auto=update` (ver [Migrações do banco (Flyway)](#migrações-do-banco-flyway))
 - [ ] Cloud Armor na frente da API, para barrar ataques de volume antes do Cloud Run

@@ -36,6 +36,7 @@ Tudo o que o Pack faz para se proteger, camada por camada: o ataque, a defesa e 
 | Ataque | O que o atacante tenta | Defesa | Onde |
 |---|---|---|---|
 | **XSS** (injeção de script) | Pôr um `<script>` na página para roubar dados ou agir como o cliente | React escapa todo texto; **CSP com nonce** (o navegador só roda scripts marcados); token em cookie `httpOnly`, fora do alcance do JavaScript | `frontend/src/lib/csp.ts`, `src/start.ts`, `src/router.tsx` |
+| **XSS pelos dados da peça** | Cadastrar uma descrição com `</script>` para fechar o bloco de dados estruturados (`application/ld+json`) da página de produto e abrir HTML | O JSON entra na página com o `<` trocado por `<` (`jsonNaPagina`): o texto não fecha a tag, e o JSON lido continua igual. A CSP barraria o script de qualquer forma | `frontend/src/lib/metadata.ts`, teste em `metadata.test.ts` |
 | **Clickjacking** | Abrir a loja num iframe invisível e fazer o cliente clicar sem ver | `X-Frame-Options: DENY` e `frame-ancestors 'none'` | `frontend/src/server.ts`, `src/lib/csp.ts` |
 | **CSRF** | Outro site disparar uma ação com o login do cliente | Cookie `SameSite=Lax` (não vai em POST vindo de outro site), e as funções que alteram dados são POST. A API não usa cookie: cada requisição traz o token | `frontend/src/lib/api/server/`, `SecurityConfig` |
 | **Rebaixamento para HTTP** | Interceptar a conexão forçando `http://` | **HSTS** por um ano; cookie `Secure` | `frontend/src/server.ts` |

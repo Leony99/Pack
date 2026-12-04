@@ -103,16 +103,21 @@ Tudo em produção, com deploy automático pelo GitHub Actions. Visão completa 
 
 Combinados com o dono, nesta ordem:
 
-1. **Compra de teste do pagamento no computador:** ainda não foi concluída. Precisa de um comprador de teste do Mercado Pago e de um cliente da loja com e-mail que não tenha conta no Mercado Pago (ver "Pagamento na prática").
-2. **Frete:** ajustar o peso e as medidas reais das 10 peças pelo painel (hoje estão com 300 g e 4 × 25 × 30 cm, o padrão da migração V3).
-3. Mais tarde: etiqueta pelo Melhor Envio (botão no painel, rastreio automático).
+1. **Melhor Envio de produção:** token da conta de produção (não o do sandbox), `MELHOR_ENVIO_URL=https://melhorenvio.com.br` e o CEP de origem real, no `.env.prod` e na etapa `frete` do `setup.sh`.
+2. **Etiqueta pelo painel:** um botão no painel compra a etiqueta no Melhor Envio e preenche o rastreio do envio sozinho.
 
-Depois: favicon, SEO e compartilhamento, revisão dos textos de demonstração. A lista completa está em [frontend/README.md#pendências](frontend/README.md#pendências).
+Pendente, sem data: a compra de teste do pagamento no computador (comprador de teste do Mercado Pago e cliente da loja com e-mail sem conta lá, ver "Pagamento na prática").
 
-**Antes de abrir a loja para vender:** domínio próprio verificado no Resend (sem ele, os e-mails só chegam ao dono da conta do Resend; depois, trocar `EMAIL_REMETENTE`), repor o estoque e o Melhor Envio de produção (token de lá, não o do sandbox, e `MELHOR_ENVIO_URL=https://melhorenvio.com.br`).
+**Ao abrir a loja de verdade**, decidido pelo dono, tudo junto:
+- as 10 peças da demonstração são apagadas e entram as reais, já com o peso e as medidas da embalagem e o estoque. Por isso não vale ajustar o peso nem repor o estoque das peças de hoje;
+- revisar os textos de demonstração (FAQ, termos, privacidade, promoções da home);
+- domínio próprio: verificar no Resend (e trocar `EMAIL_REMETENTE`) e trocar o endereço do site no `SITE_URL` de `frontend/src/lib/metadata.ts`, no `frontend/public/robots.txt` e no `SITE_URL` da API.
+
+A lista completa está em [frontend/README.md#pendências](frontend/README.md#pendências).
 
 ## Mudanças importantes recentes
 
+- **2026-12-04:** favicon ("P." branco sobre preto, com o ponto laranja), imagem de compartilhamento (`public/og.png`, "PACK."), canonical e `og:url` em todas as páginas (`headDoSite`, pelo `__root`), prévia e dados estruturados da peça na página de produto, `robots.txt` e `/sitemap.xml` (rota de servidor com as peças e coleções da API). Os ícones e o `og.png` não têm gerador no projeto: ficam prontos na `public/`.
 - **2026-12-04:** pagamento ligado na produção (etapa `pagamento` do `setup.sh`, revisão `pack-api-00039`) e mesclado na `main`. A produção não tinha nenhum pedido, então o cancelamento por prazo não mexeu em nada. As credenciais de teste das aplicações novas também começam com `APP_USR-`: o código não depende do prefixo para funcionar.
 - **2026-12-02:** pagamento pelo Mercado Pago: Checkout Pro, aviso assinado em `POST /api/v1/pagamentos/mercado-pago`, conferência na volta, estorno ao cancelar, cancelamento dos pedidos não pagos em 30 min, migração V4 (`payments.gateway_id`). Diagrama de arquitetura na raiz (`arquitetura.svg`, sem gerador).
 - **2026-12-02:** frete (branch `frete`): a cotação da reserva não é mais guardada, e o checkout manda o preço visto (`freteValor`) para a API recusar se mudou. O checkout salva o endereço digitado antes do pedido, para não duplicar na nova tentativa. Prazo com 2 dias de separação somados pela API. Testado contra o sandbox do Melhor Envio (token no `.env` e no `.env.prod`).

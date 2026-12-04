@@ -1,0 +1,12 @@
+# Buscadores: a vitrine pode ser indexada; conta, painel, carrinho e pedidos não.
+# Com um domínio próprio, troque o endereço do Sitemap (e o SITE_URL de src/lib/metadata.ts).
+User-agent: *
+Disallow: /admin
+Disallow: /conta
+Disallow: /login
+Disallow: /carrinho
+Disallow: /checkout
+Disallow: /pedido/
+Disallow: /busca
+
+Sitemap: https://pack-loja.pack-frontend.workers.dev/sitemap.xml

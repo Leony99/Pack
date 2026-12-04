@@ -5,7 +5,7 @@ import { NotFoundPage } from "@/components/layout/RouteBoundary";
 import { ProductGallery } from "@/components/product/ProductGallery";
 import { ProductInfo } from "@/components/product/ProductInfo";
 import { getProduct, getRelated } from "@/lib/api";
-import { pageHead } from "@/lib/metadata";
+import { dadosDoProduto, jsonNaPagina, pageHead } from "@/lib/metadata";
 
 /** O produto e os relacionados vêm juntos; produto inexistente vira a página 404. */
 const productQuery = (id: string) =>
@@ -20,11 +20,26 @@ const productQuery = (id: string) =>
 
 export const Route = createFileRoute("/produto/$id")({
   loader: ({ context, params }) => context.queryClient.ensureQueryData(productQuery(params.id)),
-  head: ({ loaderData }) =>
-    pageHead(
-      loaderData?.product.name ?? "Produto indisponível",
-      "Confira detalhes, imagens e tamanhos das peças PACK.",
-    ),
+  // a prévia do link mostra a peça (nome, preço e foto), e os dados estruturados levam o preço ao Google
+  head: ({ loaderData }) => {
+    const product = loaderData?.product;
+    if (!product) return pageHead("Produto indisponível", "Confira as peças PACK.");
+    const preco = product.price.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+    const { meta } = pageHead(
+      product.name,
+      `${product.name} por ${preco}. ${product.description ?? "Confira detalhes, imagens e tamanhos das peças PACK."}`,
+      { imagem: product.image, tipo: "product" },
+    );
+    return {
+      meta: [
+        ...meta,
+        { property: "product:price:amount", content: product.price.toFixed(2) },
+        { property: "product:price:currency", content: "BRL" },
+      ],
+      // dados, e não código: o navegador não roda (a CSP não se aplica a este tipo)
+      scripts: [{ type: "application/ld+json", children: jsonNaPagina(dadosDoProduto(product)) }],
+    };
+  },
   notFoundComponent: NotFoundPage,
   component: ProductPage,
 });
