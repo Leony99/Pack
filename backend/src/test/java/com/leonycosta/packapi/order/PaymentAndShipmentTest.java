@@ -287,6 +287,15 @@ class PaymentAndShipmentTest extends IntegrationTest {
         assertThat(statusDoPedido(p)).isEqualTo("PAGO");
     }
 
+    @Test
+    void semMelhorEnvioAEtiquetaEFeitaFora() {
+        Pedido p = novoPedidoPago(novaVariante(80, 10));
+
+        assertThat(post("/orders/" + p.id() + "/etiqueta", null, admin()).esperar(422).str("$.message"))
+                .contains("registre o envio com o rastreio");
+        assertThat(statusDoPedido(p)).isEqualTo("PAGO");
+    }
+
     // ------------------------------------------------------------------ atalhos
 
     private Resposta pagar(Pedido p) {

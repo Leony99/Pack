@@ -31,6 +31,27 @@ public class ShipmentController {
         return shipmentService.create(orderId, request);
     }
 
+    @Operation(summary = "Compra a etiqueta no Melhor Envio e cria o envio do pedido pago",
+            description = "No serviço que o cliente escolheu, com o saldo da carteira do Melhor Envio. O rastreio e o "
+                    + "status do envio seguem sozinhos")
+    @PostMapping("/orders/{orderId}/etiqueta")
+    @ResponseStatus(HttpStatus.CREATED)
+    public ShipmentResponse gerarEtiqueta(@PathVariable UUID orderId) {
+        return shipmentService.gerarEtiqueta(orderId);
+    }
+
+    @Operation(summary = "Link do PDF da etiqueta, para imprimir")
+    @PostMapping("/shipments/{id}/etiqueta/imprimir")
+    public java.util.Map<String, String> imprimirEtiqueta(@PathVariable UUID id) {
+        return java.util.Map.of("url", shipmentService.linkDaEtiqueta(id));
+    }
+
+    @Operation(summary = "Confere agora o rastreio da etiqueta no Melhor Envio")
+    @PostMapping("/shipments/{id}/conferir")
+    public ShipmentResponse conferirRastreio(@PathVariable UUID id) {
+        return shipmentService.conferirRastreio(id);
+    }
+
     @Operation(summary = "Muda o status do envio")
     @PatchMapping("/shipments/{id}/status")
     public ShipmentResponse updateStatus(@PathVariable UUID id, @RequestParam ShipmentStatus status) {

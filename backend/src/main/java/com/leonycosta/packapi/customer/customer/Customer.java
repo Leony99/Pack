@@ -26,6 +26,10 @@ public class Customer {
     @Column(nullable = false)
     private String telefone;
 
+    // só os 11 números; vazio até a primeira compra (o checkout pede, porque a etiqueta do envio exige)
+    @Column(length = 11)
+    private String cpf;
+
     @Column(name = "senha_hash", nullable = false)
     private String senhaHash;
 

@@ -10,5 +10,7 @@ public class CustomerResponse {
     private String nome;
     private String email;
     private String telefone;
+    // só os 11 números, ou null se o cliente ainda não informou
+    private String cpf;
     private LocalDateTime criadoEm;
 }

@@ -64,6 +64,9 @@ public class CustomerService {
         customer.setNome(request.getNome());
         customer.setEmail(email);
         customer.setTelefone(request.getTelefone());
+        if (request.getCpf() != null && !request.getCpf().isBlank()) {
+            customer.setCpf(Cpf.numeros(request.getCpf()));
+        }
         return toResponse(customerRepository.save(customer));
     }
 
@@ -80,6 +83,7 @@ public class CustomerService {
         customer.setNome("Cliente removido");
         customer.setEmail("removido-" + id + "@removido.invalid");  // o e-mail original fica livre para um cadastro novo
         customer.setTelefone("-");
+        customer.setCpf(null);
         customer.setSenhaHash("!");  // não é um hash BCrypt válido: nenhuma senha confere, então o login sempre falha
         customer.getEnderecos().clear();  // orphanRemoval apaga do banco (o pedido guarda a cópia do endereço)
         customer.setCart(null);           // idem; sem carrinho, um token antigo não consegue fechar pedido novo
@@ -96,6 +100,7 @@ public class CustomerService {
     }
 
     private CustomerResponse toResponse(Customer c) {
-        return new CustomerResponse(c.getId(), c.getNome(), c.getEmail(), c.getTelefone(), c.getCriadoEm());
+        return new CustomerResponse(c.getId(), c.getNome(), c.getEmail(), c.getTelefone(), c.getCpf(),
+                c.getCriadoEm());
     }
 }

@@ -10,4 +10,6 @@ public class ShipmentResponse {
     private String transportadora;
     private String codigoRastreio;
     private ShipmentStatus status;
+    // a etiqueta foi comprada pelo painel: dá para imprimir, e o rastreio é acompanhado sozinho
+    private boolean etiqueta;
 }
