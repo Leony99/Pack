@@ -57,7 +57,7 @@ Fora dos READMEs e do [`AGENTS.md`](AGENTS.md) (contexto para uma IA continuar o
 - [x] E-mails (Resend), frete (Melhor Envio) e pagamento (Mercado Pago), todos em produção
 - [x] Etiqueta do Melhor Envio pelo painel, com o rastreio seguindo sozinho
 - [ ] **Próximo:** Pix no Mercado Pago de produção (a conta ainda não oferece Pix)
-- [ ] **Ao abrir a loja de verdade:** peças reais no lugar das de demonstração (hoje com estoque 0, de propósito), textos revisados, domínio próprio e os dados do remetente da etiqueta (CNPJ, telefone e endereço)
+- [ ] **Ao abrir a loja de verdade:** peças reais no lugar das de demonstração (hoje com estoque 0, de propósito), textos revisados, domínio próprio, os dados do remetente da etiqueta (CNPJ, telefone e endereço) e testar o fluxo de compra
 - [ ] Cloud Armor na frente da API, quando houver uso real (ver [por quê](backend/README.md#por-que-usar-o-cloud-armor))
 
 ## Autor
