@@ -151,14 +151,17 @@ Os testes ficam ao lado do código (`*.test.ts`): a simulação da API, o cálcu
 
 **Próximos, nesta ordem:**
 
-1. [ ] **Etiqueta no sandbox:** testar a compra, a impressão e o rastreio com um token do sandbox com as permissões da etiqueta.
-2. [ ] **Melhor Envio de produção:** token da conta real (com as permissões da etiqueta), `MELHOR_ENVIO_URL=https://melhorenvio.com.br`, o CEP de origem e o remetente (etapa `frete` do `setup.sh`).
+1. [x] **Etiqueta no sandbox:** compra, impressão, rastreio e cancelamento testados em 2026-12-05.
+2. [x] **Melhor Envio de produção:** ligado em 2026-12-05 (etapa `frete` do `setup.sh`).
+3. [ ] **Chave Pix no Mercado Pago (o dono):** cadastrar uma chave Pix na conta de produção, pelo app do Mercado Pago. Hoje a conta não oferece Pix (só cartões, saldo e boleto). Depois, conferir se o Pix aparece em `/v1/payment_methods`.
+4. [ ] **Compra de teste do pagamento no computador:** com um comprador de teste do Mercado Pago (ver `AGENTS.md`, "Pagamento na prática").
 
 **Ao abrir a loja de verdade**, tudo junto:
 
 - [ ] trocar as 10 peças da demonstração (hoje com estoque 0, de propósito) pelas reais, com peso, medidas e estoque;
 - [ ] revisar os textos de demonstração (FAQ, termos, privacidade, promoções da home, em `src/data`);
 - [ ] domínio próprio: no site (`SITE_URL` e `robots.txt`), na API (`SITE_URL`) e no Resend (`EMAIL_REMETENTE`);
+- [ ] testar o fluxo de uma compra real na produção;
 - [ ] todos os dados do remetente da etiqueta (`REMETENTE_*` no `.env.prod`, etapa `frete`): o CNPJ da loja no lugar do CPF, o telefone (hoje o de exemplo) e o endereço. Com CNPJ, conferir se o envio passa a pedir nota fiscal.
 
 ## Documentação

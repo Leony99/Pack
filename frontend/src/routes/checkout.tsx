@@ -76,6 +76,16 @@ function Checkout() {
     city: "",
     state: "",
   });
+  // a sessão pode chegar depois da primeira renderização: nome e e-mail vêm da conta assim que ela
+  // carrega (sem isso, os dois ficam vazios, e o navegador barra o "concluir" lá no topo do formulário)
+  useEffect(() => {
+    if (!customer) return;
+    setAddress((a) => ({
+      ...a,
+      name: a.name || customer.name,
+      email: a.email || customer.email,
+    }));
+  }, [customer?.id]); // eslint-disable-line react-hooks/exhaustive-deps
   // o endereço salvo escolhido (com a API, o pedido usa o id dele); editar um campo volta para "novo"
   const [addressId, setAddressId] = useState<string | undefined>();
   const [delivery, setDelivery] = useState<ShippingOption[]>([]);
@@ -206,7 +216,23 @@ function Checkout() {
           ? "PAGAMENTO SEGURO PELO MERCADO PAGO, COM PIX OU CARTÃO"
           : "AMBIENTE DEMONSTRATIVO — SEM COBRANÇA"}
       </p>
-      <form onSubmit={submit} className="grid gap-12 lg:grid-cols-[1fr_400px]">
+      <form
+        onSubmit={submit}
+        // o navegador barra o envio com um balão no campo inválido, que pode estar longe do botão:
+        // repete o aviso ao lado do botão, com o nome do campo
+        onInvalidCapture={(e) => {
+          // o primeiro campo inválido, o mesmo em que o navegador mostra o balão
+          const campo = (e.currentTarget.querySelector(":invalid") ?? e.target) as HTMLInputElement;
+          const rotulo =
+            campo.type === "checkbox"
+              ? "os termos de uso"
+              : (campo.closest("label")?.querySelector("span")?.textContent ?? "um campo");
+          setError(
+            `Confira ${campo.type === "checkbox" ? "" : "o campo "}${rotulo}: ${campo.validationMessage}`,
+          );
+        }}
+        className="grid gap-12 lg:grid-cols-[1fr_400px]"
+      >
         <div>
           <AddressSection
             address={address}

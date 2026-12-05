@@ -181,6 +181,16 @@ class EtiquetaPeloMelhorEnvioTest {
     }
 
     @Test
+    void motivoNoCampoErrorTambemVaiParaAEquipe() {
+        // visto no sandbox: entrega no mesmo CEP da loja, com o motivo em "error", e não em "message"
+        status.put("POST /api/v2/me/cart", 422);
+        respostas.put("POST /api/v2/me/cart", "{\"error\":\"O remetente e o destinatário não podem ser iguais.\"}");
+
+        assertThatThrownBy(() -> melhorEnvio(loja).comprar(pedido))
+                .hasMessage("O Melhor Envio não vendeu a etiqueta: O remetente e o destinatário não podem ser iguais.");
+    }
+
+    @Test
     void servicoQueNaoAtendeMaisORecusa() {
         respostas.put("POST /api/v2/me/shipment/calculate",
                 "[{\"id\": 1, \"name\": \"PAC\", \"error\": \"Serviço indisponível para o trecho.\"}]");

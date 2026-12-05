@@ -11,7 +11,7 @@ import { painel, todasAsPaginas, type PedidoDaApi } from "@/lib/api/painel";
 import { money } from "@/lib/checkout";
 import { STATUS_DA_API } from "@/lib/dominio";
 import { AdminRow, AdminTable } from "../AdminTable";
-import { Estado, type PropsDaAba } from "./comum";
+import { AvisoDaAcao, Estado, type AvisoDoPainel, type PropsDaAba, type Run } from "./comum";
 import { dataHora } from "./formato";
 
 const rotulo = (s: string) => STATUS_DA_API[s as keyof typeof STATUS_DA_API] ?? s;
@@ -75,7 +75,21 @@ type Envio = {
  * despachar, entregar ou devolver, e cancelar (antes do envio). Com etiqueta, o rastreio é conferido no
  * Melhor Envio ao abrir o pedido.
  */
-export function DetalheDoPedido({ id, busy, run }: PropsDaAba & { id: string }) {
+export function DetalheDoPedido({
+  id,
+  busy,
+  run,
+  aviso,
+}: PropsDaAba & { id: string; aviso?: AvisoDoPainel }) {
+  // o resultado de uma ação aparece logo abaixo do bloco do botão clicado (pagamento, envio ou o
+  // cancelamento), e não no topo, longe do botão
+  const [secao, setSecao] = useState<"pagamento" | "envio" | "pedido">();
+  const rodar =
+    (s: "pagamento" | "envio" | "pedido"): Run =>
+    (acao, sucesso) => {
+      setSecao(s);
+      return run(acao, sucesso);
+    };
   const consulta = useQuery({
     queryKey: ["painel", "pedido", id],
     queryFn: () => painel<PedidoDaApi>("GET", `/orders/${id}`),
@@ -123,7 +137,7 @@ export function DetalheDoPedido({ id, busy, run }: PropsDaAba & { id: string }) 
                   variant="outline"
                   disabled={busy}
                   onClick={() =>
-                    void run(
+                    void rodar("pagamento")(
                       () =>
                         painel("POST", `/orders/${id}/payment`, {
                           metodo: "OUTRO",
@@ -149,7 +163,7 @@ export function DetalheDoPedido({ id, busy, run }: PropsDaAba & { id: string }) 
                       variant="outline"
                       disabled={busy}
                       onClick={() =>
-                        void run(
+                        void rodar("pagamento")(
                           () => painel("PATCH", `/payments/${pagamento.id}/status?status=${s}`),
                           `Pagamento ${s.toLowerCase()}.`,
                         )
@@ -168,7 +182,7 @@ export function DetalheDoPedido({ id, busy, run }: PropsDaAba & { id: string }) 
                           "Estornar o pagamento? O pedido é cancelado e o estoque volta.",
                         )
                       )
-                        void run(
+                        void rodar("pagamento")(
                           () =>
                             painel("PATCH", `/payments/${pagamento.id}/status?status=ESTORNADO`),
                           "Pagamento estornado e pedido cancelado.",
@@ -179,6 +193,7 @@ export function DetalheDoPedido({ id, busy, run }: PropsDaAba & { id: string }) 
                   </Button>
                 )}
               </div>
+              <AvisoDaAcao aviso={secao === "pagamento" ? aviso : undefined} />
             </div>
             <div>
               <h3 className="mb-3 text-xl">ENVIO</h3>
@@ -187,7 +202,7 @@ export function DetalheDoPedido({ id, busy, run }: PropsDaAba & { id: string }) 
                   <Button
                     disabled={busy}
                     onClick={() =>
-                      void run(
+                      void rodar("envio")(
                         () => painel("POST", `/orders/${id}/etiqueta`),
                         "Etiqueta comprada no Melhor Envio: o pedido está em separação. Imprima e poste.",
                       )
@@ -211,7 +226,7 @@ export function DetalheDoPedido({ id, busy, run }: PropsDaAba & { id: string }) 
                   <Button
                     disabled={busy || !transportadora.trim()}
                     onClick={() =>
-                      void run(
+                      void rodar("envio")(
                         () => painel("POST", `/orders/${id}/shipment`, { transportadora }),
                         "Envio criado: o pedido está em separação.",
                       )
@@ -252,7 +267,7 @@ export function DetalheDoPedido({ id, busy, run }: PropsDaAba & { id: string }) 
                       variant="outline"
                       disabled={busy || !rastreio.trim()}
                       onClick={() =>
-                        void run(
+                        void rodar("envio")(
                           () =>
                             painel(
                               "PATCH",
@@ -265,9 +280,10 @@ export function DetalheDoPedido({ id, busy, run }: PropsDaAba & { id: string }) 
                       SALVAR RASTREIO
                     </Button>
                   </div>
-                  <ProximoStatusDoEnvio envio={envio} busy={busy} run={run} />
+                  <ProximoStatusDoEnvio envio={envio} busy={busy} run={rodar("envio")} />
                 </>
               )}
+              <AvisoDaAcao aviso={secao === "envio" ? aviso : undefined} />
             </div>
           </section>
           {["AGUARDANDO_PAGAMENTO", "PAGO", "EM_SEPARACAO"].includes(p.status) && (
@@ -279,7 +295,7 @@ export function DetalheDoPedido({ id, busy, run }: PropsDaAba & { id: string }) 
                 if (
                   window.confirm("Cancelar este pedido? O estoque volta e o pagamento é acertado.")
                 )
-                  void run(
+                  void rodar("pedido")(
                     () => painel("PATCH", `/orders/${id}/status?status=CANCELADO`),
                     "Pedido cancelado.",
                   );
@@ -288,6 +304,7 @@ export function DetalheDoPedido({ id, busy, run }: PropsDaAba & { id: string }) 
               CANCELAR PEDIDO
             </Button>
           )}
+          <AvisoDaAcao aviso={secao === "pedido" ? aviso : undefined} />
         </>
       )}
     </>

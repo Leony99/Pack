@@ -318,6 +318,10 @@ public class EtiquetaPeloMelhorEnvio implements EmissorDeEtiqueta {
             try {
                 JsonNode erro = JSON.readTree(r.getResponseBodyAsString());
                 detalhe = erro.path("message").asString(null);
+                // algumas recusas vêm em "error" (ex.: "O remetente e o destinatário não podem ser iguais.")
+                if ((detalhe == null || detalhe.isBlank()) && erro.path("error").isString()) {
+                    detalhe = erro.path("error").asString();
+                }
                 JsonNode campos = erro.path("errors");
                 if (campos.isObject()) {
                     List<String> mensagens = new ArrayList<>();

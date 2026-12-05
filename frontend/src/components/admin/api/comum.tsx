@@ -13,6 +13,23 @@ export type Run = (acao: () => Promise<unknown>, sucesso: string) => Promise<boo
 /** O que as abas que alteram dados recebem do PainelDaApi. */
 export type PropsDaAba = { busy: boolean; run: Run };
 
+/** O resultado da última ação do painel: o erro ou a mensagem de sucesso. */
+export type AvisoDoPainel = { erro: string; mensagem: string };
+
+/** O resultado de uma ação, mostrado perto do botão que a disparou. */
+export function AvisoDaAcao({ aviso }: { aviso?: AvisoDoPainel }) {
+  if (!aviso || (!aviso.erro && !aviso.mensagem)) return null;
+  return aviso.erro ? (
+    <p role="alert" className="mt-4 bg-secondary p-4 text-sm">
+      {aviso.erro}
+    </p>
+  ) : (
+    <p role="status" className="mt-4 bg-secondary p-4 text-sm">
+      {aviso.mensagem}
+    </p>
+  );
+}
+
 /** "Carregando" e "erro" das listas do painel. */
 export function Estado({ carregando, erro }: { carregando: boolean; erro: unknown }) {
   if (carregando) return <p role="status">Carregando...</p>;

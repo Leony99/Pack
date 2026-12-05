@@ -54,10 +54,10 @@ Fora dos READMEs e do [`AGENTS.md`](AGENTS.md) (contexto para uma IA continuar o
 - [x] API com testes, Docker, Swagger e Flyway, em produção no Cloud Run com o Neon
 - [x] Site na Cloudflare, ligado à API de ponta a ponta, com SEO e compartilhamento
 - [x] CI/CD com análise de segurança e deploy automático
-- [x] E-mails (Resend), frete (Melhor Envio, no sandbox) e pagamento (Mercado Pago, em produção)
-- [x] Etiqueta do Melhor Envio pelo painel, com o rastreio seguindo sozinho (falta o teste no sandbox)
-- [ ] **Próximo:** Melhor Envio de produção (token real e remetente)
-- [ ] **Ao abrir a loja de verdade:** peças reais no lugar das de demonstração (hoje com estoque 0, de propósito), textos revisados, domínio próprio e o remetente da etiqueta com CNPJ
+- [x] E-mails (Resend), frete (Melhor Envio) e pagamento (Mercado Pago), todos em produção
+- [x] Etiqueta do Melhor Envio pelo painel, com o rastreio seguindo sozinho
+- [ ] **Próximo:** Pix no Mercado Pago de produção (a conta ainda não oferece Pix)
+- [ ] **Ao abrir a loja de verdade:** peças reais no lugar das de demonstração (hoje com estoque 0, de propósito), textos revisados, domínio próprio e os dados do remetente da etiqueta (CNPJ, telefone e endereço)
 - [ ] Cloud Armor na frente da API, quando houver uso real (ver [por quê](backend/README.md#por-que-usar-o-cloud-armor))
 
 ## Autor

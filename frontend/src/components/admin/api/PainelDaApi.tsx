@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { DashboardLayout } from "@/components/layout/DashboardLayout";
 import { canStaff } from "@/lib/api";
@@ -41,6 +41,15 @@ export function PainelDaApi({ view, orderId }: { view: AdminView; orderId?: stri
   const [busy, setBusy] = useState(false);
   const [erro, setErro] = useState("");
   const [mensagem, setMensagem] = useState("");
+  // na página de um pedido, o aviso aparece ao lado do botão clicado (DetalheDoPedido); nas outras abas,
+  // fica no topo, e a página rola até ele
+  const avisoNaAba = view === "orders" && !!orderId;
+  const aviso = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (avisoNaAba || (!erro && !mensagem)) return;
+    const suave = !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    aviso.current?.scrollIntoView({ behavior: suave ? "smooth" : "auto", block: "center" });
+  }, [erro, mensagem, avisoNaAba]);
 
   const run: Run = async (acao, sucesso) => {
     setBusy(true);
@@ -77,7 +86,11 @@ export function PainelDaApi({ view, orderId }: { view: AdminView; orderId?: stri
       case "stock":
         return <Estoque {...props} />;
       case "orders":
-        return orderId ? <DetalheDoPedido {...props} id={orderId} /> : <Pedidos />;
+        return orderId ? (
+          <DetalheDoPedido {...props} id={orderId} aviso={{ erro, mensagem }} />
+        ) : (
+          <Pedidos />
+        );
       case "coupons":
         return <Cupons {...props} />;
       case "customers":
@@ -99,15 +112,19 @@ export function PainelDaApi({ view, orderId }: { view: AdminView; orderId?: stri
 
   return (
     <DashboardLayout kind="staff" title={TITULOS[view]}>
-      {erro && (
-        <p role="alert" className="mb-5 bg-secondary p-4 text-sm">
-          {erro}
-        </p>
-      )}
-      {mensagem && (
-        <p role="status" className="mb-5 bg-secondary p-4 text-sm">
-          {mensagem}
-        </p>
+      {!avisoNaAba && (
+        <div ref={aviso}>
+          {erro && (
+            <p role="alert" className="mb-5 bg-secondary p-4 text-sm">
+              {erro}
+            </p>
+          )}
+          {mensagem && (
+            <p role="status" className="mb-5 bg-secondary p-4 text-sm">
+              {mensagem}
+            </p>
+          )}
+        </div>
       )}
       {!permitido && staff && (
         <p className="py-10 text-sm">O seu papel não tem acesso a esta parte do painel.</p>

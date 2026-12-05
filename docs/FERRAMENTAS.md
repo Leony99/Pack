@@ -43,3 +43,4 @@ O deploy do dia a dia não precisa dela: o [CI/CD](../.github/workflows/README.m
 | E-mails pelo Resend | Etapa `emails` (revisão `pack-api-00033`) |
 | Frete pelo Melhor Envio (sandbox) | Etapa `frete` (revisão `pack-api-00036`) |
 | Pagamento pelo Mercado Pago (produção) | Etapa `pagamento` (revisão `pack-api-00039`) |
+| Melhor Envio de produção | Etapa `frete` (revisões `pack-api-00045` e `pack-api-00046`) |
