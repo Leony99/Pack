@@ -116,6 +116,19 @@ class EtiquetaPeloMelhorEnvioTest {
     }
 
     @Test
+    void cotacaoDeUmServicoSoVemComoObjetoENaoComoLista() {
+        // com "services" de um serviço só, o Melhor Envio responde o objeto dele, sem a lista em volta
+        respostas.put("POST /api/v2/me/shipment/calculate", """
+                {"id": 1, "name": "PAC", "price": "23.10", "company": {"id": 1, "name": "Correios"},
+                 "packages": [{"dimensions": {"height": 14, "width": 30, "length": 40}, "weight": "1.40",
+                               "products": [{"id": "item-1", "quantity": 2}, {"id": "item-2", "quantity": 1}]}]}
+                """);
+
+        assertThat(melhorEnvio(loja).comprar(pedido)).containsExactly("etiqueta-1");
+        assertThat(ultimo("POST /api/v2/me/cart")).contains("\"service\":1");
+    }
+
+    @Test
     void pedidoQueNaoCabeNumaCaixaViraDuasEtiquetas() {
         respostas.put("POST /api/v2/me/shipment/calculate", """
                 [{"id": 1, "name": "PAC", "company": {"name": "Correios"}, "packages": [
@@ -225,8 +238,20 @@ class EtiquetaPeloMelhorEnvioTest {
 
     @Test
     void cancelaCadaEtiquetaEAvisaSeNaoDer() {
+        // a resposta do sandbox: cancelada, com o reembolso ainda pendente
+        respostas.put("POST /api/v2/me/shipment/cancel",
+                "{\"key\":\"k-1\",\"etiqueta-1\":{\"canceled\":true,\"status\":\"pending\"}}");
         melhorEnvio(loja).cancelar(List.of("etiqueta-1"));
         assertThat(ultimo("POST /api/v2/me/shipment/cancel")).contains("\"id\":\"etiqueta-1\"");
+
+        // 200, mas sem cancelar: o pedido não pode seguir para o estorno
+        respostas.put("POST /api/v2/me/shipment/cancel",
+                "{\"etiqueta-1\":{\"canceled\":false,\"message\":\"Envio em processamento.\"}}");
+        assertThatThrownBy(() -> melhorEnvio(loja).cancelar(List.of("etiqueta-1")))
+                .hasMessage("O Melhor Envio não cancelou a etiqueta: Envio em processamento.");
+        respostas.put("POST /api/v2/me/shipment/cancel", "{}");
+        assertThatThrownBy(() -> melhorEnvio(loja).cancelar(List.of("etiqueta-1")))
+                .hasMessageContaining("não cancelou a etiqueta");
 
         status.put("POST /api/v2/me/shipment/cancel", 422);
         respostas.put("POST /api/v2/me/shipment/cancel", "{\"message\":\"Etiqueta já postada.\"}");

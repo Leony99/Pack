@@ -141,11 +141,20 @@ public class EtiquetaPeloMelhorEnvio implements EmissorDeEtiqueta {
     @Override
     public void cancelar(List<String> ids) {
         for (String id : ids) {
+            JsonNode resposta;
             try {
-                chamar("/api/v2/me/shipment/cancel", Map.of("order", Map.of(
+                resposta = chamar("/api/v2/me/shipment/cancel", Map.of("order", Map.of(
                         "id", id, "reason_id", "2", "description", "Pedido cancelado pela loja")), JsonNode.class);
             } catch (RuntimeException e) {
                 throw comMensagem(e, "Não foi possível cancelar a etiqueta no Melhor Envio (já foi postada?)");
+            }
+            // a resposta vem 200 mesmo quando não cancela: só vale com "canceled": true na etiqueta
+            // (o reembolso na carteira sai depois, com o status "pending")
+            JsonNode etiqueta = resposta == null ? null : resposta.get(id);
+            if (etiqueta == null || !etiqueta.path("canceled").asBoolean(false)) {
+                String motivo = etiqueta == null ? null : etiqueta.path("message").asString(null);
+                throw new BusinessException("O Melhor Envio não cancelou a etiqueta"
+                        + (motivo != null && !motivo.isBlank() ? ": " + motivo : " (já foi postada?)"));
             }
         }
     }
@@ -166,12 +175,16 @@ public class EtiquetaPeloMelhorEnvio implements EmissorDeEtiqueta {
         }).toList();
         Servico[] cotados;
         try {
-            cotados = chamar("/api/v2/me/shipment/calculate", Map.of(
+            JsonNode resposta = chamar("/api/v2/me/shipment/calculate", Map.of(
                     "from", Map.of("postal_code", remetente.cep()),
                     "to", Map.of("postal_code", pedido.destinatario().cep()),
                     "products", produtos,
                     "options", Map.of("receipt", false, "own_hand", false),
-                    "services", pedido.servicoId() != null ? pedido.servicoId() : servicos), Servico[].class);
+                    "services", pedido.servicoId() != null ? pedido.servicoId() : servicos), JsonNode.class);
+            // com um serviço só, o Melhor Envio responde o objeto dele; com vários, a lista
+            cotados = resposta == null ? null
+                    : resposta.isObject() ? new Servico[] {JSON.treeToValue(resposta, Servico.class)}
+                    : JSON.treeToValue(resposta, Servico[].class);
         } catch (RuntimeException e) {
             throw comMensagem(e, "O Melhor Envio não respondeu à cotação da etiqueta");
         }
