@@ -248,6 +248,15 @@ const STATUS_DO_PAGAMENTO: Record<string, string> = {
  * Pedido da API → o das telas. O total da API já inclui o frete (o serviço escolhido no checkout); o
  * desconto é a diferença entre itens + frete e o total.
  */
+/** O frete escolhido no checkout: transportadora e serviço ("Correios SEDEX"). */
+function servicoDoFrete(p: PedidoDaApi): string {
+  return [p.freteTransportadora, p.freteTipo].filter(Boolean).join(" ");
+}
+
+function mesmoNome(a: string, b: string): boolean {
+  return a.trim().toLowerCase() === b.trim().toLowerCase();
+}
+
 export function pedidoDaApi(p: PedidoDaApi): Order {
   const items = p.itens.map((i) => {
     const foto = i.imagem && urlDeImagemSegura(i.imagem) ? i.imagem : IMAGEM_SEM_FOTO;
@@ -287,8 +296,13 @@ export function pedidoDaApi(p: PedidoDaApi): Order {
     shipping: {
       id: "",
       label: [
-        [p.freteTransportadora, p.freteTipo].filter(Boolean).join(" "),
-        p.shipment ? `pela ${p.shipment.transportadora}` : "aguardando envio",
+        servicoDoFrete(p),
+        // a etiqueta do Melhor Envio grava o mesmo nome do serviço ("Correios SEDEX"): não repete
+        !p.shipment
+          ? "aguardando envio"
+          : mesmoNome(p.shipment.transportadora, servicoDoFrete(p))
+            ? ""
+            : `pela ${p.shipment.transportadora}`,
       ]
         .filter(Boolean)
         .join(" · "),

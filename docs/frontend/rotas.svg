@@ -48,8 +48,8 @@
 <rect x="40" y="424" width="1340" height="24" fill="#0d1117" opacity="0.5"/>
 <text x="60" y="440" font-size="12" font-weight="400" fill="#79c0ff">/checkout</text>
 <text x="440" y="440" font-size="11" font-weight="400" fill="#ffa657">checkout.tsx</text>
-<text x="700" y="440" font-size="11" font-weight="400" fill="#c9d1d9">Endereço, entrega, pagamento e resumo</text>
-<text x="1140" y="440" font-size="11" font-weight="400" fill="#3bca6d">quoteShipping, createOrder</text>
+<text x="700" y="440" font-size="11" font-weight="400" fill="#c9d1d9">Endereço, CPF, entrega, pagamento e resumo</text>
+<text x="1140" y="440" font-size="11" font-weight="400" fill="#3bca6d">quoteShipping, getCpf, createOrder</text>
 <text x="60" y="464" font-size="12" font-weight="400" fill="#79c0ff">/pedido/$id</text>
 <text x="440" y="464" font-size="11" font-weight="400" fill="#ffa657">pedido.$id.tsx</text>
 <text x="700" y="464" font-size="11" font-weight="400" fill="#c9d1d9">Confirmação; aguardando: prazo, pagar no Mercado Pago, conferir</text>
@@ -91,7 +91,7 @@
 <rect x="40" y="710" width="1340" height="24" fill="#0d1117" opacity="0.5"/>
 <text x="60" y="726" font-size="12" font-weight="400" fill="#79c0ff">/conta/dados</text>
 <text x="440" y="726" font-size="11" font-weight="400" fill="#ffa657">conta_.dados.tsx</text>
-<text x="700" y="726" font-size="11" font-weight="400" fill="#c9d1d9">AccountPanel: perfil e senha</text>
+<text x="700" y="726" font-size="11" font-weight="400" fill="#c9d1d9">AccountPanel: perfil (com o CPF) e senha</text>
 <text x="1140" y="726" font-size="11" font-weight="400" fill="#3bca6d">updateProfile, changePassword</text>
 <rect x="30" y="768" width="1360" height="386" rx="8" fill="#161b22" stroke="#30363d"/>
 <rect x="30" y="768" width="4" height="386" rx="2" fill="#d2a8ff"/>
@@ -130,8 +130,8 @@
 <rect x="40" y="972" width="1340" height="24" fill="#0d1117" opacity="0.5"/>
 <text x="60" y="988" font-size="12" font-weight="400" fill="#79c0ff">/admin/pedidos/$id</text>
 <text x="440" y="988" font-size="11" font-weight="400" fill="#ffa657">admin_.pedidos_.$id.tsx</text>
-<text x="700" y="988" font-size="11" font-weight="400" fill="#c9d1d9">AdminPanel: status e rastreio do pedido</text>
-<text x="1140" y="988" font-size="11" font-weight="400" fill="#3bca6d">updateOrder</text>
+<text x="700" y="988" font-size="11" font-weight="400" fill="#c9d1d9">AdminPanel: pagamento, etiqueta do Melhor Envio, envio e rastreio</text>
+<text x="1140" y="988" font-size="11" font-weight="400" fill="#3bca6d">painel (POST /orders/{id}/etiqueta)</text>
 <text x="60" y="1012" font-size="12" font-weight="400" fill="#79c0ff">/admin/cupons</text>
 <text x="440" y="1012" font-size="11" font-weight="400" fill="#ffa657">admin_.cupons.tsx</text>
 <text x="700" y="1012" font-size="11" font-weight="400" fill="#c9d1d9">AdminPanel: cupons</text>

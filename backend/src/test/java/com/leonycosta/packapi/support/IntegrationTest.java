@@ -157,13 +157,39 @@ public abstract class IntegrationTest {
         }
     }
 
+    // Cliente com CPF na conta, pronto para comprar (o checkout exige o CPF, que a etiqueta do envio pede)
     protected Cliente novoCliente() {
+        Cliente c = novoClienteSemCpf();
+        put("/customers/" + c.id(), corpo("nome", "Cliente Teste", "email", c.email(), "telefone", "21999990000",
+                "cpf", cpfValido()), c.token()).esperar(200);
+        return c;
+    }
+
+    // Como acaba de se cadastrar: sem CPF
+    protected Cliente novoClienteSemCpf() {
         String email = "cliente-" + unico() + "@teste.com";
         String senha = "senha-" + unico();
         Resposta r = post("/auth/register",
                 corpo("nome", "Cliente Teste", "email", email, "telefone", "21999990000", "senha", senha), null)
                 .esperar(201);
         return new Cliente(r.str("$.usuario.id"), email, senha, r.str("$.token"));
+    }
+
+    // Um CPF aleatório com os dígitos verificadores certos
+    protected static String cpfValido() {
+        java.util.Random sorteio = new java.util.Random();
+        int[] n = new int[11];
+        do {
+            for (int i = 0; i < 9; i++) n[i] = sorteio.nextInt(10);
+        } while (java.util.Arrays.stream(n, 0, 9).distinct().count() == 1);
+        for (int ate = 9; ate <= 10; ate++) {
+            int soma = 0;
+            for (int i = 0; i < ate; i++) soma += n[i] * (ate + 1 - i);
+            n[ate] = soma * 10 % 11 == 10 ? 0 : soma * 10 % 11;
+        }
+        StringBuilder cpf = new StringBuilder();
+        for (int d : n) cpf.append(d);
+        return cpf.toString();
     }
 
     // Funcionário com um dos papéis criados pelo seeder (ESTOQUISTA, ATENDENTE, SUPERVISOR...); devolve o token

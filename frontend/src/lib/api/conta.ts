@@ -8,12 +8,14 @@ import {
   apagarEnderecoNaApi,
   cancelarPedidoNaApi,
   contaDaApi,
+  cpfDaContaNaApi,
   enderecosDaApi,
   pedidoDoClienteNaApi,
   pedidosDoClienteNaApi,
   salvarEnderecoNaApi,
   salvarPerfilNaApi,
 } from "./conta-api";
+import { cpfValido, numerosDoCpf } from "@/lib/cpf";
 import { USA_API } from "./modo";
 import { emailValido, novoId, sessao, state, todosOsPedidos } from "./simulacao";
 
@@ -33,19 +35,27 @@ export async function getAccountData() {
   };
 }
 
+/** O CPF guardado na conta (com a API); vazio na demonstração. */
+export async function getCpf(): Promise<string> {
+  // PACK API: GET /api/v1/customers/{id} (o campo cpf)
+  return USA_API ? cpfDaContaNaApi() : "";
+}
+
 /** Atualiza os dados do cliente; também liga ou desliga a newsletter do e-mail. */
 export async function updateProfile(
-  patch: Pick<CustomerProfile, "name" | "email" | "phone" | "newsletter">,
+  patch: Pick<CustomerProfile, "name" | "email" | "phone" | "newsletter" | "cpf">,
 ) {
-  // PACK API: PUT /api/v1/customers/{id} { nome, email, telefone } e PUT .../newsletter { inscrito }.
+  // PACK API: PUT /api/v1/customers/{id} { nome, email, telefone, cpf } e PUT .../newsletter { inscrito }.
   if (USA_API) {
     if (!patch.name.trim() || !emailValido(patch.email) || !patch.phone.trim())
       throw new Error("Nome, e-mail válido e telefone são obrigatórios.");
+    if (patch.cpf && !cpfValido(patch.cpf)) throw new Error("CPF inválido: confira os números.");
     return salvarPerfilNaApi({
       data: {
         nome: patch.name,
         email: patch.email,
         telefone: patch.phone,
+        cpf: patch.cpf ? numerosDoCpf(patch.cpf) : "",
         newsletter: patch.newsletter,
       },
     });

@@ -6,7 +6,7 @@
 # Etapas, nesta ordem: apis imagens segredos contas github api disjuntor agendador despertador orcamento fotos ipreal emails frete pagamento
 # (a etapa "fotos" cria o bucket das fotos do painel; depois dela, rode "disjuntor" de novo)
 #
-# Precisa do backend/.env.prod (fora do git) com NEON_URL, ADMIN_EMAIL e ADMIN_PASSWORD (e RESEND_API_KEY para a etapa emails; MELHOR_ENVIO_* e FRETE_CEP_ORIGEM para a etapa frete; MERCADO_PAGO_* para a etapa pagamento).
+# Precisa do backend/.env.prod (fora do git) com NEON_URL, ADMIN_EMAIL e ADMIN_PASSWORD (e RESEND_API_KEY para a etapa emails; MELHOR_ENVIO_*, FRETE_CEP_ORIGEM e REMETENTE_* para a etapa frete; MERCADO_PAGO_* para a etapa pagamento).
 
 set -euo pipefail
 
@@ -220,13 +220,18 @@ etapa_frete() {
     #   MELHOR_ENVIO_URL         https://sandbox.melhorenvio.com.br (testes) ou https://melhorenvio.com.br (de verdade);
     #                            o token é de um dos dois e não vale no outro;
     #   FRETE_CEP_ORIGEM         o CEP de onde a loja envia;
-    #   MELHOR_ENVIO_USER_AGENT  o nome da aplicação e um e-mail de contato técnico, ex.: PACK (voce@exemplo.com).
+    #   MELHOR_ENVIO_USER_AGENT  o nome da aplicação e um e-mail de contato técnico, ex.: PACK (voce@exemplo.com);
+    #   FRETE_DIAS_SEPARACAO     dias para separar e postar, somados ao prazo (opcional, padrão 2);
+    #   REMETENTE_*              a loja na etiqueta (nome, documento, telefone, e-mail, rua, número, complemento,
+    #                            bairro, cidade, UF). O documento (CPF ou CNPJ) vai para o Secret Manager; sem ele,
+    #                            só a cotação funciona, e a etiqueta pelo painel é recusada.
     # Para trocar o token ou ir do sandbox para a produção: atualize o .env.prod e rode a etapa de novo.
-    local token url origem agente
+    local token url origem agente dias
     token=$(prod MELHOR_ENVIO_TOKEN)
     url=$(prod MELHOR_ENVIO_URL)
     origem=$(prod FRETE_CEP_ORIGEM | tr -cd '0-9')
     agente=$(prod MELHOR_ENVIO_USER_AGENT)
+    dias=$(prod FRETE_DIAS_SEPARACAO | tr -cd '0-9')
     if [ -z "$token" ] || [ -z "$url" ] || [ ${#origem} -ne 8 ] || [ -z "$agente" ]; then
         echo "Faltam no backend/.env.prod: MELHOR_ENVIO_TOKEN, MELHOR_ENVIO_URL, FRETE_CEP_ORIGEM (8 números) e MELHOR_ENVIO_USER_AGENT"
         exit 1
@@ -237,7 +242,29 @@ etapa_frete() {
     # ^|^: separa as variáveis por "|", porque o User-Agent pode ter vírgula
     gc run services update "$SERVICO" --region="$REGIAO" \
         --update-secrets="MELHOR_ENVIO_TOKEN=pack-melhor-envio-token:latest" \
-        --update-env-vars="^|^MELHOR_ENVIO_URL=$url|FRETE_CEP_ORIGEM=$origem|MELHOR_ENVIO_USER_AGENT=$agente"
+        --update-env-vars="^|^MELHOR_ENVIO_URL=$url|FRETE_CEP_ORIGEM=$origem|MELHOR_ENVIO_USER_AGENT=$agente|FRETE_DIAS_SEPARACAO=${dias:-2}"
+
+    local documento campo vars=""
+    documento=$(prod REMETENTE_DOCUMENTO | tr -cd '0-9')
+    if [ -z "$documento" ]; then
+        echo "Sem REMETENTE_DOCUMENTO no backend/.env.prod: só a cotação; a etiqueta pelo painel fica desligada"
+        return
+    fi
+    for campo in NOME TELEFONE RUA NUMERO BAIRRO CIDADE UF; do
+        if [ -z "$(prod REMETENTE_$campo)" ]; then
+            echo "Falta REMETENTE_$campo no backend/.env.prod (a etiqueta precisa do endereço completo da loja)"
+            exit 1
+        fi
+    done
+    for campo in NOME TELEFONE EMAIL RUA NUMERO COMPLEMENTO BAIRRO CIDADE UF; do
+        vars="$vars|REMETENTE_$campo=$(prod REMETENTE_$campo)"
+    done
+    guardar_segredo pack-remetente-documento "$documento"
+    gc secrets add-iam-policy-binding pack-remetente-documento --member="serviceAccount:$(sa $CONTA_API)" \
+        --role=roles/secretmanager.secretAccessor >/dev/null
+    gc run services update "$SERVICO" --region="$REGIAO" \
+        --update-secrets="REMETENTE_DOCUMENTO=pack-remetente-documento:latest" \
+        --update-env-vars="^|^${vars#|}"
 }
 
 etapa_pagamento() {

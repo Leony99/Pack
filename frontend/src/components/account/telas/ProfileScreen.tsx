@@ -3,6 +3,7 @@ import { Save } from "lucide-react";
 import { FormField } from "@/components/common/FormField";
 import { Button } from "@/components/ui/button";
 import { changePassword, SENHA_MAXIMA, SENHA_MINIMA, updateProfile, USA_API } from "@/lib/api";
+import { formatarCpf } from "@/lib/cpf";
 import type { AccountData, AccountScreenProps } from "../tipos";
 
 type Perfil = AccountData["customer"];
@@ -127,6 +128,16 @@ function ProfileForm({
             onChange={(e) => setValue({ ...value, [campo]: e.target.value })}
           />
         ))}
+        {USA_API && (
+          <FormField
+            label="CPF (pedido no checkout para a etiqueta do envio)"
+            inputMode="numeric"
+            autoComplete="off"
+            placeholder="000.000.000-00"
+            value={formatarCpf(value.cpf ?? "")}
+            onChange={(e) => setValue({ ...value, cpf: formatarCpf(e.target.value) })}
+          />
+        )}
       </div>
       <label className="my-5 flex gap-3 text-sm">
         <input

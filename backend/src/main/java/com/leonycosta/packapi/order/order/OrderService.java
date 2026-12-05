@@ -15,11 +15,15 @@ import com.leonycosta.packapi.order.coupon.CouponService;
 import com.leonycosta.packapi.order.frete.FreteService;
 import com.leonycosta.packapi.order.frete.ItemDoFrete;
 import com.leonycosta.packapi.order.frete.OpcaoDeFrete;
+import com.leonycosta.packapi.customer.customer.Cpf;
+import com.leonycosta.packapi.customer.customer.Customer;
 import com.leonycosta.packapi.customer.customer.CustomerResponse;
 import com.leonycosta.packapi.customer.customer.CustomerService;
 import com.leonycosta.packapi.enums.CouponTipo;
 import com.leonycosta.packapi.enums.OrderStatus;
 import com.leonycosta.packapi.enums.PaymentStatus;
+import com.leonycosta.packapi.enums.ShipmentStatus;
+import com.leonycosta.packapi.order.shipment.etiqueta.EmissorDeEtiqueta;
 import com.leonycosta.packapi.order.payment.Payment;
 import com.leonycosta.packapi.order.payment.gateway.GatewayDePagamento;
 import com.leonycosta.packapi.exception.BusinessException;
@@ -56,6 +60,8 @@ public class OrderService {
     private final FreteService freteService;
     // o Mercado Pago (ou nenhum): cancelar um pedido pago devolve o dinheiro por ele
     private final GatewayDePagamento gateway;
+    // o Melhor Envio (ou nenhum): cancelar um pedido com etiqueta cancela a etiqueta
+    private final EmissorDeEtiqueta emissor;
     // minutos para pagar (o prazo que o pedido mostra ao cliente; ver PrazoDePagamento)
     @org.springframework.beans.factory.annotation.Value("${app.pagamento.prazo-minutos:30}")
     private int prazoMinutos;
@@ -80,8 +86,14 @@ public class OrderService {
 
     @Transactional
     public OrderResponse checkout(UUID customerId, OrderRequest request) {
-        // 1. Valida cliente
-        customerService.findEntityById(customerId);
+        // 1. Valida cliente e o CPF de quem recebe (a etiqueta do envio exige). O informado agora fica na conta
+        Customer cliente = customerService.findEntityById(customerId);
+        if (request.getCpf() != null && !request.getCpf().isBlank()) {
+            cliente.setCpf(Cpf.numeros(request.getCpf()));
+        }
+        if (cliente.getCpf() == null) {
+            throw new BusinessException("Informe o CPF de quem recebe: a transportadora pede o documento");
+        }
 
         // 2. Busca carrinho e valida que não está vazio
         // (travado: um segundo checkout ao mesmo tempo espera este terminar e encontra o carrinho já vazio)
@@ -153,11 +165,13 @@ public class OrderService {
 
         // 8. Cria o pedido com snapshot do endereço
         Order order = new Order();
+        order.setFreteServico(frete.id());
         order.setFreteTipo(frete.nome());
         order.setFreteTransportadora(frete.transportadora());
         order.setFretePreco(frete.preco());
         order.setFretePrazoDias(frete.prazoDias());
-        order.setCustomer(customerService.findEntityById(customerId));
+        order.setCustomer(cliente);
+        order.setClienteCpf(cliente.getCpf());
         order.setCoupon(coupon);
         order.setTotal(total.setScale(2, RoundingMode.HALF_UP));
         // Total zero (um cupom cobriu tudo): não há o que receber, e um pagamento exige no mínimo R$ 0,01.
@@ -254,6 +268,13 @@ public class OrderService {
             throw new BusinessException(
                     "Não é possível mudar o pedido de " + order.getStatus() + " para " + status);
         }
+        if (status == OrderStatus.CANCELADO && order.getShipment() != null
+                && order.getShipment().getStatus() == ShipmentStatus.PREPARANDO
+                && !order.getShipment().etiquetas().isEmpty()) {
+            // a etiqueta comprada e não postada é cancelada antes de tudo, e o valor volta para a carteira do
+            // Melhor Envio. Se não der (já foi postada), nada muda e o erro aparece para quem cancelou
+            emissor.cancelar(order.getShipment().etiquetas());
+        }
         if (status == OrderStatus.CANCELADO || status == OrderStatus.DEVOLVIDO) {
             Payment payment = order.getPayment();
             if (payment != null && payment.getStatus() == PaymentStatus.APROVADO) {
@@ -311,7 +332,7 @@ public class OrderService {
     private OrderResponse toResponse(Order o) {
         CustomerResponse customerResponse = new CustomerResponse(
                 o.getCustomer().getId(), o.getCustomer().getNome(),
-                o.getCustomer().getEmail(), o.getCustomer().getTelefone(),
+                o.getCustomer().getEmail(), o.getCustomer().getTelefone(), o.getCustomer().getCpf(),
                 o.getCustomer().getCriadoEm()
         );
 
@@ -339,7 +360,8 @@ public class OrderService {
 
         ShipmentResponse shipmentResponse = o.getShipment() == null ? null : new ShipmentResponse(
                 o.getShipment().getId(), o.getShipment().getTransportadora(),
-                o.getShipment().getCodigoRastreio(), o.getShipment().getStatus()
+                o.getShipment().getCodigoRastreio(), o.getShipment().getStatus(),
+                !o.getShipment().etiquetas().isEmpty()
         );
 
         OrderResponse resposta = new OrderResponse(

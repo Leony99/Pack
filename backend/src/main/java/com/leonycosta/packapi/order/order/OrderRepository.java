@@ -35,4 +35,9 @@ public interface OrderRepository extends JpaRepository<Order, UUID> {
             SELECT o.id FROM Order o WHERE o.status = :status AND o.criadoEm < :limite ORDER BY o.criadoEm
             """)
     List<UUID> idsAguardandoDesde(OrderStatus status, java.time.LocalDateTime limite);
+
+    // o pedido travado até o fim da transação: dois cliques em "gerar etiqueta" não compram duas
+    @org.springframework.data.jpa.repository.Lock(jakarta.persistence.LockModeType.PESSIMISTIC_WRITE)
+    @org.springframework.data.jpa.repository.Query("SELECT o FROM Order o WHERE o.id = :id")
+    java.util.Optional<Order> travar(UUID id);
 }

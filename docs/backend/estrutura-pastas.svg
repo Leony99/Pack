@@ -163,7 +163,7 @@
 <text x="28" y="976" font-family="JetBrains Mono, Fira Code, monospace" font-size="13" fill="#2e4a2e">│   │       ├── </text>
 <text x="153.1" y="976" font-family="JetBrains Mono, Fira Code, monospace" font-size="13" fill="#7ee787">db/migration/</text>
 <text x="356.4" y="976" font-family="JetBrains Mono, Fira Code, monospace" font-size="13" fill="#3d5c3d">#</text>
-<text x="372.1" y="976" font-family="JetBrains Mono, Fira Code, monospace" font-size="13" fill="#6e8b6e">Migracoes do Flyway (V1 estrutura, V2 nova senha...)</text>
+<text x="372.1" y="976" font-family="JetBrains Mono, Fira Code, monospace" font-size="13" fill="#6e8b6e">Migracoes do Flyway (V1 estrutura ... V5 etiqueta)</text>
 <text x="28" y="998" font-family="JetBrains Mono, Fira Code, monospace" font-size="13" fill="#2e4a2e">│   │       ├── </text>
 <text x="153.1" y="998" font-family="JetBrains Mono, Fira Code, monospace" font-size="13" fill="#c9d1d9">application.properties</text>
 <text x="356.4" y="998" font-family="JetBrains Mono, Fira Code, monospace" font-size="13" fill="#3d5c3d">#</text>

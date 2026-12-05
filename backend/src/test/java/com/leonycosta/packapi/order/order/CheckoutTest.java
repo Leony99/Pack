@@ -230,7 +230,7 @@ class CheckoutTest extends IntegrationTest {
     private boolean tentarCheckout(Cliente c, String enderecoId) {
         try {
             orderService.checkout(UUID.fromString(c.id()), new OrderRequest(UUID.fromString(enderecoId),
-                    "1", null, null));
+                    "1", null, null, null));
             return true;
         } catch (BusinessException semEstoque) {
             return false;
@@ -330,5 +330,43 @@ class CheckoutTest extends IntegrationTest {
         post("/coupons", corpo("codigo", codigo, "desconto", desconto, "tipo", tipo, "validade", VALIDADE_FUTURA),
                 admin()).esperar(201);
         return codigo;
+    }
+
+    // ------------------------------------------------------------------ CPF de quem recebe
+
+    @Test
+    void semCpfNaContaNemNoPedidoNaoFecha() {
+        Cliente ana = novoClienteSemCpf();
+        Variante v = novaVariante(100, 10);
+        colocarNoCarrinho(ana, v, 1);
+
+        assertThat(checkout(ana, novoEndereco(ana)).esperar(422).str("$.message")).contains("CPF");
+        assertThat(estoque(v)).isEqualTo(10);
+    }
+
+    @Test
+    void cpfInformadoNoPedidoFicaNaContaENoPedido() {
+        Cliente ana = novoClienteSemCpf();
+        colocarNoCarrinho(ana, novaVariante(100, 10), 1);
+        String cpf = cpfValido();
+        String formatado = cpf.substring(0, 3) + "." + cpf.substring(3, 6) + "." + cpf.substring(6, 9) + "-"
+                + cpf.substring(9);
+
+        post("/customers/" + ana.id() + "/orders", corpo("frete", "1", "addressId", novoEndereco(ana), "cpf", formatado),
+                ana.token()).esperar(201);
+
+        assertThat(get("/customers/" + ana.id(), ana.token()).esperar(200).str("$.cpf")).isEqualTo(cpf);
+        // na próxima compra, já vem da conta
+        colocarNoCarrinho(ana, novaVariante(100, 10), 1);
+        checkout(ana, novoEndereco(ana)).esperar(201);
+    }
+
+    @Test
+    void cpfInvalidoNoPedidoERecusado() {
+        Cliente ana = novoClienteSemCpf();
+        colocarNoCarrinho(ana, novaVariante(100, 10), 1);
+
+        post("/customers/" + ana.id() + "/orders", corpo("frete", "1", "addressId", novoEndereco(ana),
+                "cpf", "123.456.789-00"), ana.token()).esperar(400);
     }
 }

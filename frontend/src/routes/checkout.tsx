@@ -15,12 +15,14 @@ import {
   createOrder,
   FRETE_MUDOU,
   getAddresses,
+  getCpf,
   getPaymentMethods,
   quoteShipping,
   saveAddress,
   USA_API,
 } from "@/lib/api";
 import { useCart } from "@/lib/cart";
+import { cpfValido, formatarCpf } from "@/lib/cpf";
 import { pageHead } from "@/lib/metadata";
 import { useSession } from "@/lib/session";
 import type { CheckoutAddress, ShippingOption } from "@/data/types";
@@ -40,7 +42,8 @@ export const Route = createFileRoute("/checkout")({
  * O frete calculado vale para o CEP e as peças daquele momento: se um dos dois mudar, as opções
  * somem e é preciso calcular de novo. Concluir cria o pedido e leva à confirmação.
  * Com a API, o checkout pede login (o carrinho e o pedido são do cliente), usa o endereço salvo
- * escolhido (ou salva o digitado) e o pagamento é aprovado na hora, simulado pela própria API.
+ * escolhido (ou salva o digitado) e pede o CPF de quem recebe (a etiqueta do envio exige; fica
+ * guardado na conta e vem preenchido na próxima compra).
  */
 function Checkout() {
   const { customer } = useSession();
@@ -49,6 +52,15 @@ function Checkout() {
     queryFn: getAddresses,
     enabled: !!customer,
   });
+  const cpfSalvo = useQuery({
+    queryKey: ["account", "cpf", customer?.id],
+    queryFn: getCpf,
+    enabled: USA_API && !!customer,
+  });
+  const [cpf, setCpf] = useState("");
+  useEffect(() => {
+    if (cpfSalvo.data && !cpf) setCpf(formatarCpf(cpfSalvo.data));
+  }, [cpfSalvo.data]); // eslint-disable-line react-hooks/exhaustive-deps
   const { data: methods } = useSuspenseQuery(paymentQuery);
   const navigate = useNavigate();
   const queryClient = useQueryClient();
@@ -116,6 +128,10 @@ function Checkout() {
       setError("Calcule o frete e selecione uma opção de entrega.");
       return;
     }
+    if (USA_API && !cpfValido(cpf)) {
+      setError("Informe um CPF válido: a transportadora pede o documento de quem recebe.");
+      return;
+    }
     setBusy(true);
     setError("");
     try {
@@ -134,6 +150,7 @@ function Checkout() {
         couponCode: coupon?.code,
         address,
         addressId: enderecoId,
+        cpf: USA_API ? cpf : undefined,
         shipping: shipping.id,
         shippingPrice: shipping.price,
         payment,
@@ -186,7 +203,7 @@ function Checkout() {
       <p className="mb-8 flex items-center gap-2 border-y border-border py-4 text-xs">
         <LockKeyhole className="h-4 w-4" />{" "}
         {USA_API
-          ? "PAGAMENTO SIMULADO — O PEDIDO É APROVADO NA HORA, SEM COBRANÇA"
+          ? "PAGAMENTO SEGURO PELO MERCADO PAGO, COM PIX OU CARTÃO"
           : "AMBIENTE DEMONSTRATIVO — SEM COBRANÇA"}
       </p>
       <form onSubmit={submit} className="grid gap-12 lg:grid-cols-[1fr_400px]">
@@ -205,6 +222,27 @@ function Checkout() {
               setSelected("");
             }}
           />
+          {USA_API && (
+            // mesmo visual e grade dos campos do endereço, logo abaixo deles
+            <section className="mt-5 mb-10 grid gap-5 sm:grid-cols-2">
+              <label>
+                <span className="mb-2 block text-xs">CPF de quem recebe</span>
+                <input
+                  name="cpf"
+                  inputMode="numeric"
+                  autoComplete="off"
+                  placeholder="000.000.000-00"
+                  value={cpf}
+                  required
+                  onChange={(e) => setCpf(formatarCpf(e.target.value))}
+                  className="h-12 w-full border border-input bg-background px-3 text-sm outline-none focus:border-foreground"
+                />
+              </label>
+              <p className="text-xs text-muted-foreground sm:col-span-2 -mt-3">
+                A transportadora pede o documento de quem recebe. Fica guardado na sua conta.
+              </p>
+            </section>
+          )}
           <DeliverySection
             options={freshDelivery}
             selected={selected}
@@ -225,8 +263,8 @@ function Checkout() {
               Li os{" "}
               <Link to="/politicas/termos" className="underline">
                 termos de uso
-              </Link>{" "}
-              e entendo que esta compra é simulada.
+              </Link>
+              {USA_API ? "." : " e entendo que esta compra é simulada."}
             </span>
           </label>
           {error && (

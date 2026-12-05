@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { ArrowLeft } from "lucide-react";
@@ -60,12 +60,20 @@ export function Pedidos() {
 }
 
 type Pagamento = { id: string; metodo: string; status: string; valor: number };
-type Envio = { id: string; transportadora: string; codigoRastreio: string | null; status: string };
+type Envio = {
+  id: string;
+  transportadora: string;
+  codigoRastreio: string | null;
+  status: string;
+  /** a etiqueta foi comprada pelo painel: imprime pelo Melhor Envio e o rastreio segue sozinho */
+  etiqueta: boolean;
+};
 
 /**
  * Um pedido no painel: o detalhe (o mesmo da área do cliente) e o que a equipe faz com ele, na ordem
- * do fluxo da API: registrar e aprovar o pagamento, criar o envio, despachar, entregar ou devolver, e
- * cancelar (antes do envio).
+ * do fluxo da API: registrar e aprovar o pagamento, comprar a etiqueta (ou criar o envio à mão),
+ * despachar, entregar ou devolver, e cancelar (antes do envio). Com etiqueta, o rastreio é conferido no
+ * Melhor Envio ao abrir o pedido.
  */
 export function DetalheDoPedido({ id, busy, run }: PropsDaAba & { id: string }) {
   const consulta = useQuery({
@@ -77,6 +85,26 @@ export function DetalheDoPedido({ id, busy, run }: PropsDaAba & { id: string }) 
   const p = consulta.data;
   const pagamento = p?.payment as Pagamento | null | undefined;
   const envio = p?.shipment as Envio | null | undefined;
+  const [aMao, setAMao] = useState(false);
+
+  // envio com etiqueta ainda a caminho: confere o rastreio agora e recarrega se mudou
+  const acompanhar =
+    envio?.etiqueta && ["PREPARANDO", "DESPACHADO"].includes(envio.status) ? envio : null;
+  const { refetch } = consulta;
+  useEffect(() => {
+    if (!acompanhar) return;
+    painel<Envio>("POST", `/shipments/${acompanhar.id}/conferir`)
+      .then((agora) => {
+        if (
+          agora.status !== acompanhar.status ||
+          agora.codigoRastreio !== acompanhar.codigoRastreio
+        )
+          void refetch();
+      })
+      .catch(() => {
+        // o Melhor Envio fora do ar não atrapalha o painel: a API confere de novo depois
+      });
+  }, [acompanhar, refetch]);
 
   return (
     <>
@@ -154,7 +182,25 @@ export function DetalheDoPedido({ id, busy, run }: PropsDaAba & { id: string }) 
             </div>
             <div>
               <h3 className="mb-3 text-xl">ENVIO</h3>
-              {!envio && p.status === "PAGO" && (
+              {!envio && p.status === "PAGO" && !aMao && (
+                <div className="flex flex-wrap items-center gap-3">
+                  <Button
+                    disabled={busy}
+                    onClick={() =>
+                      void run(
+                        () => painel("POST", `/orders/${id}/etiqueta`),
+                        "Etiqueta comprada no Melhor Envio: o pedido está em separação. Imprima e poste.",
+                      )
+                    }
+                  >
+                    GERAR ETIQUETA
+                  </Button>
+                  <button type="button" className="text-xs underline" onClick={() => setAMao(true)}>
+                    ou registrar o envio à mão
+                  </button>
+                </div>
+              )}
+              {!envio && p.status === "PAGO" && aMao && (
                 <div className="flex flex-wrap items-end gap-3">
                   <FormField
                     label="Transportadora"
@@ -181,6 +227,20 @@ export function DetalheDoPedido({ id, busy, run }: PropsDaAba & { id: string }) 
                     {envio.transportadora} · {envio.status}
                     {envio.codigoRastreio ? ` · ${envio.codigoRastreio}` : ""}
                   </p>
+                  {envio.etiqueta && (
+                    <div className="mb-3">
+                      <Button
+                        variant="outline"
+                        disabled={busy}
+                        onClick={() => void imprimir(envio.id)}
+                      >
+                        IMPRIMIR ETIQUETA
+                      </Button>
+                      <p className="mt-2 text-xs text-muted-foreground">
+                        O rastreio e o status seguem sozinhos pelo Melhor Envio.
+                      </p>
+                    </div>
+                  )}
                   <div className="mb-3 flex flex-wrap items-end gap-3">
                     <FormField
                       label="Código de rastreio"
@@ -232,6 +292,25 @@ export function DetalheDoPedido({ id, busy, run }: PropsDaAba & { id: string }) 
       )}
     </>
   );
+}
+
+/**
+ * Abre o PDF da etiqueta. A janela abre antes da chamada (no clique), senão o navegador a bloqueia
+ * como pop-up; o endereço chega depois.
+ */
+async function imprimir(envioId: string) {
+  const janela = window.open("", "_blank");
+  try {
+    const { url } = await painel<{ url: string }>(
+      "POST",
+      `/shipments/${envioId}/etiqueta/imprimir`,
+    );
+    if (janela) janela.location.href = url;
+    else window.location.href = url;
+  } catch (e) {
+    janela?.close();
+    window.alert(e instanceof Error ? e.message : "Não foi possível abrir a etiqueta.");
+  }
 }
 
 /** Os próximos passos do envio: PREPARANDO → DESPACHADO → ENTREGUE, ou DEVOLVIDO depois de sair. */

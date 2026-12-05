@@ -56,6 +56,10 @@ public class Order {
 
     // o frete escolhido no checkout, com o preço e o prazo da hora da compra (pedidos de antes: sem frete).
     // freteTipo: o nome do serviço (PAC, SEDEX, .Package...); freteTransportadora: Correios, Jadlog...
+    // o id do serviço no Melhor Envio (1 = PAC, 2 = SEDEX...): a etiqueta é comprada no mesmo
+    @Column(name = "frete_servico", length = 20)
+    private String freteServico;
+
     @Column(name = "frete_tipo", length = 60)
     private String freteTipo;
 
@@ -73,6 +77,10 @@ public class Order {
 
     @Column(name = "endereco_estado", nullable = false)
     private String enderecoEstado;
+
+    // o CPF de quem recebe, copiado da conta na compra (a etiqueta exige; pedidos de antes ficam sem)
+    @Column(name = "cliente_cpf", length = 11)
+    private String clienteCpf;
 
     @Column(name = "criado_em", nullable = false)
     private LocalDateTime criadoEm;

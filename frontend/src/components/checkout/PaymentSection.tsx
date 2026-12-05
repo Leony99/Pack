@@ -1,4 +1,4 @@
-import type { getPaymentMethods } from "@/lib/api";
+import { USA_API, type getPaymentMethods } from "@/lib/api";
 
 type Metodo = Awaited<ReturnType<typeof getPaymentMethods>>[number];
 
@@ -36,8 +36,9 @@ export function PaymentSection({
         ))}
       </div>
       <p className="mt-4 text-xs text-muted-foreground">
-        Não informe dados de cartão. O pagamento real será realizado em ambiente seguro após a
-        integração.
+        {USA_API
+          ? "Depois de concluir, você paga na página do Mercado Pago. Os dados do cartão não passam pela loja."
+          : "Não informe dados de cartão. Esta é uma loja de demonstração, sem cobrança."}
       </p>
     </section>
   );

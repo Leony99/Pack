@@ -10,7 +10,7 @@ E-commerce de roupas, feito como projeto de portfólio para estudar como uma apl
 
 | Pasta | O que é | Stack | Roda em |
 |---|---|---|---|
-| [`backend/`](backend/README.md) | A API REST: catálogo, estoque, carrinho, checkout, pagamento (Mercado Pago), frete (Melhor Envio), e-mails (Resend), login JWT e acesso por permissão | Java 21, Spring Boot 4, PostgreSQL 18, Flyway | Google Cloud Run + Neon |
+| [`backend/`](backend/README.md) | A API REST: catálogo, estoque, carrinho, checkout, pagamento (Mercado Pago), frete e etiqueta (Melhor Envio), e-mails (Resend), login JWT e acesso por permissão | Java 21, Spring Boot 4, PostgreSQL 18, Flyway | Google Cloud Run + Neon |
 | [`frontend/`](frontend/README.md) | A loja: vitrine, compra, área do cliente e painel da equipe, ligados à API pelo servidor do site (BFF) | TanStack Start, React 19, Tailwind 4, GSAP | Cloudflare Workers |
 | [`google-cloud/`](google-cloud/README.md) | A produção da API: scripts que montaram tudo, limites e o disjuntor de custos | `gcloud`, Cloud Run functions | Google Cloud |
 | [`.github/`](.github/workflows/README.md) | O CI/CD: testes, análise de segurança (CodeQL e Trivy) e publicação automática | GitHub Actions | GitHub |
@@ -55,9 +55,9 @@ Fora dos READMEs e do [`AGENTS.md`](AGENTS.md) (contexto para uma IA continuar o
 - [x] Site na Cloudflare, ligado à API de ponta a ponta, com SEO e compartilhamento
 - [x] CI/CD com análise de segurança e deploy automático
 - [x] E-mails (Resend), frete (Melhor Envio, no sandbox) e pagamento (Mercado Pago, em produção)
-- [ ] **Próximo:** Melhor Envio de produção
-- [ ] **Depois:** etiqueta do Melhor Envio pelo painel
-- [ ] **Ao abrir a loja de verdade:** peças reais no lugar das de demonstração (hoje com estoque 0, de propósito), textos revisados e domínio próprio
+- [x] Etiqueta do Melhor Envio pelo painel, com o rastreio seguindo sozinho (falta o teste no sandbox)
+- [ ] **Próximo:** Melhor Envio de produção (token real e remetente)
+- [ ] **Ao abrir a loja de verdade:** peças reais no lugar das de demonstração (hoje com estoque 0, de propósito), textos revisados, domínio próprio e o remetente da etiqueta com CNPJ
 - [ ] Cloud Armor na frente da API, quando houver uso real (ver [por quê](backend/README.md#por-que-usar-o-cloud-armor))
 
 ## Autor

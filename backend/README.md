@@ -1,6 +1,6 @@
 # Pack API (backend)
 
-A API REST da loja Pack, em **Spring Boot 4** e **Java 21**, com PostgreSQL. Cobre o fluxo de uma loja: catálogo, estoque, carrinho, cupons, checkout, pagamento, frete, envio e e-mails, com login JWT e acesso por permissão.
+A API REST da loja Pack, em **Spring Boot 4** e **Java 21**, com PostgreSQL. Cobre o fluxo de uma loja: catálogo, estoque, carrinho, cupons, checkout, pagamento, frete, etiqueta de envio e e-mails, com login JWT e acesso por permissão.
 
 **No ar:** [Swagger da Pack API](https://pack-api-872578691493.southamerica-east1.run.app/swagger-ui.html). Um [despertador](../google-cloud/README.md#despertador) a mantém ligada; se o Google desligá-la mesmo assim, o primeiro acesso leva de 10 a 30 s.
 
@@ -28,7 +28,7 @@ A visão do projeto inteiro (site, produção e CI/CD) está no [README da raiz]
 | Banco        | PostgreSQL 18, com migrações pelo Flyway                          |
 | Documentação | OpenAPI 3 com springdoc (Swagger UI)                              |
 | Testes       | JUnit, AssertJ, Mockito, MockMvc e Testcontainers                 |
-| Integrações  | Mercado Pago (pagamento), Melhor Envio (frete), Resend (e-mail)   |
+| Integrações  | Mercado Pago (pagamento), Melhor Envio (frete e etiqueta), Resend (e-mail)   |
 | Produção     | Google Cloud Run (API) e Neon (banco), com deploy pelo GitHub Actions |
 
 ## Como rodar
@@ -78,7 +78,7 @@ Os testes ficam em [`src/test/`](src/test/java/com/leonycosta/packapi), nos mesm
 
 - **Catálogo:** produtos com variantes (tamanho e cor, SKU, preço e estoque próprios), fotos, tags e embalagem (peso e medidas, para o frete). Todo produto nasce **inativo**; com pedidos, é desativado, não apagado. Cada tag guarda em qual filtro da loja aparece (estilo, categoria ou coleção). O catálogo é filtrado e paginado no banco, e a busca por nome usa um índice trigrama (`pg_trgm`).
 - **Estoque:** só muda por movimento (entrada, saída ou ajuste), que fica no histórico.
-- **Carrinho e checkout:** o pedido guarda preço e endereço do momento (*snapshot*), aplica cupom fixo ou percentual e trava o estoque de cada variante no banco (`SELECT ... FOR UPDATE`): duas compras ao mesmo tempo nunca vendem a mesma unidade. Faltou estoque, nada é gravado.
+- **Carrinho e checkout:** o pedido guarda preço e endereço do momento (*snapshot*), aplica cupom fixo ou percentual e trava o estoque de cada variante no banco (`SELECT ... FOR UPDATE`): duas compras ao mesmo tempo nunca vendem a mesma unidade. Faltou estoque, nada é gravado. Pede o CPF de quem recebe (a etiqueta exige), conferido e guardado na conta.
 - **Pedido:** aguardando pagamento → pago → em separação → enviado → entregue, sem pular etapas. Cancelar antes do envio devolve o estoque e estorna o pagamento. O cliente cancela enquanto o pedido aguarda pagamento ou está pago.
 - **Pagamento pelo Mercado Pago (Checkout Pro):** o cliente paga na página do Mercado Pago (Pix ou cartão).
   - O aviso (webhook) tem a assinatura conferida, e a API consulta o pagamento lá antes de mudar o pedido, conferindo o valor e a moeda.
@@ -87,6 +87,10 @@ Os testes ficam em [`src/test/`](src/test/java/com/leonycosta/packapi), nos mesm
   - Cancelar um pedido pago estorna; um pagamento que chega com o pedido já cancelado é devolvido.
   - Sem `MERCADO_PAGO_TOKEN`, o pagamento sai aprovado (simulado). No teste, use um comprador de teste do Mercado Pago: ele recusa misturar conta de teste com conta real.
 - **Frete pelo Melhor Envio:** cotado pelo CEP, pelo peso e pelas medidas das peças, com uma opção por serviço. Mais barato grátis a partir de R$ 200; prazo com 2 dias de separação. O checkout manda o preço que o cliente viu, e a API recusa se mudou. Sem token, ou com o Melhor Envio fora, o frete sai de uma tabela por região.
+- **Etiqueta pelo Melhor Envio:** no pedido pago, a equipe compra a etiqueta pelo painel, no serviço que o cliente escolheu.
+  - Uma etiqueta por caixa, com declaração de conteúdo (sem nota fiscal), paga com o saldo da carteira. Sem saldo, aparece a mensagem do Melhor Envio.
+  - O rastreio é conferido lá no começo das chamadas (no máximo a cada 30 min, sem tarefa agendada) e ao abrir o pedido no painel: postada → enviado, com o código; entregue → entregue.
+  - Cancelar o pedido cancela a etiqueta ainda não postada. O remetente vem das variáveis `REMETENTE_*` (hoje com CPF; CNPJ quando a loja abrir).
 - **E-mails pelo Resend:** boas-vindas, nova senha e um aviso a cada mudança do pedido, enviados depois da gravação no banco. Sem `RESEND_API_KEY`, saem no log. Sem domínio verificado, só chegam ao dono da conta do Resend.
 - **Esqueci minha senha:** link por e-mail, válido por 30 min e uma vez só; o banco guarda só o hash do token.
 - **Painel da equipe:** pedidos, produtos (ativos e inativos), estoque, cupons, clientes, colaboradores, mensagens do contato, newsletter e o resumo da visão geral. Fotos vão para o Cloud Storage, com o tipo conferido pelos primeiros bytes.

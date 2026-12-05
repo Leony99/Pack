@@ -23,6 +23,11 @@ public class OrderRequest {
     @Digits(integer = 6, fraction = 2, message = "Valor do frete inválido")
     private BigDecimal freteValor;
 
+    // O CPF de quem recebe (a etiqueta do envio exige). Opcional quando a conta já tem um: o informado aqui é
+    // guardado na conta, para vir preenchido na próxima compra
+    @Size(max = 14, message = "CPF inválido")
+    private String cpf;
+
     // Opcional — cliente pode finalizar sem cupom
     @Size(max = 30, message = "Código do cupom deve ter no máximo 30 caracteres")
     private String codigoCupom;
