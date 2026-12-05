@@ -4,7 +4,6 @@ import { queryOptions, useQuery, useQueryClient, useSuspenseQuery } from "@tanst
 import { ArrowRight, LockKeyhole } from "lucide-react";
 import { CartLines } from "@/components/cart/CartLines";
 import { CouponField } from "@/components/cart/CouponField";
-import { FormField } from "@/components/common/FormField";
 import { OrderSummary } from "@/components/cart/OrderSummary";
 import { AddressSection } from "@/components/checkout/AddressSection";
 import { DeliverySection } from "@/components/checkout/DeliverySection";
@@ -204,7 +203,7 @@ function Checkout() {
       <p className="mb-8 flex items-center gap-2 border-y border-border py-4 text-xs">
         <LockKeyhole className="h-4 w-4" />{" "}
         {USA_API
-          ? "PAGAMENTO SIMULADO — O PEDIDO É APROVADO NA HORA, SEM COBRANÇA"
+          ? "PAGAMENTO SEGURO PELO MERCADO PAGO, COM PIX OU CARTÃO"
           : "AMBIENTE DEMONSTRATIVO — SEM COBRANÇA"}
       </p>
       <form onSubmit={submit} className="grid gap-12 lg:grid-cols-[1fr_400px]">
@@ -224,17 +223,22 @@ function Checkout() {
             }}
           />
           {USA_API && (
-            <section className="mb-10 max-w-xs">
-              <FormField
-                label="CPF de quem recebe"
-                inputMode="numeric"
-                autoComplete="off"
-                placeholder="000.000.000-00"
-                value={cpf}
-                required
-                onChange={(e) => setCpf(formatarCpf(e.target.value))}
-              />
-              <p className="mt-2 text-xs text-muted-foreground">
+            // mesmo visual e grade dos campos do endereço, logo abaixo deles
+            <section className="mt-5 mb-10 grid gap-5 sm:grid-cols-2">
+              <label>
+                <span className="mb-2 block text-xs">CPF de quem recebe</span>
+                <input
+                  name="cpf"
+                  inputMode="numeric"
+                  autoComplete="off"
+                  placeholder="000.000.000-00"
+                  value={cpf}
+                  required
+                  onChange={(e) => setCpf(formatarCpf(e.target.value))}
+                  className="h-12 w-full border border-input bg-background px-3 text-sm outline-none focus:border-foreground"
+                />
+              </label>
+              <p className="text-xs text-muted-foreground sm:col-span-2 -mt-3">
                 A transportadora pede o documento de quem recebe. Fica guardado na sua conta.
               </p>
             </section>
@@ -259,8 +263,8 @@ function Checkout() {
               Li os{" "}
               <Link to="/politicas/termos" className="underline">
                 termos de uso
-              </Link>{" "}
-              e entendo que esta compra é simulada.
+              </Link>
+              {USA_API ? "." : " e entendo que esta compra é simulada."}
             </span>
           </label>
           {error && (

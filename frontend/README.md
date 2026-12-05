@@ -159,7 +159,7 @@ Os testes ficam ao lado do código (`*.test.ts`): a simulação da API, o cálcu
 - [ ] trocar as 10 peças da demonstração (hoje com estoque 0, de propósito) pelas reais, com peso, medidas e estoque;
 - [ ] revisar os textos de demonstração (FAQ, termos, privacidade, promoções da home, em `src/data`);
 - [ ] domínio próprio: no site (`SITE_URL` e `robots.txt`), na API (`SITE_URL`) e no Resend (`EMAIL_REMETENTE`);
-- [ ] remetente da etiqueta com o CNPJ da loja no lugar do CPF (`REMETENTE_DOCUMENTO` e o resto de `REMETENTE_*` no `.env.prod`, etapa `frete`). Com CNPJ, conferir se o envio passa a pedir nota fiscal.
+- [ ] todos os dados do remetente da etiqueta (`REMETENTE_*` no `.env.prod`, etapa `frete`): o CNPJ da loja no lugar do CPF, o telefone (hoje o de exemplo) e o endereço. Com CNPJ, conferir se o envio passa a pedir nota fiscal.
 
 ## Documentação
 
