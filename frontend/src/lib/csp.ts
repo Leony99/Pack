@@ -6,7 +6,8 @@
  * - script-src: só scripts marcados com o nonce, um código aleatório novo a cada página (o
  *   TanStack Start marca os dele, ver router.tsx). Com 'strict-dynamic', os scripts que eles
  *   carregam (os pedaços do site em /assets) também valem; um <script> injetado, não.
- * - style-src: o CSS do site e o das fontes do Google. 'unsafe-inline' fica para os estilos: o
+ * - style-src e font-src: só o próprio site (as fontes vêm do pacote @fontsource, não do Google
+ *   Fonts). 'unsafe-inline' fica para os estilos: o
  *   React e o GSAP escrevem style="..." nos elementos (animações, tamanho do título do drop), e
  *   CSS não executa código.
  * - img-src: o próprio site, as fotos do bucket do Google Cloud e as imagens embutidas (data:).
@@ -27,8 +28,8 @@ export function politicaDeSeguranca(nonce: string): string {
   return [
     "default-src 'self'",
     `script-src 'self' 'nonce-${nonce}' 'strict-dynamic'`,
-    "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
-    "font-src 'self' https://fonts.gstatic.com",
+    "style-src 'self' 'unsafe-inline'",
+    "font-src 'self'",
     "img-src 'self' data: blob: https://storage.googleapis.com",
     "connect-src 'self'",
     "object-src 'none'",

@@ -16,7 +16,7 @@ O que o Pack faz para se proteger: cada ataque, a defesa e onde ela está no có
 
 | Ataque | Defesa | Onde |
 |---|---|---|
-| **XSS** (injetar script na página) | React escapa todo texto; **CSP com nonce** (só rodam os scripts marcados a cada resposta); token num cookie `httpOnly`, fora do alcance do JavaScript | `frontend/src/lib/csp.ts`, `src/start.ts` |
+| **XSS** (injetar script na página) | React escapa todo texto; **CSP com nonce** (só rodam os scripts marcados a cada resposta; estilos e fontes, só do próprio site); token num cookie `httpOnly`, fora do alcance do JavaScript | `frontend/src/lib/csp.ts`, `src/start.ts` |
 | **XSS pelos dados da peça** (uma descrição com `</script>`) | O JSON dos dados estruturados entra com o `<` escapado em Unicode, e não fecha a tag | `jsonNaPagina`, em `frontend/src/lib/metadata.ts` |
 | **Clickjacking** (a loja num iframe invisível) | `X-Frame-Options: DENY` e `frame-ancestors 'none'` | `frontend/src/server.ts` |
 | **CSRF** (outro site agir com o login do cliente) | Cookie `SameSite=Lax`, e as ações são POST; a API não usa cookie | `frontend/src/lib/api/server/` |

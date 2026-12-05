@@ -36,6 +36,7 @@ A loja da Pack em **TanStack Start** (React 19 com renderização no servidor): 
 | Rotas     | TanStack Router, uma rota por arquivo em `src/routes`                |
 | Dados     | TanStack Query: carregados no `loader` da rota e enviados com o HTML |
 | Visual    | Tailwind CSS 4, shadcn/ui e ícones Lucide                            |
+| Fontes    | Anton e Inter pelo `@fontsource`, servidas pelo próprio site         |
 | Animação  | GSAP com ScrollTrigger e SplitText                                   |
 | Qualidade | TypeScript estrito, ESLint, Prettier e Vitest                        |
 
